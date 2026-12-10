@@ -131,6 +131,21 @@ body.th-paper .tag{border-radius:2px}
 .inst text{font:600 11px -apple-system,Arial,sans-serif;fill:var(--muted);text-anchor:middle;pointer-events:none}.inst text.lab{font:700 13px -apple-system,Arial,sans-serif;fill:#f2ede4;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:3px}
 .inst.nolab text.lab{display:none}
 .instbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ipanel{background:linear-gradient(180deg,#2c2d31,#1a1b1e);border-radius:14px;padding:14px 16px;color:#e9e7e1;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.ipanel .hint{color:#9a9ea6}.ipanel .lbl{color:#E8A33A;letter-spacing:.12em}
+.ihead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.iname{display:flex;flex-direction:column;gap:2px;min-width:150px;max-width:220px}.iname b{font-size:22px;color:#f4efe4}
+.iartbox{flex:0 0 170px}.iart{width:170px;height:auto;display:block}
+.iknobs{display:flex;gap:10px;flex-wrap:wrap;flex:1;justify-content:center}
+.knob{width:60px;text-align:center;cursor:ns-resize;user-select:none;touch-action:none}.knob svg{width:50px;height:50px;display:block;margin:0 auto}
+.knob .kr{fill:none;stroke:#3a3c41;stroke-width:4}.knob .ka{fill:none;stroke:#E8A33A;stroke-width:4;stroke-linecap:round}.knob .kb{fill:#141518;stroke:#4a4d53;stroke-width:1.5}.knob .kp{stroke:#f4efe4;stroke-width:3;stroke-linecap:round}
+.knob .kv{font:600 11px -apple-system,Arial,sans-serif;color:#f4efe4;margin-top:2px;white-space:nowrap}.knob .kl{font:700 10px -apple-system,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9a9ea6}
+.itry{flex:0 0 auto}
+.icards{display:flex;gap:8px;overflow-x:auto;padding:12px 0 10px}.icard{flex:0 0 132px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px;border-radius:10px;background:#232428;border:1.5px solid #3a3c41;color:#e9e7e1;text-align:left;cursor:pointer}
+.icard b{font-size:13px}.icard span{font-size:11px;color:#9a9ea6;line-height:1.25}.icard.on{border-color:#E8A33A;background:#2f2a20}.icard:hover{border-color:#777}
+.iplay{background:#0f1012;border-radius:10px;padding:8px;overflow-x:auto}
+.ikeys{width:100%;min-width:760px;height:auto;display:block}.ikeys .wk{fill:#f4f1ea;stroke:#333;cursor:pointer}.ikeys .bk{fill:#151515;stroke:#000;cursor:pointer}.ikeys .wk.on{fill:#E8A33A}.ikeys .bk.on{fill:#c77d12}.ikeys text{font:600 9px Arial;fill:#888;text-anchor:middle;pointer-events:none}
+.ifret{width:100%;min-width:640px;height:auto;display:block}.ifret text{font:600 9px Arial;fill:#bbb;text-anchor:middle;pointer-events:none}.ifret text.sn{font-size:11px;fill:#E8A33A}
+.ifret .fd{cursor:pointer}.ifret .fd circle{fill:#E8A33A;opacity:0;transition:opacity .08s}.ifret .fd text{opacity:0;fill:#111;font-weight:700}.ifret .fd:hover circle{opacity:.35}.ifret .fd.on circle{opacity:1}.ifret .fd.on text{opacity:1}
 .swatch{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);padding:0;cursor:pointer}.swatch.on{outline:2px solid var(--amber);outline-offset:2px}
 /* DR-670 panel */
 .drm{background:linear-gradient(180deg,#3a3c40,#232427 60%,#1c1d20);border-radius:14px;padding:16px 18px 18px;color:#e9e7e1;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35);max-width:920px;margin:0 auto;font-family:"Helvetica Neue",Arial,sans-serif}
@@ -378,7 +393,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.4</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.6</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -493,11 +508,13 @@ body:not(.th-console) #topMsg{font-size:14px}
     </details>
 
     <details class="card" id="kitBox" open>
-      <summary><span class="chev">▶</span><b class="mname">Instruments</b><span class="lbl">Pads · Kit · Percussion · click to play, lights up while playing</span></summary>
-      <div class="tabs" id="viewTabs"><button data-v="pads">Pads</button><button data-v="kit">Kit</button><button data-v="perc">Percussion</button></div>
+      <summary><span class="chev">▶</span><b class="mname">Instruments</b><span class="lbl">Pads · Kit · Percussion · Piano · Bass · click to play, lights up while playing</span></summary>
+      <div class="tabs" id="viewTabs"><button data-v="pads">Pads</button><button data-v="kit">Kit</button><button data-v="perc">Percussion</button><button data-v="piano">Piano</button><button data-v="bass">Bass</button></div>
       <div id="viewPads"></div>
       <div id="viewKit" class="inst"><div class="instbar"><span class="lbl">Shell</span><span id="shellSw"></span><label style="gap:6px"><input type="checkbox" id="kitLab" checked> Names</label><span class="hint">Click a drum to play it. It lights up while the song plays.</span></div><div id="kitSvg"></div></div>
       <div id="viewPerc" class="inst"><div class="instbar"><span class="lbl">Wood</span><span id="woodSw"></span><button id="percTest">▶ Test percussion</button><span class="hint">If the test is silent, the kit you chose has no percussion on pad bank B: try kit 35 Afro, 38 Samba, 45 Salsa or 46 Tabla.</span></div><div id="percSvg"></div></div>
+      <div id="viewPiano" class="ipanel"></div>
+      <div id="viewBass" class="ipanel"></div>
     </details>
 
     <details class="card" id="mixBox" open>
@@ -997,8 +1014,10 @@ let NOTE_TAG=null,NOTE_GRP=null;
 const BASS_PROG=[33,33,'mute',35,34,34,32,32,36,33,38,38,38,38,36,'sine'];
 const DPAN={35:0,36:0,38:.05,40:.05,37:.05,39:.05,42:.35,44:.3,46:.35,41:-.45,43:-.35,45:-.15,47:0,48:.15,50:.3,49:-.4,57:.45,51:.4,53:.4,59:.4,52:-.45,55:.3,
   62:-.3,63:-.25,64:-.4,60:.35,61:.3,65:.2,66:.15,56:.25,67:.3,68:.25,54:-.2,69:.3,70:.35,82:.3,73:.2,74:.2,75:-.2,76:.1,77:.1,39:.1,58:.2};
+let INSTFX=LS.get('instfx',{});
+const IFX=()=>({piano:Object.assign({tone:0,space:50,dyn:50},INSTFX.piano),bass:Object.assign({tone:0,space:0,dyn:50},INSTFX.bass)});
 const SYN=(()=>{
-  let ctx=null,out,comp,revIn,ready=null,master=null,merger=null;const bus={};const buf={},voices=[],hhV=[];let bassV=null,rr=0;
+  let ctx=null,out,comp,revIn,ready=null,master=null,merger=null,bwet=null;const bus={},post={},tone={};const buf={},voices=[],hhV=[];let bassV=null,rr=0;
   const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
   function decode(name){if(name in buf)return buf[name];if(!GD_SOUNDS[name])return buf[name]=null;
     buf[name]=new Promise(res=>ctx.decodeAudioData(b64(GD_SOUNDS[name]),ab=>{const d=ab.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
@@ -1010,13 +1029,16 @@ const SYN=(()=>{
     ctx=new AC({latencyHint:'interactive'});graph();route();loadAll()}
   function graph(){comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.15;
     out=ctx.createGain();out.gain.value=.9;out.connect(comp);master=ctx.createGain();comp.connect(master);
-    ['drums','bass','piano','keys','lead','guide','click'].forEach(k=>{bus[k]=ctx.createGain();bus[k].connect(out)});
-    const cv=ctx.createConvolver();cv.buffer=impulse(1.3);revIn=ctx.createGain();revIn.gain.value=1;const rg=ctx.createGain();rg.gain.value=.22;revIn.connect(cv);cv.connect(rg);rg.connect(out)}
+    ['drums','bass','piano','keys','lead','guide','click'].forEach(k=>{bus[k]=ctx.createGain();tone[k]=ctx.createBiquadFilter();tone[k].type='highshelf';tone[k].frequency.value=2200;tone[k].gain.value=0;post[k]=ctx.createGain();bus[k].connect(tone[k]);tone[k].connect(post[k]);post[k].connect(out)});
+    const cv=ctx.createConvolver();cv.buffer=impulse(1.3);revIn=ctx.createGain();revIn.gain.value=1;const rg=ctx.createGain();rg.gain.value=.22;revIn.connect(cv);cv.connect(rg);rg.connect(out);
+    bwet=ctx.createGain();bwet.gain.value=0;post.bass.connect(bwet);bwet.connect(revIn);applyFx()}
+  // per-instrument tone (bright/dark) and space (reverb) from the Instruments panels
+  function applyFx(){if(!ctx)return;const F=IFX();['piano','bass'].forEach(k=>{const t=F[k].tone||0;tone[k].gain.setTargetAtTime(t<0?t*.15:t*.1,ctx.currentTime,.03)});bwet.gain.setTargetAtTime(F.bass.space/100*.4,ctx.currentTime,.03)}
   // Export: point the engine at an OfflineAudioContext for a moment (times in ms from the song start), then back to the live one.
   let offT=null,saved=null;
-  function swap(oc,lead){if(oc){if(saved)return;saved={ctx,out,comp,revIn,master,merger,bus:Object.assign({},bus),voices:voices.splice(0),hhV:hhV.splice(0),bassV};bassV=null;merger=null;
+  function swap(oc,lead){if(oc){if(saved)return;saved={ctx,out,comp,revIn,master,merger,bwet,bus:Object.assign({},bus),tone:Object.assign({},tone),post:Object.assign({},post),voices:voices.splice(0),hhV:hhV.splice(0),bassV};bassV=null;merger=null;
       ctx=oc;offT=lead||0;graph();master.connect(ctx.destination)}
-    else if(saved){({ctx,out,comp,revIn,master,merger}=saved);Object.assign(bus,saved.bus);voices.length=0;voices.push(...saved.voices);hhV.length=0;hhV.push(...saved.hhV);bassV=saved.bassV;saved=null;offT=null}}
+    else if(saved){({ctx,out,comp,revIn,master,merger,bwet}=saved);Object.assign(bus,saved.bus);Object.assign(tone,saved.tone);Object.assign(post,saved.post);voices.length=0;voices.push(...saved.voices);hhV.length=0;hhV.push(...saved.hhV);bassV=saved.bassV;saved=null;offT=null}}
   function loadAll(){const ps=[];for(let n=35;n<=81;n++){ps.push(decode('d'+n));ps.push(decode('d'+n+'s'))}
     ['dk_doum1','dk_doum2','dk_tek1','dk_tek2','dk_ka1','dk_ka2','riq_hit1','riq_hit2'].forEach(k=>ps.push(decode(k)));
     ready=Promise.all(ps).then(()=>loadBass());return ready}
@@ -1030,7 +1052,7 @@ const SYN=(()=>{
     if(!used||pairs<2){merger=null;try{ctx.destination.channelCount=2}catch(e){}master.connect(ctx.destination)}
     else{try{ctx.destination.channelCount=pairs*2;ctx.destination.channelInterpretation='discrete'}catch(e){}
       merger=ctx.createChannelMerger(pairs*2);merger.connect(ctx.destination);const sp=ctx.createChannelSplitter(2);master.connect(sp);sp.connect(merger,0,0);sp.connect(merger,1,1)}
-    Object.keys(bus).forEach(k=>{const b=bus[k];try{b.disconnect()}catch(e){}const j=R[k]|0;
+    Object.keys(post).forEach(k=>{const b=post[k];try{b.disconnect()}catch(e){}if(k==='bass'&&bwet)b.connect(bwet);const j=R[k]|0;
       if(merger&&j>0&&j<pairs){const sp=ctx.createChannelSplitter(2);const st=ctx.createStereoPanner?ctx.createStereoPanner():null;b.connect(sp);sp.connect(merger,0,2*j);sp.connect(merger,1,2*j+1)}else b.connect(out)})}
   function unlock(){init();if(!ctx)return;if(ctx.state!=='running')ctx.resume();
     const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}
@@ -1061,7 +1083,7 @@ const SYN=(()=>{
     if(ch===bch()){if(st===9&&v>0)bassOn(n,v,T);else bassOff(n,T);return}
     if(st===9&&v>0)drum(n,v,T)}
   function clear(){if(!ctx)return;const now=ctx.currentTime;BND.clear(now);voices.slice().forEach(v=>{if(v.T>now+.002){try{v.s.stop()}catch(e){}}else if(v===bassV)fade(v,now,.03)});bassV=null}
-  return{init,unlock,midi,clear,loadBass,swap,route,maxOut,at,b64,bus,get rev(){return revIn},get state(){return ctx?ctx.state:'off'},get ctx(){return ctx},ready:()=>ready}})();
+  return{init,unlock,midi,clear,loadBass,swap,route,applyFx,maxOut,at,b64,bus,get rev(){return revIn},get state(){return ctx?ctx.state:'off'},get ctx(){return ctx},ready:()=>ready}})();
 function sndOn(){return SND.mode!=='midi'}
 function refreshSndStat(){const s=$('midiStat');if(!s)return;if(SND.mode==='builtin'){s.textContent='🔊 Built-in sounds';s.className='pill ok'}else if(SND.mode==='both'&&out){s.textContent='🔊 Built-in + '+out.name}}
 ['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn())SYN.unlock()},{capture:true,passive:true}));
@@ -1081,8 +1103,8 @@ function gain(g){if(!MIX[g])g='wood';const solos=[...DRUMKEYS,...PERCKEYS,'bass'
   if(m.mute||(solos.length&&!m.solo))return 0;let v=m.lvl/100;if(DRUMKEYS.includes(g)){if(MIX.drums.mute)return 0;v*=MIX.drums.lvl/100}
   if(PERCKEYS.includes(g)){if(MIX.percbus.mute)return 0;v*=MIX.percbus.lvl/100}
   if(MIX.master.mute)return 0;return v*MIX.master.lvl/100}
-function note(ch,n,v,t,len,grp){if(n<0||n>127||v==null)return;const g=grp||(ch===bch()?'bass':(GN[n]||'wood'));v=v*gain(g);if(v<1)return;
-  v=Math.max(1,Math.min(127,Math.round(v)));NOTE_GRP=g;send([0x90|ch,n,v],t);send([0x80|ch,n,0],t+(len||50));NOTE_GRP=null;if(ch===dch())flash(n,t)}
+function note(ch,n,v,t,len,grp){if(n<0||n>127||v==null)return;const g=grp||(ch===bch()?'bass':(GN[n]||'wood'));if(g==='piano'||g==='bass')v=Math.max(1,Math.min(127,96+(v-96)*IFX()[g].dyn/50));v=v*gain(g);if(v<1)return;
+  v=Math.max(1,Math.min(127,Math.round(v)));NOTE_GRP=g;send([0x90|ch,n,v],t);send([0x80|ch,n,0],t+(len||50));NOTE_GRP=null;if(ch===dch())flash(n,t);else if(g==='piano'||g==='bass')instFlash(g,n,t,len)}
 function sendKit(){send([0xC0|dch(),(ST.kit-1)&127])}
 function sendTone(){send([0xC0|bch(),ST.tone&127])}
 function bassNote(pc){let n=28+((pc-4+12)%12)+12*ST.oct;return Math.max(23,Math.min(87,n))}
@@ -1276,7 +1298,7 @@ function buildViews(){
   buildPadsPanel();swatches($('shellSw'),SHELLS,'shell','Red',buildKitSvg);swatches($('woodSw'),WOODS,'wood','Natural',buildPercSvg);buildKitSvg();buildPercSvg();
   $('kitLab').onchange=()=>{$('viewKit').classList.toggle('nolab',!$('kitLab').checked);$('viewPerc').classList.toggle('nolab',!$('kitLab').checked)};
   $('percTest').onclick=()=>{if(!out)return;const t0=performance.now()+60,q=60000/110/4;[[0,64],[2,63],[4,62],[6,63],[8,60],[9,61],[10,60],[12,65],[13,66],[14,56],[16,67],[17,68],[18,54],[20,70],[22,69],[24,73],[26,75],[28,58],[30,39]].forEach(([k,n])=>note(dch(),n,105,t0+k*q*1.2,90))};
-  const tabs=$('viewTabs');const setV=v=>{[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('viewPads').style.display=v==='pads'?'block':'none';$('viewKit').style.display=v==='kit'?'block':'none';$('viewPerc').style.display=v==='perc'?'block':'none';LS.set('view',v)};
+  const tabs=$('viewTabs'),VW={pads:'viewPads',kit:'viewKit',perc:'viewPerc',piano:'viewPiano',bass:'viewBass'};const setV=v=>{if(!VW[v])v='pads';[...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));Object.entries(VW).forEach(([k,id])=>$(id).style.display=k===v?'block':'none');LS.set('view',v);if(v==='piano'||v==='bass')buildInstPanel(v)};
   [...tabs.children].forEach(b=>b.onclick=()=>setV(b.dataset.v));setV(LS.get('view','pads'))}
 function flash(n,t){if(!$('kitBox').open)return;const els=(viewEls[n]||[]).filter(e=>e.isConnected);if(!els.length)return;const d=Math.max(0,t-performance.now());
   uiTimers.push(setTimeout(()=>{els.forEach(e=>e.classList.add('hit'));setTimeout(()=>els.forEach(e=>e.classList.remove('hit')),110)},d))}
@@ -1920,7 +1942,7 @@ applyLayout();
 
 {const setA=v=>{LS.set('arrView',v);$('arrTbl').className='v-'+v;[...$('arrTabs').children].forEach(b=>b.classList.toggle('on',b.dataset.a===v))};[...$('arrTabs').children].forEach(b=>b.onclick=()=>setA(b.dataset.a));setA(LS.get('arrView','rs'))}
 // ================= Band module =================
-function buildBand(){const box=$('bandRows');if(!box||!ST)return;const B=ST.band;box.innerHTML='';
+function buildBand(){const box=$('bandRows');if(!box||!ST)return;{const v=LS.get('view','pads');if((v==='piano'||v==='bass')&&$('viewPiano'))setTimeout(()=>buildInstPanel(v),0)}const B=ST.band;box.innerHTML='';
   const row=(tr,label,col,onGet,onSet,optHtml,hear)=>{const tn=document.createElement('div');tn.className='tn';tn.innerHTML='<span class="dot" style="background:'+col+'"></span>'+label;
     const cb=document.createElement('input');cb.type='checkbox';cb.checked=onGet();cb.title='Play this part';cb.onchange=()=>{onSet(cb.checked);saveSong();BND.prepare()};
     const op=document.createElement('div');op.className='opt';op.innerHTML=optHtml||'';const hb=document.createElement('button');hb.textContent='▶';hb.title='Hear it';hb.onclick=hear||(()=>{});if(!hear)hb.style.visibility='hidden';
@@ -2088,7 +2110,7 @@ function renderRhEdit(){const box=$('rhEdit');const r0=STYLES[rhSel]||Object.val
    '<div class="card" style="overflow-x:auto"><b class="mname">Bass</b> <span class="hint">Shown with the preview chords: <b>'+($('pvCh')?'':'')+(LS.get('pvCh','Am E7'))+'</b>. Each box shows the note the bass plays.</span><table class="grid bassg" id="gBs"></table>'+
    '<div id="bassSay" class="bsay"></div><div class="legend"><span><small>1</small> root of the chord</span><span><small>5</small> fifth</span><span><small>3</small> third</span><span><small>8</small> root, octave up</span><span><small>→</small> walking note into the next chord</span><span><small>⇢</small> next chord played early</span></div>'+
    '<div class="hint"><b>How to read it:</b> the big letter is the note you hear with the chords typed in “Chords” above (now <b>'+LS.get('pvCh','Am E7')+'</b>). The small number is its job in the chord, so with another chord the same box plays another note. Click a box to open a list of the chord notes and pick one. Right-click empties it. The bass part is also written in notes under the drum notation.</div></div><div class="card" id="compCard" style="overflow-x:auto"></div>';
-  {const nb=$('notBox'),draw=()=>{drawNotation(r,nb,{feel:$('nfFeel').value,back:$('pvBack').value,cym:$('pvCym').value});const pc=($('pvCh').value||'C').trim().split(/\s+/);try{const rv=pvVirt(r,pc);drawBassNotation(rv,nb,bassLine(rv,pc),{chs:pc})}catch(err){console.error(err)}};$('nfFeel').value=LS.get('nfFeel','normal');$('nfFeel').onchange=()=>{LS.set('nfFeel',$('nfFeel').value);if(pvTimer&&ST.secs.P)ST.secs.P.feel=$('nfFeel').value;draw()};setTimeout(()=>{$('pvBack').addEventListener('change',()=>{if(pvTimer&&ST.secs.P)ST.secs.P.back=$('pvBack').value;draw()});$('pvCym').addEventListener('change',()=>{if(pvTimer&&ST.secs.P)ST.secs.P.cym=$('pvCym').value;draw()});draw()},0)}
+  {const nb=$('notBox'),draw=()=>{drawNotation(r,nb,{feel:$('nfFeel').value,back:$('pvBack').value,cym:$('pvCym').value});const pc=($('pvCh').value||'C').trim().split(/\s+/);try{const rv=pvVirt(r,pc);drawBassNotation(rv,nb,bassLine(rv,pc),{chs:pc})}catch(err){console.error(err)};try{const pl=pianoLine(r,pc);drawPianoNotation(Object.assign({},r,{bars:pl.bars}),nb,pl,{chs:pc})}catch(err){console.error(err)}};$('nfFeel').value=LS.get('nfFeel','normal');$('nfFeel').onchange=()=>{LS.set('nfFeel',$('nfFeel').value);if(pvTimer&&ST.secs.P)ST.secs.P.feel=$('nfFeel').value;draw()};setTimeout(()=>{$('pvBack').addEventListener('change',()=>{if(pvTimer&&ST.secs.P)ST.secs.P.back=$('pvBack').value;draw()});$('pvCym').addEventListener('change',()=>{if(pvTimer&&ST.secs.P)ST.secs.P.cym=$('pvCym').value;draw()});draw()},0)}
   $('reBars').value=String(NB);$('reBars').onchange=()=>{const nb=+$('reBars').value,ext=a=>{const b=a.slice(0,nS);return nb>1?b.concat(b):b};r.drums.forEach(L=>L.v=ext(L.v));r.percL.forEach(L=>L.v=ext(L.v));
     const b1=r.bass.filter(x=>x.s<nS);r.bass=nb>1?b1.concat(b1.map(x=>Object.assign({},x,{s:x.s+nS}))):b1;r.bars=nb;window._edBar=0;save()};
   document.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>{window._edBar=+b.dataset.eb;renderRhEdit()});
