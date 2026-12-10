@@ -429,7 +429,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v24.7</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v24.8</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1335,6 +1335,9 @@ function voicing(c,prev,center,n4){let pcs=chordTones(c);if(!n4&&pcs.length>3&&/
   return best.v}
 function scaleNotes(sec,c,lo,hi){const sc=keyScale(sec,c),o=[];for(let n=lo;n<=hi;n++)if(sc.includes(((n%12)+12)%12))o.push(n);return o}
 const nearPc=(pc,center)=>{let n=center-6+((pc-(center-6))%12+12)%12;return n};
+// broken chords in eighths: bass, 5th, octave, 10th, top (5th or 7th), 10th, octave, 5th
+function brokenNote(c,k){const t=chordTones(c),r0=t[0],iv=x=>((x-r0)%12+12)%12,R=nearPc(r0,45),B=nearPc(bassPcOf(c),45),th=iv(t[1]),fi=t[2]!=null?iv(t[2]):7,top=t[3]!=null?iv(t[3]):fi;
+  const seq=[B,R+fi,R+12,R+12+th,R+12+top,R+12+th,R+12,R+fi];return seq[k%seq.length]}
 function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||barTiming(p),bar=song.order[p],sec=secOf(bar),S=sec&&secS(sec,opt),B=ST.band,IN=opt.intro;if(!S||S.drums==='skip')return[];
   const sty=styleOf(),nS=sty.slots,bt=sty.beats,FX=FEELX(),kx={double:2,half:.5}[FX]||1,SH=barShort(bar),nW=SH||nS;
   const W=i=>{const x=i*kx,a=Math.floor(x),f=x-a;return tm.T(a)+(f?f*(tm.T(a+1)-tm.T(a)):0)};
@@ -1382,9 +1385,10 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   const ORGC=69;
   const comp=(tr,over,ctr,baseV)=>{const P=compPat(styC,tr,over),nb=P.bars.length,str0=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'',pb=p>0?song.order[p-1]:null,pl=pb!=null?chordList0(pb):[],str=str0[0]==='5'&&(!pl.length||!cl.length||pl[pl.length-1].c!==cl[0].c)?'L'+str0.slice(1):str0;const k2=nW/nS; // alternating bass: a fifth on beat 1 plays the root when the chord just changed
     let H=[];for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;const s2=Math.round(i*k2);if(s2>=nW)continue;H.push({s:s2,ch})}
-    if(P.play!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5')&&!H.some(h=>h.ch==='A'&&h.s<c&&c-h.s<=2))H.push({s:c,ch:'c'})});
-    H.sort((x,y)=>x.s-y.s);const nextAfter=j=>{for(let q=j+1;q<H.length;q++)if(H[q].s>H[j].s)return H[q].s;return nW};let k=0;
-    H.forEach((h,j)=>{if(h.s>=cut)return;let c=chAt(h.s);if(!c)return;const gap=Math.min(nextAfter(j),cut)-h.s;let l=P.len==='legato'?gap:Math.min(gap,1.6);
+    if(P.play!=='arp'&&P.play!=='broken')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5')&&!H.some(h=>h.ch==='A'&&h.s<c&&c-h.s<=2))H.push({s:c,ch:'c'})});
+    H.sort((x,y)=>x.s-y.s);const nextAfter=j=>{for(let q=j+1;q<H.length;q++)if(H[q].s>H[j].s)return H[q].s;return nW};let k=0,kc=null;
+    H.forEach((h,j)=>{if(h.s>=cut)return;let c=chAt(h.s);if(!c)return;
+      if(P.play==='broken'){if(c!==kc){k=0;kc=c}const gap=Math.min(nextAfter(j),cut)-h.s;N(tr,brokenNote(c,k),k?baseV-6:baseV+4,h.s,Math.max(gap*1.6,2));k++;return}const gap=Math.min(nextAfter(j),cut)-h.s;let l=P.len==='legato'?gap:Math.min(gap,1.6);
       const v=(h.ch==='C'||h.ch==='A'?baseV+8:h.ch==='c'?baseV-6:baseV);
       if(h.ch==='A'){const nx=cl.find(x=>x.slot>h.s&&x.slot<nW);const nc=nx?nx.c:(nbP<song.order.length&&song.order[nbP]!=null?((chordList0(song.order[nbP])[0]||{}).c):null);if(nc)c=nc;l=Math.max(l,gap+2)}
       if(h.ch==='L'||h.ch==='5'||h.ch==='X'||h.ch==='Y'){const rn=nearPc(bassPcOf(c),tr==='piano'?41:48),n5=(h.ch==='L'||h.ch==='X')?rn:rn+((chordTones(c)[2]-bassPcOf(c)+12)%12);N(tr,n5,baseV,h.s,Math.max(l,1.6));if(h.ch==='L'||h.ch==='5')return}
@@ -1392,7 +1396,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
       if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];N(tr,seq[k%seq.length],v-4,h.s,Math.max(l,2));k++;return}
       vc.forEach(n=>N(tr,n,v,h.s,l));if(lvl>=3&&tr==='piano')N(tr,vc[vc.length-1]+12,v-8,h.s,l)});
     if(fr){const c=chAt(lastB);if(c)voicing(c,VOX[tr],ctr).forEach(n=>NT(tr,n,baseV,t0+W(lastB),holdLen))}};
-  if(B.piano!==0&&S.piano&&S.piano!=='off'&&cl.length)comp('piano',S.piano==='auto'?null:S.piano,64,64);
+  if(B.piano!==0&&S.piano&&S.piano!=='off'&&cl.length)comp('piano',S.piano==='auto'?(B.pianoPat||null):S.piano,64,64);
   const keysOn=sty.keys==='on'?true:sty.keys==='off'?false:S.keys==='on';
   if(B.keysOn!==0&&keysOn&&cl.length){comp('keys',null,B.keys==='organ'?ORGC:66,B.keys==='organ'?84:70);
     if(B.keys==='strings'){const c=chAt(0);if(c)N('keys',nearPc(rootPc(c),50),62,0,Math.min(cut,nW))}}
@@ -1437,10 +1441,10 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   written();guide();
   // notes written in the chart (intro lines, fills, interludes): the melodic instrument plays them as written
   function written(){const Wn=!IN&&song.wn&&song.wn[bar];if(!Wn||B.leadOn===0||S.lead==='mute')return;const tr=ST.transpose||0;
-    Wn.forEach(([q,d,m,v,k])=>{const s=q*4;if(s>=nW+.01)return;const L=Math.max(.5,Math.min(d*4,nW-s)*.95);if(k===2){if(B.piano!==0&&S.piano!=='off')N('piano',m+tr,(v||86)*.9,s,L)}else N('lead',m+tr,v||86,s,L)});
+    const lo=12*(B.leadOct|0);Wn.forEach(([q,d,m,v,k])=>{const s=q*4;if(s>=nW+.01)return;const L=Math.max(.5,Math.min(d*4,nW-s)*.95);if(k===2){if(B.piano!==0&&S.piano!=='off')N('piano',m+tr,(v||86)*.9,s,L)}else N('lead',m+tr+lo,v||86,s,L)});
     // a written chord also sounds on the piano
     Wn.filter(e=>e[4]===2).length&&B.piano!==0&&S.piano!=='off'&&Wn.forEach(([q,d,m,v,k])=>{if(k===1){const s=q*4;if(Wn.some(e=>e[4]===2&&e[0]===q))N('piano',m+tr,(v||86)*.9,s,Math.max(.5,Math.min(d*4,nW-s)*.95))}})}
-  function guide(){if(!B.guideOn||!ST.mel||S.guide==='off')return;const M=ST.mel.bars[bar];if(!M)return;const tr=ST.transpose||0;
+  function guide(){if(!B.guideOn||!ST.mel||S.guide==='off')return;const M=ST.mel.bars[bar];if(!M)return;const tr=(ST.transpose||0)+12*(B.guideOct|0);
     M.forEach(([q,d,m])=>{const s=q*4;if(s>=nW+.01)return;N('guide',m+tr,80,s,Math.max(.5,d*4*.97))})}
   return ev}
 function bandEnding(p,t0,tm){const sty=styleOf(),nS=sty.slots,bar=song.order[p],sec=secOf(bar),S=ST.secs[sec.n],B=ST.band||{},ev=[];
@@ -1494,6 +1498,7 @@ const COMP_LIB=[
   {id:'g_oompah',name:'Oom-pah (bass + chords)',genre:'Any meter',gen:'oompah',len:'short'},
   {id:'g_off',name:'Off-beats (after the 1)',genre:'Any meter',gen:'off',len:'short'},
   {id:'g_arp',name:'Arpeggio',genre:'Any meter',gen:'arp',play:'arp',len:'legato'},
+  {id:'g_broken',name:'Broken chords (8ths)',genre:'Any meter',gen:'arp8',play:'broken',len:'legato'},
   {id:'pop8',name:'Pop eighths',genre:'Pop & Rock',slots:16,p:'C.c.c.c.C.c.c.c.',len:'short'},
   {id:'popballad',name:'Ballad arpeggio',genre:'Pop & Rock',slots:16,p:'C.c.c.c.C.c.c.c.',play:'arp',len:'legato'},
   {id:'rockback',name:'Rock backbeat stabs',genre:'Pop & Rock',slots:16,p:'C...C.......C...',len:'short'},
@@ -1589,6 +1594,7 @@ function compGen(c,r){const n=r.slots,bt=r.beats,a=Array(n).fill('.');
   else if(c.gen==='beats')bt.forEach((b,i)=>a[b]=i?'c':'C');
   else if(c.gen==='off')bt.forEach((b,i)=>{if(i)a[b]='c'});
   else if(c.gen==='oompah'){bt.forEach((b,i)=>a[b]=i?'c':'L');if(bt.length>=4&&bt.length%2===0)a[bt[bt.length/2]]='5'}
+  else if(c.gen==='arp8'){const m=(r.meter||'4/4').split('/'),e=(+m[0]||4)*(m[1]==='8'?1:m[1]==='2'?4:2),st=Math.max(1,Math.round(n/e));for(let i=0;i<n;i+=st)a[i]=i?'c':'C'}
   else if(c.gen==='arp'){const st=r.meter.endsWith('/8')?1:2;for(let i=0;i<n;i+=st)a[i]=i?'c':'C'}
   return a.join('')}
 function defaultCompId(r,tr){if(r.dcomp&&r.dcomp[tr]){const c=compById(r.dcomp[tr]);if(c&&compFits(c,r))return c.id}if(tr==='keys')return 'g_sustain';const n=((r.name||'')+' '+(r.id||'')).toLowerCase(),g=genreOf(r),s=r.slots;
@@ -1610,11 +1616,11 @@ function pianoLine(r,chs){const tr=(ST&&ST.transpose)||0,P=compPat(r,'piano'),nS
   const sp=(m,c)=>{const pc=((m%12)+12)%12;let deg=null;try{const t=chordTones(c).map(x=>((x-tr)%12+12)%12),ix=t.indexOf(pc);deg=['R','3','5','7'][ix]||null;if(ix===0&&/\/[A-G]/.test(c))deg='5'}catch(e){}return spellPc(pc,c,deg,K)};
   for(let b=0;b<NB;b++){const c=chs[b%chs.length],str=P.bars[b%P.bars.length]||'',H=[];
     for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;H.push({s:i,ch})}
-    H.forEach((h,j)=>{const nx=j+1<H.length?H[j+1].s:nS,gap=nx-h.s,shortL=nS>=12?2:1,d=P.len==='legato'||P.play==='arp'?gap:Math.min(gap,shortL);let ms,staff;
+    H.forEach((h,j)=>{const nx=j+1<H.length?H[j+1].s:nS,gap=nx-h.s,shortL=nS>=12?2:1,d=P.len==='legato'||P.play==='arp'||P.play==='broken'?gap:Math.min(gap,shortL);let ms,staff;
       const cc=h.ch==='A'?chs[(b+1)%chs.length]:c;
       if('L5XY'.includes(h.ch)){let m;try{const rn=nearPc(bassPcOf(c),41);m=(h.ch==='L'||h.ch==='X')?rn:rn+((chordTones(c)[2]-bassPcOf(c)+12)%12)}catch(e){return}out.push({s:b*nS+h.s,d:Math.min(6,(H.slice(j+1).find(q=>'L5XY'.includes(q.ch))||{s:nS}).s-h.s),staff:'b',kind:h.ch,chord:c,notes:[m-tr].map(m=>({midi:m,sp:sp(m,c)}))});if(h.ch==='L'||h.ch==='5')return}
       {const c=cc;let vc;try{vc=voicing(c,prev,64)}catch(e){return}prev=vc;vc=vc.map(x=>x-tr);
-        if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];ms=[seq[k2%seq.length]];k2++}else ms=vc;staff=ms[0]<57&&ms.length===1?'b':'t';
+        if(P.play==='broken'){if(j===0)k2=0;ms=[brokenNote(c,k2)-tr];k2++}else if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];ms=[seq[k2%seq.length]];k2++}else ms=vc;staff=ms[0]<57&&ms.length===1?'b':'t';
       out.push({s:b*nS+h.s,d:h.ch==='A'?gap:d,staff,kind:h.ch==='A'?'C':h.ch,chord:c,notes:ms.map(m=>({midi:m,sp:sp(m,c)}))})}})}
   return{line:out,bars:NB,name:(compById(P.id)||{}).name||'My pattern'}}
 function drawPianoNotation(r,box,pl,opt){opt=opt||{};const nS1=r.slots,NB=pl.bars,nS=nS1*NB,bt1=r.beats,bt=[].concat(...Array.from({length:NB},(_,k)=>bt1.map(b=>b+k*nS1)));
@@ -1758,6 +1764,7 @@ function buildInstPanel(k){const box=$(k==='piano'?'viewPiano':'viewBass');if(!b
   kn.appendChild(knob('Tone',F.tone,-100,100,0,tf,v=>setInstFx(k,'tone',v)));
   kn.appendChild(knob('Space',F.space,0,100,k==='piano'?50:0,v=>v?v+'%':'Dry',v=>{setInstFx(k,'space',v);if(k==='piano'&&BND.epw)BND.epw()}));
   kn.appendChild(knob('Dynamics',F.dyn,0,100,50,v=>v<25?'Even':v>75?'Wide':v===50?'Natural':v<50?'Gentle':'Strong',v=>setInstFx(k,'dyn',v)));
+  if(k==='piano'){const PP=['','g_broken','g_arp'];kn.appendChild(knob('Pattern',Math.max(0,PP.indexOf(B.pianoPat||'')),0,2,0,v=>['Style','Broken 8ths','Arpeggio'][v],v=>{B.pianoPat=PP[v]||'';if(!B.pianoPat)delete B.pianoPat;saveSong();BND.prepare();if($('bPianoPat'))$('bPianoPat').value=B.pianoPat||''}))}
   if(k==='bass')kn.appendChild(knob('Octave',ST.oct,0,2,1,v=>['Low','Mid','High'][v],v=>{ST.oct=v;saveSong();if($('octSel'))$('octSel').value=v;if($('stOct'))$('stOct').value=v}));
   box.querySelectorAll('.icard').forEach(b=>b.onclick=()=>{if(k==='piano'){B.pianoSnd=b.dataset.k;saveSong();BND.prepare();buildBand();buildMixer()}
     else{ST.tone=+b.dataset.k;saveSong();sendTone();SYN.loadBass();['toneSel','stTone'].forEach(id=>{if($(id))$(id).value=ST.tone})}buildInstPanel(k)});
@@ -3498,13 +3505,13 @@ function buildBand(){const box=$('bandRows');if(!box||!ST)return;{const v=LS.get
   const inst=a=>a.map(k=>[k,INSTS[k].name]);
   row('drums','Drums','#C9CFD6',()=>!MIX.drums.mute,v=>{MIX.drums.mute=!v;MIX.percbus.mute=!v;saveMix();buildMixer()},'<span class="hint">Kit, groove and fills: Sound module, and long-press a part in the chart</span>');
   row('bass','Bass','#3FB8AF',()=>!MIX.bass.mute,v=>{MIX.bass.mute=!v;saveMix();buildMixer()},'<span class="hint">Tone and octave: Sound module</span>');
-  row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,sel('bPiano',inst(PIANO_SNDS),B.pianoSnd||'piano')+'<span class="hint">what it plays: the style pattern or the Piano column</span>',()=>hearBand('piano'));
+  row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,sel('bPiano',inst(PIANO_SNDS),B.pianoSnd||'piano')+sel('bPianoPat',[['','Style pattern'],['g_broken','Broken chords 8ths'],['g_arp','Arpeggio']],B.pianoPat||'')+'<span class="hint">for the whole song; a part can change it (long-press the part in the chart)</span>',()=>hearBand('piano'));
   const ko=row('keys','Keys','#D08A4A',()=>B.keysOn!==0,v=>B.keysOn=v?1:0,sel('bKeys',inst(KEYS_SNDS),B.keys)+(B.keys==='organ'?sel('bReg',Object.entries(ORG_REG).map(([k,v])=>[k,v[0]]),B.reg)+sel('bLes',[['auto','Leslie: auto (fast in Full)'],['slow','Leslie: slow'],['fast','Leslie: fast']],B.leslie):''),()=>hearBand('keys'));
   row('guitar','Guitar','#C9A66B',()=>B.guitarOn!==0,v=>B.guitarOn=v?1:0,sel('bGtr',inst(GUITAR_SNDS),B.guitar||'steel')+'<span class="hint">strum / fingerpicking from the style, or the Guitar column'+(defaultGtrId(styleOf())?'':' (this style has no guitar pattern yet: pick one per section)')+'</span>',()=>hearBand('guitar'));
-  const lo=row('lead','Melodic','#6FC3E0',()=>B.leadOn!==0,v=>B.leadOn=v?1:0,sel('bLead',inst(LEAD_SNDS),B.lead)+'<span class="hint">intros and fills, per section in the Melodic column</span>',()=>hearBand('lead'));
-  const go=row('guide','Guide','#B5D86A',()=>!!B.guideOn&&!!ST.mel,v=>B.guideOn=v?1:0,sel('bGuide',inst(GUIDE_SNDS),B.guide)+'<button id="bMelImp">♫ Import melody (MusicXML)</button>'+(ST.mel?'<span class="hint">'+ST.mel.n+' notes · '+(ST.mel.file||'')+'</span><button id="bMelClr" title="Remove the melody">✕</button>':'<span class="hint">No melody yet</span>'),ST.mel?()=>hearBand('guide'):null);
+  const lo=row('lead','Melodic','#6FC3E0',()=>B.leadOn!==0,v=>B.leadOn=v?1:0,sel('bLead',inst(LEAD_SNDS),B.lead)+sel('bLeadOct',[['1','Octave up'],['0','As written'],['-1','Octave down']],String(B.leadOct|0))+'<span class="hint">notes written in the chart, intros and fills, per section in the Melodic column</span>',()=>hearBand('lead'));
+  const go=row('guide','Guide','#B5D86A',()=>!!B.guideOn&&!!ST.mel,v=>B.guideOn=v?1:0,sel('bGuide',inst(GUIDE_SNDS),B.guide)+sel('bGuideOct',[['1','Octave up'],['0','As written'],['-1','Octave down']],String(B.guideOct|0))+'<button id="bMelImp">♫ Import melody (MusicXML)</button>'+(ST.mel?'<span class="hint">'+ST.mel.n+' notes · '+(ST.mel.file||'')+'</span><button id="bMelClr" title="Remove the melody">✕</button>':'<span class="hint">No melody yet</span>'),ST.mel?()=>hearBand('guide'):null);
   const on=(id,f)=>{const e=$(id);if(e)e.onchange=()=>{f(e.value);saveSong();BND.prepare();buildBand()}};
-  on('bPiano',v=>B.pianoSnd=v);on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGtr',v=>B.guitar=v);on('bGuide',v=>B.guide=v);
+  on('bPiano',v=>B.pianoSnd=v);on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGtr',v=>B.guitar=v);on('bGuide',v=>B.guide=v);on('bPianoPat',v=>{if(v)B.pianoPat=v;else delete B.pianoPat});on('bLeadOct',v=>B.leadOct=+v);on('bGuideOct',v=>B.guideOct=+v);
   if(typeof buildMixer==='function'&&$('mixer').children.length)buildMixer();
   $('bMelImp').onclick=()=>$('melFile').click();if($('bMelClr'))$('bMelClr').onclick=()=>{if(!confirm('Remove the imported melody from this song?'))return;snap('Remove melody');delete ST.mel;saveSong();buildBand()};
   buildRoutes()}
@@ -3516,7 +3523,7 @@ function hearBand(tr){SYN.unlock();const B=ST.band,k=tr==='guitar'?(B.guitar||'s
     else if(tr==='guitar'){chs.forEach((c,j)=>{const v=gtrVoice(NOTES[(ton+c[0])%12]+(c[1]-c[0]===3||c[1]-c[0]===-9?'m':''));
       [0,1,1.5,2.5,3,3.5].forEach((b,i)=>{const up=i===2||i===3||i===5,st=up?v.slice(-4).reverse():v;st.forEach((n,r)=>note(ch,n,up?60:80,t+(j*4+b)*q+r*(up?8:11),q*.9,'guitar'))})})}
     else if(tr==='lead'){const c=LEAD_C[k]||76,sc=scaleNotes({ton:song.ton,maj:!mi},null,c-7,c+9);sc.slice(0,9).forEach((n,i)=>note(ch,n,72,t+i*q/2,q*.48,'lead'));note(ch,sc[0]+12>c+12?sc[0]:sc[0]+12,78,t+9*q/2,q*2,'lead')}
-    else if(ST.mel){const bars=Object.keys(ST.mel.bars).map(Number).sort((a,b)=>a-b).slice(0,4),sty=styleOf(),bl=60000/ST.bpm*sty.slots/4;bars.forEach((b,i)=>ST.mel.bars[b].forEach(([qq,d,m])=>note(ch,m+ST.transpose,80,t+i*bl+qq*60000/ST.bpm,d*60000/ST.bpm*.95,'guide')))}})}
+    else if(ST.mel){const bars=Object.keys(ST.mel.bars).map(Number).sort((a,b)=>a-b).slice(0,4),sty=styleOf(),bl=60000/ST.bpm*sty.slots/4;bars.forEach((b,i)=>ST.mel.bars[b].forEach(([qq,d,m])=>note(ch,m+ST.transpose+12*(B.guideOct|0),80,t+i*bl+qq*60000/ST.bpm,d*60000/ST.bpm*.95,'guide')))}})}
 function buildRoutes(){const box=$('routeRows');if(!box)return;SYN.init();const N=SYN.maxOut(),pairs=Math.floor(N/2),R=LS.get('routes',{});box.innerHTML='';
   [['drums','Drums'],['bass','Bass'],['piano','Piano'],['keys','Keys'],['guitar','Guitar'],['lead','Melodic'],['guide','Guide'],['click','Click']].forEach(([k,l])=>{const lb=document.createElement('label');
     let o='';for(let j=0;j<Math.max(1,pairs);j++)o+='<option value="'+j+'"'+((R[k]|0)===j?' selected':'')+'>'+(2*j+1)+'–'+(2*j+2)+(j?'':' (main)')+'</option>';
