@@ -1418,6 +1418,7 @@ const COMP_LIB=[
   {id:'bossa',name:'Bossa nova (bass 1, 2&, 3, 4&)',genre:'Latin',slots:16,p:'X...c.L.5.c...Y.|L.c...X.5...c.5.',len:'short'},
   {id:'bossa2',name:'Bossa nova (chords only)',genre:'Latin',slots:16,p:'c...c.....c...c.|..c...c.....c...',len:'short'},
   {id:'bossaold',name:'Bossa – busy 16ths',genre:'Latin',slots:16,p:'C..c..c...c..c..|..c..c..c..c....',len:'short'},
+  {id:'samba_ct',name:'Samba – cut time (with the cut-time drums)',genre:'Latin',slots:16,p:'C...c.....c...c.|c...c.....c...c.',len:'short'},
   {id:'samba',name:'Samba (2 bars)',genre:'Latin',slots:16,p:'C.c..c.c.c..c.c.|.c.c..c.c.c..c.c',len:'short'},
   {id:'montuno',name:'Salsa montuno (2 bars)',genre:'Latin',slots:16,p:'C.c.c.c.c.c.c.c.|c.c.c.c.c.c.c.c.',play:'arp',len:'short'},
   {id:'chacha',name:'Cha-cha',genre:'Latin',slots:16,p:'C...c...C...c.c.',len:'short'},
@@ -1464,7 +1465,7 @@ function compGen(c,r){const n=r.slots,bt=r.beats,a=Array(n).fill('.');
   return a.join('')}
 function defaultCompId(r,tr){if(r.dcomp&&r.dcomp[tr]){const c=compById(r.dcomp[tr]);if(c&&compFits(c,r))return c.id}if(tr==='keys')return 'g_sustain';const n=((r.name||'')+' '+(r.id||'')).toLowerCase(),g=genreOf(r),s=r.slots;
   const pick=id=>{const c=compById(id);return c&&compFits(c,r)?id:null};
-  const byName=[[/bossa/,'bossa'],[/samba/,'samba'],[/salsa|son\b|mambo|montuno/,'montuno'],[/cha/,'chacha'],[/rumba/,'rumba'],[/ballad|slow/,s===24?'slow128':'popballad'],[/half/,'halfpad'],[/shuffle/,'shuffle'],[/funk/,'funk16'],[/gospel/,'gospel'],
+  const byName=[[/cut.?time|samba2/,'samba_ct'],[/bossa/,'bossa'],[/samba/,'samba'],[/salsa|son\b|mambo|montuno/,'montuno'],[/cha/,'chacha'],[/rumba/,'rumba'],[/ballad|slow/,s===24?'slow128':'popballad'],[/half/,'halfpad'],[/shuffle/,'shuffle'],[/funk/,'funk16'],[/gospel/,'gospel'],
     [/country|two.?step|train/,'country'],[/milonga/,'milonga'],[/tango/,'tango'],[/maqsum/,'maqsum'],[/baladi/,'baladi'],[/jazz.?waltz/,'jazzwaltz'],[/swing|jazz/,'charleston']];
   for(const[re,id]of byName)if(re.test(n)&&pick(id))return id;
   const byGenre={'Pop & Rock':'pop8','Jazz':'charleston','Blues & Soul':s===24?'shuffle':'funk16','Country & Folk':'country','Latin':'chacha','Tango':'tango','Waltz':'waltz','Klezmer & European':'klezoom','Balkan':'polka'}[g];
