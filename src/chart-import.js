@@ -545,7 +545,7 @@ async function ciCommit(){const rows=CI_ROWS.filter(r=>r.state==='ok'&&r.on);if(
     US.push(s);SONGS.push(s);s.origTitle=s.title;
     if(r.mel)LS.set('song_'+s.id,{mel:r.mel,band:{guideOn:r.ir&&r.ir.melPdf?0:1}});
     if(toShow)show.push(s.id)}
-  LS.set('userSongs',US);$('ciModal').classList.remove('on');CI_ROWS=[];renderLib();renderShow();
+  LS.set('userSongs',US);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}$('ciModal').classList.remove('on');CI_ROWS=[];renderLib();renderShow();
   if(!playing)loadSong(rows[0].song.id,true);toast('Imported '+rows.length+' song'+(rows.length>1?'s':'')+(toShow?' and added to “'+showName+'”':''))}
 function ciInit(){const fi=$('ciFile');if(!fi)return;$('ciBtn').onclick=()=>fi.click();fi.onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)ciImportFiles(f)};
   $('ciCancel').onclick=()=>{$('ciModal').classList.remove('on');CI_ROWS=[]};$('ciAdd').onclick=ciCommit;$('ciMore').onclick=()=>fi.click();
