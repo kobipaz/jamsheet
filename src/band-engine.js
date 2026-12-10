@@ -46,7 +46,7 @@ const BND=(()=>{
   function regWave(reg){const id=reg.join('');if(wave[id])return wave[id];const H=[1,3,2,4,6,8,10,12,16],re=new Float32Array(17),im=new Float32Array(17);
     reg.forEach((d,i)=>{if(d>0)im[H[i]]+=Math.pow(10,-(8-d)*3/20)});return wave[id]=ctx().createPeriodicWave(re,im)}
   function orgNote(n,v,T,ch){const c=ctx(),o=organ(),R=ORG_REG[(ST.band||{}).reg||'jazz']||ORG_REG.jazz,f=440*Math.pow(2,(n-69)/12);
-    const os=c.createOscillator();os.setPeriodicWave(regWave(R[1]));os.frequency.value=f/2;const g=c.createGain();const amp=.16*Math.pow(Math.max(1,v)/127,.6);
+    const os=c.createOscillator();os.setPeriodicWave(regWave(R[1]));os.frequency.value=f/2;const g=c.createGain();const amp=.2*Math.pow(Math.max(1,v)/127,.6);
     g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(amp,T+.006);os.connect(g);g.connect(o.inp);os.start(T);
     const x={s:os,g,T,ch,n,rel:.04,extra:[]};
     // percussion (single trigger, 3rd harmonic) when no other organ key is held
@@ -79,12 +79,8 @@ const BND=(()=>{
   return{load,ready,midi,clear,releaseAll,leslie,prepare,needed,get org(){return org},organ}})();
 
 // ---------- arrangement: comping, pads, melodic lines, guide melody ----------
-const PIANO_OPTS=[['auto','Auto (by style)'],['pad','Sustained chords'],['beats','On the beats'],['off2','Off-beats (oom-pah)'],['back','With the backbeat'],['eighth','Eighths'],['arp','Arpeggio'],['charleston','Jazz comp'],['bossa','Bossa'],['montuno','Montuno'],['off','Off']];
-Object.assign(OPTS,{piano:PIANO_OPTS,keys:[['on','On'],['off','Off']],lead:[['off','Off'],['fills','Fills into next'],['melody','Melody + fills']],guide:[['on','On'],['off','Off']]});
-function autoPiano(sty){if(sty.piano&&sty.piano!=='auto')return sty.piano;const g=genreOf(sty),n=(sty.name||sty.id||'').toLowerCase();
-  if(/ballad|slow/.test(n))return 'arp';if(/bossa/.test(n))return 'bossa';if(/salsa|son|mambo|cha/.test(n))return 'montuno';if(/samba/.test(n))return 'back';
-  if(/half/.test(n))return 'pad';if(/rumba/.test(n))return 'back';
-  return {'Waltz':'off2','Country & Folk':'off2','Tango':'beats','Jazz':'charleston','Latin':'back','Pop & Rock':'eighth','Blues & Soul':'beats'}[g]||'beats'}
+Object.assign(OPTS,{piano:null,keys:[['on','On'],['off','Off']],lead:[['off','Off'],['fills','Fills into next part'],['melody','Melody + fills']],guide:[['on','On'],['off','Off']]});
+function pianoOpts(r){return[['auto','Style pattern'],...COMP_LIB.filter(c=>compFits(c,r)).map(c=>[c.id,c.name]),['off','Off']]}
 function bandDefaults(s){const sty=STYLES[s.style]||{},g=genreOf(sty);
   return{piano:1,keysOn:1,keys:['Pop & Rock','Blues & Soul','Jazz','Latin','Country & Folk'].includes(g)?'organ':'strings',reg:/Jazz|Blues/.test(g)?'jazz':g==='Pop & Rock'?'rock':'ballad',leslie:'auto',
     leadOn:1,lead:['Greek','Balkan','Klezmer & European','Middle Eastern'].includes(g)?'clarinet':g==='Tango'?'violin':g==='Jazz'?'sax':g==='Latin'?'trumpet':'flute',guideOn:1,guide:'flute'}}
@@ -103,7 +99,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   const sty=styleOf(),nS=sty.slots,bt=sty.beats,FX=FEELX(),kx={double:2,half:.5}[FX]||1,SH=song.short&&song.short[bar],nW=SH||nS;
   const W=i=>{const x=i*kx,a=Math.floor(x),f=x-a;return tm.T(a)+(f?f*(tm.T(a+1)-tm.T(a)):0)};
   const nbP=nextPlayable(p+1),last=nbP>=song.order.length&&!opt.noEnd,nb=song.order[nbP];
-  const trans=(opt.seg?opt.seg==='fill':nbP<song.order.length)&&nb!=null&&(nb!==bar+1||song.secs.some(s=>s.a===nb));
+  const trans=(opt.seg?opt.seg==='fill':nbP<song.order.length)&&nb!=null&&secOf(nb)!==sec;
   const span=sec.b-sec.a+1,kk=(bar-sec.a)/Math.max(1,span-1),dl=S.dyn==='cresc'?.78+kk*.22:S.dyn==='dim'?1-kk*.22:(DYN[S.dyn]||.9),fv={light:.88,normal:1,full:1.08}[S.feel]||1;
   const ev=[],fr=opt.noEnd?null:tm.ferm,lastB=bt.filter(b=>b<nW).slice(-1)[0],cut=opt.cutAt!=null?opt.cutAt:fr?lastB:nW;
   const N=(tr,n,v,i,l)=>{const t=t0+W(i),len=Math.max(40,W(i+l)-W(i)-8);ev.push({t,v:v*dl*fv,len,slot:i,fn:(tt,vv,ll)=>note(BAND_CH[tr],Math.round(n),vv,tt,ll,tr)})};
@@ -117,33 +113,26 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   // ---- final bar of the song: one long chord ----
   if(last){const c=cl.length?cl[0].c:null;if(!c)return ev;const L=Math.max(2500,tm.T(nS)*1.3);
     if(B.piano!==0&&S.piano!=='off'){const v=voicing(c,VOX.piano,64);v.forEach(n=>NT('piano',n,74,t0,L));NT('piano',nearPc(rootPc(c),46),70,t0,L)}
-    if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?62:64).forEach(n=>NT('keys',n,70,t0,L));
+    if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?69:66).forEach(n=>NT('keys',n,70,t0,L));
     if(B.leadOn!==0&&S.lead!=='off')NT('lead',nearPc(rootPc(c),LEAD_C[B.lead]||76),72,t0,L);
     guide();return ev}
-  // ---- piano ----
-  if(B.piano!==0&&S.piano&&S.piano!=='off'&&cl.length){let kind=S.piano==='auto'?autoPiano(sty):S.piano;if(kx!==1&&['back','bossa','montuno','eighth','charleston'].includes(kind))kind='pad';
-    const bl=bt.filter(b=>b<nW),bLen=i=>((bl[i+1]!=null?bl[i+1]:nW)-bl[i]);let H=[];
-    if(kind==='pad'){H=[{s:0,l:nW,v:64}]}
-    else if(kind==='beats')bl.forEach((b,i)=>H.push({s:b,l:Math.max(1,bLen(i)*.55),v:i?60:70}));
-    else if(kind==='off2')bl.forEach((b,i)=>{if(i)H.push({s:b,l:Math.max(1,bLen(i)*.5),v:60})});
-    else if(kind==='back'){const st=new Set();RD.drums.filter(x=>x.role==='back').forEach(x=>x.v.forEach((v,i)=>{if(v>=55&&i<nW)st.add(i)}));if(!st.size)bl.forEach((b,i)=>{if(i)st.add(b)});[...st].sort((a,b)=>a-b).forEach(i=>H.push({s:i,l:2,v:64}))}
-    else if(kind==='eighth'){for(let i=0;i<nW;i+=2)H.push({s:i,l:1.6,v:bl.includes(i)?64:52})}
-    else if(kind==='charleston'){H.push({s:0,l:3,v:68});if(bl[1]!=null)H.push({s:bl[1]+Math.round(bLen(1)/2),l:2,v:62})}
-    else if(kind==='bossa'){(nW===16?(((bar-sec.a)%2)?[2,8,14]:[0,6,10]):bl.filter((b,i)=>i)).forEach(i=>H.push({s:i,l:2,v:60}))}
-    else if(kind==='montuno'){H.push({s:0,l:1.5,v:64});for(let i=2;i<nW;i+=4)H.push({s:i,l:1.5,v:58})}
-    else if(kind==='arp'){for(let i=0;i<nW;i+=2)H.push({s:i,l:3,v:i===0?60:52,arp:1})}
-    if(kind!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c))H.push({s:c,l:kind==='pad'?nW-c:2,v:62})});
-    H.sort((a,b)=>a.s-b.s);if(kind==='pad')H.forEach((h,j)=>{h.l=(H[j+1]?H[j+1].s:nW)-h.s});
-    let k=0;H.filter(h=>h.s<cut).forEach(h=>{const c=chAt(h.s);if(!c)return;const v=voicing(c,VOX.piano,64);VOX.piano=v;
-      if(h.arp){const seq=[v[0]-12,v[0],v[1],v[2],v[v.length-1]+(v.length>3?0:12),v[2],v[1],v[0]];N('piano',seq[k%seq.length],h.v,h.s,Math.min(h.l,cut-h.s));k++;return}
-      v.forEach(n=>N('piano',n,h.v,h.s,Math.min(h.l,cut-h.s)));if(kind==='pad'||(kind==='charleston'&&h.s===0))N('piano',nearPc(rootPc(c),48),h.v*.85,h.s,Math.min(h.l,cut-h.s))})
-    if(fr){const c=chAt(lastB);if(c)voicing(c,VOX.piano,64).forEach(n=>NT('piano',n,68,t0+W(lastB),holdLen))}}
-  // ---- keys: sustained chords (organ or strings) ----
+  // ---- piano and keys: patterns from the comping library (style) or the section override ----
+  const ORGC=69;
+  const comp=(tr,over,ctr,baseV)=>{const P=compPat(sty,tr,over),nb=P.bars.length,str=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'';const k2=nW/nS;
+    let H=[];for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;const s2=Math.round(i*k2);if(s2>=nW)continue;H.push({s:s2,ch})}
+    if(P.play!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5'))H.push({s:c,ch:'c'})});
+    H.sort((x,y)=>x.s-y.s);const nextAfter=j=>{for(let q=j+1;q<H.length;q++)if(H[q].s>H[j].s)return H[q].s;return nW};let k=0;
+    H.forEach((h,j)=>{if(h.s>=cut)return;const c=chAt(h.s);if(!c)return;const gap=Math.min(nextAfter(j),cut)-h.s,l=P.len==='legato'?gap:Math.min(gap,1.6);
+      const v=(h.ch==='C'?baseV+8:h.ch==='c'?baseV-6:baseV);
+      if(h.ch==='L'||h.ch==='5'){const pc=h.ch==='L'?bassPcOf(c):chordTones(c)[2];N(tr,nearPc(pc,tr==='piano'?45:48),baseV,h.s,Math.max(l,1.6));return}
+      const vc=voicing(c,VOX[tr],ctr);VOX[tr]=vc;
+      if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];N(tr,seq[k%seq.length],v-4,h.s,Math.max(l,2));k++;return}
+      vc.forEach(n=>N(tr,n,v,h.s,l))});
+    if(fr){const c=chAt(lastB);if(c)voicing(c,VOX[tr],ctr).forEach(n=>NT(tr,n,baseV,t0+W(lastB),holdLen))}};
+  if(B.piano!==0&&S.piano&&S.piano!=='off'&&cl.length)comp('piano',S.piano==='auto'?null:S.piano,64,64);
   const keysOn=sty.keys==='on'?true:sty.keys==='off'?false:S.keys==='on';
-  if(B.keysOn!==0&&keysOn&&cl.length){const pts=[0,...changes].filter(i=>i<cut);
-    pts.forEach((s,j)=>{const c=chAt(s),e=pts[j+1]!=null?pts[j+1]:cut;const ctr=B.keys==='organ'?62:66;const v=voicing(c,VOX.keys,ctr);VOX.keys=v;const vel=B.keys==='organ'?82:70;
-      v.forEach(n=>N('keys',n,vel,s,e-s));if(B.keys==='strings')N('keys',nearPc(rootPc(c),50),vel*.9,s,e-s)});
-    if(fr){const c=chAt(lastB);if(c)voicing(c,VOX.keys,62).forEach(n=>NT('keys',n,74,t0+W(lastB),holdLen))}}
+  if(B.keysOn!==0&&keysOn&&cl.length){comp('keys',null,B.keys==='organ'?ORGC:66,B.keys==='organ'?84:70);
+    if(B.keys==='strings'){const c=chAt(0);if(c)N('keys',nearPc(rootPc(c),50),62,0,Math.min(cut,nW))}}
   // ---- melodic instrument ----
   if(B.leadOn!==0&&S.lead&&S.lead!=='off'&&cl.length){const L=B.lead||'flute',ctr=LEAD_C[L]||76,sc=scaleNotes(sec,chAt(0),ctr-9,ctr+9);
     const rnd=hashR(bar*31+3,(song.id||'').length*7+sec.a);const inPh=((bar-sec.a)%4+4)%4;
@@ -178,7 +167,7 @@ function bandEnding(p,t0,tm){const sty=styleOf(),nS=sty.slots,bar=song.order[p],
   const tones=chordTones(NOTES[((r%12)+12)%12]+(song.minor&&!sec.maj?'m':''));
   const vc=(ctr)=>{const v=voicing(NOTES[((r%12)+12)%12]+(song.minor&&!sec.maj?'m':''),null,ctr);return v};
   if(B.piano!==0&&S.piano!=='off'){vc(64).forEach(n=>NT('piano',n,80));NT('piano',nearPc(ton,46),74)}
-  if(B.keysOn!==0&&S.keys==='on')vc(62).forEach(n=>NT('keys',n,74));
+  if(B.keysOn!==0&&S.keys==='on')vc(B.keys==='organ'?69:66).forEach(n=>NT('keys',n,74));
   if(B.leadOn!==0&&S.lead!=='off')NT('lead',nearPc(ton,LEAD_C[B.lead]||76),76);
   return ev}
 
@@ -211,3 +200,91 @@ async function importMelody(file){try{const u8=new Uint8Array(await file.arrayBu
     const mel=parseMelody(txt);if(!mel.n)throw new Error('No melody notes found in the first part');snap('Import melody');ST.mel=Object.assign(mel,{file:file.name});ST.band.guideOn=1;saveSong();buildBand();
     toast('Melody imported: '+mel.n+' notes in '+mel.measures+' bars ('+mel.part+')');BND.load(ST.band.guide||'flute')}
   catch(e){alert('Could not read this MusicXML file: '+e.message)}}
+
+// ---------- Comping library (piano + keys patterns, like the rhythm library) ----------
+// One bar per string, '|' between bars. Each character is one grid step (16th, or 8th in /8 meters):
+//  C = chord (accent)  c = chord (soft)  L = left hand root  5 = left hand fifth  . = nothing
+// len: short = detached hits, legato = held until the next hit.  play: chords | arp (one note of the chord per hit)
+const COMP_LIB=[
+  {id:'g_sustain',name:'Sustained chords',genre:'Any meter',gen:'sustain',len:'legato'},
+  {id:'g_beats',name:'Chords on the beats / groups',genre:'Any meter',gen:'beats',len:'short'},
+  {id:'g_oompah',name:'Oom-pah (bass + chords)',genre:'Any meter',gen:'oompah',len:'short'},
+  {id:'g_off',name:'Off-beats (after the 1)',genre:'Any meter',gen:'off',len:'short'},
+  {id:'g_arp',name:'Arpeggio',genre:'Any meter',gen:'arp',play:'arp',len:'legato'},
+  {id:'pop8',name:'Pop eighths',genre:'Pop & Rock',slots:16,p:'C.c.c.c.C.c.c.c.',len:'short'},
+  {id:'popballad',name:'Ballad arpeggio',genre:'Pop & Rock',slots:16,p:'C.c.c.c.C.c.c.c.',play:'arp',len:'legato'},
+  {id:'rockback',name:'Rock backbeat stabs',genre:'Pop & Rock',slots:16,p:'C...C.......C...',len:'short'},
+  {id:'halfpad',name:'Half notes',genre:'Pop & Rock',slots:16,p:'C.......C.......',len:'legato'},
+  {id:'funk16',name:'Funk 16ths',genre:'Blues & Soul',slots:16,p:'C..c..C...c.C..c',len:'short'},
+  {id:'gospel',name:'Gospel push',genre:'Blues & Soul',slots:16,p:'C.....c.C.....c.',len:'legato'},
+  {id:'shuffle',name:'Shuffle triplets',genre:'Blues & Soul',slots:24,p:'C.c.c.C.c.c.C.c.c.C.c.c.',len:'short'},
+  {id:'slow128',name:'12/8 ballad',genre:'Blues & Soul',slots:24,p:'C.c.c.c.c.c.C.c.c.c.c.c.',play:'arp',len:'legato'},
+  {id:'country',name:'Boom-chick',genre:'Country & Folk',slots:16,p:'L...C...5...C...',len:'short'},
+  {id:'charleston',name:'Charleston',genre:'Jazz',slots:16,p:'C.....c.........',len:'short'},
+  {id:'jazz2',name:'Jazz comp (2 bars)',genre:'Jazz',slots:16,p:'C.....c.........|....c.......c...',len:'short'},
+  {id:'jazzballad',name:'Jazz ballad',genre:'Jazz',slots:16,p:'C.......c.......',len:'legato'},
+  {id:'bossa',name:'Bossa nova (2 bars)',genre:'Latin',slots:16,p:'C..c..c...c..c..|..c..c..c..c....',len:'short'},
+  {id:'samba',name:'Samba (2 bars)',genre:'Latin',slots:16,p:'C.c..c.c.c..c.c.|.c.c..c.c.c..c.c',len:'short'},
+  {id:'montuno',name:'Salsa montuno (2 bars)',genre:'Latin',slots:16,p:'C.c.c.c.c.c.c.c.|c.c.c.c.c.c.c.c.',play:'arp',len:'short'},
+  {id:'chacha',name:'Cha-cha',genre:'Latin',slots:16,p:'C...c...C...c.c.',len:'short'},
+  {id:'rumba',name:'Rumba 3+3+2',genre:'Latin',slots:16,p:'C..c..C.C..c..C.',len:'short'},
+  {id:'tango',name:'Tango marcato',genre:'Tango',slots:16,p:'C...C...C...C...',len:'short'},
+  {id:'milonga',name:'Milonga 3+3+2',genre:'Tango',slots:16,p:'C..c..c.C..c..c.',len:'short'},
+  {id:'maqsum',name:'Maqsum',genre:'Middle Eastern',slots:16,p:'C.c...c.C...c...',len:'short'},
+  {id:'baladi',name:'Baladi',genre:'Middle Eastern',slots:16,p:'C.C...c.C...c...',len:'short'},
+  {id:'klezoom',name:'Klezmer oom-pah',genre:'Klezmer & European',slots:16,p:'L...c...5...c...',len:'short'},
+  {id:'waltz',name:'Waltz oom-pah-pah',genre:'Waltz',slots:12,p:'L...c...c...',len:'short'},
+  {id:'jazzwaltz',name:'Jazz waltz',genre:'Waltz',slots:12,p:'C.....c.....',len:'short'},
+  {id:'waltzpad',name:'Waltz sustained',genre:'Waltz',slots:12,p:'C...........',len:'legato'},
+  {id:'polka',name:'2/4 oom-pah',genre:'Balkan',slots:8,p:'L...c...',len:'short'},
+  {id:'balkanoff',name:'2/4 off-beats',genre:'Balkan',slots:8,p:'..c...c.',len:'short'}];
+const COMP_ALIAS={pad:'g_sustain',beats:'g_beats',off2:'g_off',arp:'g_arp',back:'auto',eighth:'pop8'};
+const compById=id=>COMP_LIB.find(x=>x.id===(COMP_ALIAS[id]||id));
+const compFits=(c,r)=>!c.slots||c.slots===r.slots;
+function compGen(c,r){const n=r.slots,bt=r.beats,a=Array(n).fill('.');
+  if(c.gen==='sustain')a[0]='C';
+  else if(c.gen==='beats')bt.forEach((b,i)=>a[b]=i?'c':'C');
+  else if(c.gen==='off')bt.forEach((b,i)=>{if(i)a[b]='c'});
+  else if(c.gen==='oompah'){bt.forEach((b,i)=>a[b]=i?'c':'L');if(bt.length>=4&&bt.length%2===0)a[bt[bt.length/2]]='5'}
+  else if(c.gen==='arp'){const st=r.meter.endsWith('/8')?1:2;for(let i=0;i<n;i+=st)a[i]=i?'c':'C'}
+  return a.join('')}
+function defaultCompId(r,tr){if(tr==='keys')return 'g_sustain';const n=((r.name||'')+' '+(r.id||'')).toLowerCase(),g=genreOf(r),s=r.slots;
+  const pick=id=>{const c=compById(id);return c&&compFits(c,r)?id:null};
+  const byName=[[/bossa/,'bossa'],[/samba/,'samba'],[/salsa|son\b|mambo|montuno/,'montuno'],[/cha/,'chacha'],[/rumba/,'rumba'],[/ballad|slow/,s===24?'slow128':'popballad'],[/half/,'halfpad'],[/shuffle/,'shuffle'],[/funk/,'funk16'],[/gospel/,'gospel'],
+    [/country|two.?step|train/,'country'],[/milonga/,'milonga'],[/tango/,'tango'],[/maqsum/,'maqsum'],[/baladi/,'baladi'],[/jazz.?waltz/,'jazzwaltz'],[/swing|jazz/,'charleston']];
+  for(const[re,id]of byName)if(re.test(n)&&pick(id))return id;
+  const byGenre={'Pop & Rock':'pop8','Jazz':'charleston','Blues & Soul':s===24?'shuffle':'funk16','Country & Folk':'country','Latin':'chacha','Tango':'tango','Waltz':'waltz','Klezmer & European':'klezoom','Balkan':'polka'}[g];
+  if(byGenre&&pick(byGenre))return byGenre;if(s===12&&pick('waltz'))return 'waltz';if(s===8)return 'polka';return 'g_beats'}
+// the pattern a track plays for a rhythm: {bars:[string...], len, play, id}
+function compPat(r,tr,over){const o=(r.comp||{})[tr]||{};let id=over&&over!=='auto'?(COMP_ALIAS[over]||over):(o.steps?null:(o.lib||(tr==='piano'&&r.piano&&r.piano!=='auto'?(COMP_ALIAS[r.piano]||r.piano):null)||defaultCompId(r,tr)));
+  if(id==='auto')id=defaultCompId(r,tr);
+  if(!id&&o.steps)return{bars:o.steps.split('|'),len:o.len||'short',play:o.play||'chords',id:'custom'};
+  let c=compById(id);if(!c||!compFits(c,r))c=compById(defaultCompId(r,tr));
+  return{bars:(c.gen?compGen(c,r):c.p).split('|'),len:(over?null:o.len)||c.len,play:(over?null:o.play)||c.play||'chords',id:c.id}}
+
+// ---------- Styles screen: Piano & keys card ----------
+function buildCompCard(r,save){const box=$('compCard');if(!box)return;const nS=r.slots,bt=r.beats;r.comp=r.comp||{};
+  const SYM={C:'●',c:'•',L:'B',5:'5'};
+  let h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b class="mname">Piano &amp; keys</b><span class="hint" style="flex:1">What the piano and the keys (organ / strings) play in this style. Pick a ready pattern from the library or click the boxes to make your own. ● chord accent · • soft chord (Shift-click) · B bass note with the left hand (Alt-click, again = 5th).</span>'+
+    '<label title="Hear the keys too when you press ▶ Preview">Keys in preview <input type="checkbox" id="pvKeys" '+(LS.get('pvKeys',true)?'checked':'')+'></label></div>';
+  ['piano','keys'].forEach(tr=>{const P=compPat(r,tr),o=r.comp[tr]||{};const lib=COMP_LIB.filter(c=>compFits(c,r));
+    h+='<div class="comprow"><div class="compctl"><b>'+(tr==='piano'?'Piano':'Keys')+'</b><select data-t="'+tr+'" class="cpLib">'+(P.id==='custom'?'<option value="custom" selected>My pattern (edited)</option>':'')+
+      lib.map(c=>'<option value="'+c.id+'"'+(c.id===P.id?' selected':'')+'>'+c.name+(c.genre?' · '+c.genre:'')+'</option>').join('')+'</select>'+
+      '<select data-t="'+tr+'" class="cpPlay"><option value="chords">Play chords</option><option value="arp"'+(P.play==='arp'?' selected':'')+'>Arpeggio</option></select>'+
+      '<select data-t="'+tr+'" class="cpLen"><option value="short">Short</option><option value="legato"'+(P.len==='legato'?' selected':'')+'>Held</option></select>'+
+      (tr==='keys'?'<select id="cpKeysOn" title="Keys in songs that use this style"><option value="">Keys: per song part</option><option value="on"'+(r.keys==='on'?' selected':'')+'>Keys: always on</option><option value="off"'+(r.keys==='off'?' selected':'')+'>Keys: always off</option></select>':'')+
+      '<button data-t="'+tr+'" class="cpBars">'+(P.bars.length>1?'− 2nd bar':'＋ 2nd bar')+'</button>'+(P.id==='custom'?'<button data-t="'+tr+'" class="cpReset" title="Back to the pattern chosen for this style">↺ Default</button>':'')+'</div>'+
+      '<table class="grid"><tr>'+P.bars.map((bs,k)=>(k?'<td class="bargap"></td>':'')+Array.from({length:nS},(_,i)=>(i&&bt.includes(i)?'<td class="gap"></td>':'')+'<th>'+(bt.includes(i)?(bt.indexOf(i)+1):'')+'</th>').join('')).join('')+'</tr><tr>'+
+      P.bars.map((bs,k)=>(k?'<td class="bargap"></td>':'')+Array.from({length:nS},(_,i)=>{const ch=bs[i]||'.';return (i&&bt.includes(i)?'<td class="gap"></td>':'')+'<td><div class="c cp '+(bt.includes(i)?'bt ':'')+(ch==='C'?'v3':ch==='c'?'v2':ch==='L'||ch==='5'?'v1':'')+'" data-t="'+tr+'" data-k="'+k+'" data-i="'+i+'">'+(SYM[ch]||'')+'</div></td>'}).join('')).join('')+'</tr></table></div>'});
+  box.innerHTML=h;
+  const own=tr=>{const P=compPat(r,tr);r.comp[tr]={steps:P.bars.map(b=>b.padEnd(nS,'.').slice(0,nS)).join('|'),len:P.len,play:P.play};return r.comp[tr]};
+  box.querySelectorAll('.cpLib').forEach(e=>e.onchange=()=>{if(e.value==='custom')return;r.comp[e.dataset.t]={lib:e.value};if(e.dataset.t==='piano')delete r.piano;save()});
+  box.querySelectorAll('.cpPlay').forEach(e=>e.onchange=()=>{const t=e.dataset.t,o=r.comp[t]||{};if(o.steps)o.play=e.value;else r.comp[t]=Object.assign({lib:compPat(r,t).id},o,{play:e.value});save()});
+  box.querySelectorAll('.cpLen').forEach(e=>e.onchange=()=>{const t=e.dataset.t,o=r.comp[t]||{};if(o.steps)o.len=e.value;else r.comp[t]=Object.assign({lib:compPat(r,t).id},o,{len:e.value});save()});
+  box.querySelectorAll('.cpBars').forEach(e=>e.onclick=()=>{const o=own(e.dataset.t),b=o.steps.split('|');o.steps=(b.length>1?[b[0]]:[b[0],b[0]]).join('|');save()});
+  box.querySelectorAll('.cpReset').forEach(e=>e.onclick=()=>{delete r.comp[e.dataset.t];if(e.dataset.t==='piano')delete r.piano;save()});
+  if($('cpKeysOn'))$('cpKeysOn').onchange=()=>{r.keys=$('cpKeysOn').value;save()};
+  $('pvKeys').onchange=()=>LS.set('pvKeys',$('pvKeys').checked);
+  box.querySelectorAll('.cp').forEach(c=>{c.onclick=e=>{const t=c.dataset.t,k=+c.dataset.k,i=+c.dataset.i,o=own(t),b=o.steps.split('|'),a=b[k].split(''),cur=a[i];
+      a[i]=e.altKey?(cur==='L'?'5':cur==='5'?'.':'L'):e.shiftKey?(cur==='c'?'.':'c'):(cur==='.'?'C':'.');b[k]=a.join('');o.steps=b.join('|');save()};
+    c.oncontextmenu=e=>{e.preventDefault();const t=c.dataset.t,k=+c.dataset.k,i=+c.dataset.i,o=own(t),b=o.steps.split('|'),a=b[k].split('');a[i]='.';b[k]=a.join('');o.steps=b.join('|');save()}})}
