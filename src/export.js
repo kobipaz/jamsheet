@@ -2,18 +2,18 @@
 // The song is generated the same way it plays live (same events, same mixer), but faster than real time:
 // audio is rendered in an OfflineAudioContext, MIDI is written as a Standard MIDI File (format 1).
 const EXP=(()=>{
-  const TRK=['drums','bass','piano','keys','lead','guide','click'];
-  const TRN={drums:'Drums',bass:'Bass',piano:'Piano',keys:'Keys',lead:'Melodic',guide:'Guide',click:'Click'};
+  const TRK=['drums','bass','piano','keys','guitar','lead','guide','click'];
+  const TRN={drums:'Drums',bass:'Bass',piano:'Piano',keys:'Keys',guitar:'Guitar',lead:'Melodic',guide:'Guide',click:'Click'};
   const SR=44100,LEAD=0,TAIL=3;
-  const trackOf=(bytes,grp)=>{const ch=bytes[0]&15;if(grp==='click')return'click';if(ch===dch())return'drums';if(ch===bch())return'bass';if(ch<4)return CH_TRACK[ch];return'drums'};
+  const trackOf=(bytes,grp)=>{const ch=bytes[0]&15;if(grp==='click')return'click';if(ch===dch())return'drums';if(ch===bch())return'bass';if(ch<5)return CH_TRACK[ch];return'drums'};
 
   // ---------- 1. generate every event of the song (no sound, no UI) ----------
   function plan(opt){
     const sv={queue,genPos,genT,genBars,countLeft,jumpTo,ending,holding,holdFrom,segSwitch,SECP,VOX,ui,segNextIdx};
     const bars=[],extra=[];
     try{ui=()=>{};segNextIdx=()=>-1;
-      queue=[];genBars=[];genPos=nextPlayable(0);jumpTo=null;ending=false;holding=false;segSwitch=null;countLeft=opt.count?ST.countIn:0;genT=0;VOX={};
-      for(let guard=0;guard<4000;guard++){const t0=genT,isCount=countLeft>0,nb=genBars.length;
+      queue=[];genBars=[];genPos=nextPlayable(0);jumpTo=null;ending=false;holding=false;segSwitch=null;countLeft=opt.count?ST.countIn:0;introLeft=0;if(ST.intro>0){setupIntro();if(introLeft)countLeft=0}genT=0;VOX={};
+      for(let guard=0;guard<4000;guard++){const t0=genT,isCount=countLeft>0||introLeft>0,nb=genBars.length;
         if(!genNext())break;
         if(isCount)bars.push({t0,len:genT-t0,count:true});
         else if(genBars.length>nb){const b=genBars[genBars.length-1],pe=bars.length?bars[bars.length-1].t0+bars[bars.length-1].len:0,st=pickupAt(b.p)?Math.max(b.t0,pe):b.t0;bars.push({t0:st,len:genT-st,p:b.p})}
