@@ -305,7 +305,7 @@ body.th-console .song.cur .chip{background:#3a3f48;color:var(--text)}
 .song .meta{display:none}
 body.th-console .song{min-height:40px;padding:5px 8px}
 body.th-console .song .chips{display:none}
-body.th-console .song .t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body.th-console .song .t{font-size:14px;font-weight:800;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:left}
 body.th-console .song .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}body.th-console .song .meta b{min-width:28px;text-align:right}
 body.th-console .song .meta b{color:#ff6b6b;font-weight:800}
 
@@ -339,7 +339,7 @@ body.th-console .big{color:#fff}
 body.th-console #chView{color:var(--amber)!important}
 /* side song lists: compact Console-style rows in every theme (colors stay per theme) */
 .col-side{min-width:0}
-#libCol{flex-basis:330px}#showCol{flex-basis:310px}
+#libCol{flex-basis:360px}#showCol{flex-basis:330px}
 @media (max-width:1180px){#libCol{flex-basis:280px}#showCol{flex-basis:260px}.col-side .song .meta span:last-child{display:none}}
 .col-side.folded{flex-basis:40px!important}
 #libList,#showList{gap:5px!important}
@@ -347,8 +347,8 @@ body.th-console #chView{color:var(--amber)!important}
 .song .num{flex:0 0 auto;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:var(--line2);color:var(--text);font-size:11px}
 .song.cur .num{background:var(--onacc);color:var(--amber)}
 .song .chips{display:none}
-.song .t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.song .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.song .t{font-size:14px;font-weight:800;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:left}
+.song .meta{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .song .meta b{min-width:28px;text-align:right;color:#E0505E;font-weight:800}
 .song.cur .meta,.song.cur .meta b{color:var(--onacc)}
 .song button{padding:2px 8px;border-radius:999px;font-size:14px;flex:0 0 auto}
@@ -495,7 +495,7 @@ body:not(.th-console) #topMsg{font-size:14px}
       <div class="hint" id="cueView"></div>
     </div>
 
-    <details class="card" id="chartBox" open>
+    <details class="card" id="chartBox">
       <summary><span class="chev">▶</span><b class="mname">Chart</b><span class="lbl" style="flex:1">click a bar = start here · ⋯ on a bar = fermata / rit. / tempo</span><span class="chopt" onclick="event.stopPropagation()"><select style="padding:2px 6px;font-size:12px" id="chViewSel" title="How the chart looks"><option value="grid">View: Grid</option><option value="lead">View: Lead sheet</option></select><select style="padding:2px 6px;font-size:12px;max-width:190px" id="chFont" title="Chord font"></select><select style="padding:2px 6px;font-size:12px" id="chSize" title="Chord size"><option value="s">Size S</option><option value="m">Size M</option><option value="l">Size L · 4 bars</option></select></span></summary>
       <div id="chart" style="display:flex;flex-direction:column;gap:8px"></div>
     </details>
@@ -506,7 +506,7 @@ body:not(.th-console) #topMsg{font-size:14px}
       <textarea id="lyrText" dir="auto" placeholder="Paste or type the lyrics here"></textarea>
     </details>
 
-    <details class="card" id="arrBox" open>
+    <details class="card" id="arrBox">
       <summary><span class="chev">▶</span><b class="mname">Arrangement</b><span class="lbl">per section · saved automatically for this song</span></summary>
       <div style="display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:12px">
         <span class="tabs" id="arrTabs" style="margin-right:auto"><button data-a="rs">Drums &amp; bass</button><button data-a="band">Piano · Keys · Melodic · Guide</button></span>
@@ -519,7 +519,7 @@ body:not(.th-console) #topMsg{font-size:14px}
     </details>
 
 
-    <details class="card" id="bandBox" open>
+    <details class="card" id="bandBox">
       <summary><span class="chev">▶</span><b class="mname">Band</b><span class="lbl">drums · bass · piano · keys · melodic · guide · saved for this song</span></summary>
       <div id="bandRows" class="bandrows"></div>
       <div class="hint">Piano, Keys and Melodic play from the chart chords. Choose what each part plays per section in the Arrangement table (columns Piano, Keys, Melodic, Guide). Guide plays the real melody from a MusicXML file (export it from Dorico: File ▸ Export ▸ MusicXML).</div>
@@ -529,14 +529,14 @@ body:not(.th-console) #topMsg{font-size:14px}
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="sndCache">⬇ Keep all sounds offline</button><span class="hint" id="sndCacheInfo"></span></div>
       <input type="file" id="melFile" accept=".xml,.musicxml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden>
     </details>
-    <details class="card" id="tmBox" open>
+    <details class="card" id="tmBox">
       <summary><span class="chev">▶</span><b class="mname">Tempo &amp; fermatas</b><span class="lbl">rit., accel., tempo changes, fermatas · saved for this song</span></summary>
       <table class="tm"><thead><tr><th>Type</th><th>Bar</th><th>To bar</th><th>Target ♩</th><th>Fermata hold</th><th>When</th><th>After</th><th></th></tr></thead><tbody id="tmTable"></tbody></table>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="tmAdd">＋ Add</button><button id="tmReset">Reset to the chart</button>
         <span class="hint">Tip: the ⋯ button on any bar (or right-click) sets fermata / rit. / tempo right there. Fermata “Wait for me” holds until you press Space, Continue, or any DR-670 pad / FOOT SW. Rit. ends at the target tempo on the last bar.</span></div>
     </details>
 
-    <details class="card" id="kitBox" open>
+    <details class="card" id="kitBox">
       <summary><span class="chev">▶</span><b class="mname">Instruments</b><span class="lbl">Pads · Kit · Percussion · Piano · Bass · click to play, lights up while playing</span></summary>
       <div class="tabs" id="viewTabs"><button data-v="pads">Pads</button><button data-v="kit">Kit</button><button data-v="perc">Percussion</button><button data-v="piano">Piano</button><button data-v="bass">Bass</button></div>
       <div id="viewPads"></div>
@@ -546,7 +546,7 @@ body:not(.th-console) #topMsg{font-size:14px}
       <div id="viewBass" class="ipanel"></div>
     </details>
 
-    <details class="card" id="mixBox" open>
+    <details class="card" id="mixBox">
       <summary><span class="chev">▶</span><b class="mname">Mixer</b><span class="lbl">level of each track · choose the sound of Piano, Keys, Melodic and Guide under its name</span></summary>
       <div id="mixer" class="mixer"></div>
       <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span class="hint">With the DR-670 (MIDI), levels are sent as velocity.</span><button id="mixReset">Reset mixer</button></div>
@@ -3323,7 +3323,7 @@ $('testBtn').onclick=()=>{const t=performance.now();note(dch(),38,110,t,100);not
 // remembered global controls
 ['drCh','bsCh','clkSnd','clkSong','humSl','swSl','hearWhat','stopMode'].forEach(id=>{const el=$(id),v=LS.get('c_'+id,null);if(v!=null)el.value=v;el.addEventListener('change',()=>LS.set('c_'+id,el.value))});
 ['kitAutoHear','autoSetup'].forEach(id=>{const el=$(id),v=LS.get('c2_'+id,null);if(v!=null)el.checked=v;el.addEventListener('change',()=>LS.set('c2_'+id,el.checked))});
-['chartBox','arrBox','tmBox','lyrBox','kitBox','mixBox','soundBox','midiBox'].forEach(id=>{const el=$(id),v=LS.get('open_'+id,null);if(v!=null)el.open=v;el.addEventListener('toggle',()=>LS.set('open_'+id,el.open))});
+const MODS_ALL=['chartBox','arrBox','bandBox','tmBox','lyrBox','kitBox','mixBox','soundBox','midiBox'];MODS_ALL.forEach(id=>{const el=$(id);if(!el)return;const v=LS.get('open2_'+id,null);if(v!=null)el.open=v;el.addEventListener('toggle',()=>LS.set('open2_'+id,el.open))});
 
 // ================= mixer =================
 const SNDPICK={piano:['pianoSnd',()=>PIANO_SNDS],keys:['keys',()=>KEYS_SNDS],lead:['lead',()=>LEAD_SNDS],guitar:['guitar',()=>GUITAR_SNDS],guide:['guide',()=>GUIDE_SNDS]};
@@ -3424,7 +3424,7 @@ function applyLayout(){const order=LS.get('modOrder',MODS),col=$('chartBox').par
     if(e.clientY<r.top+r.height/2)el.parentNode.insertBefore(src,el);else el.parentNode.insertBefore(src,el.nextSibling);
     LS.set('modOrder',[...el.parentNode.children].map(c=>c.id).filter(x=>MODS.includes(x)));dragId=null});
   h.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dropT').forEach(x=>x.classList.remove('dropT'))})})})();
-$('layoutReset').onclick=()=>{LS.set('modOrder',MODS);['chartBox','arrBox','bandBox','tmBox','kitBox','mixBox'].forEach(id=>{$(id).open=true;LS.set('open_'+id,true)});['lyrBox','soundBox','midiBox'].forEach(id=>{$(id).open=false;LS.set('open_'+id,false)});
+$('layoutReset').onclick=()=>{LS.set('modOrder',MODS);MODS_ALL.forEach(id=>{if($(id)){$(id).open=false;LS.set('open2_'+id,false)}});
   ['win_lyr','win_pdf'].forEach(k=>localStorage.removeItem('gd6_'+k));$('pdfWin').style.cssText='display:'+$('pdfWin').style.display+';right:24px;top:70px;width:560px;height:calc(100vh - 90px)';
   $('lyrWin').style.cssText='display:'+$('lyrWin').style.display+';left:40px;top:90px;width:440px;height:560px';
   if($('libCol').classList.contains('folded'))$('libFold').click();if($('showCol').classList.contains('folded'))$('showFold').click();applyLayout()};
