@@ -248,7 +248,7 @@ textarea{font:inherit;color:var(--text);background:var(--field);border:1px solid
 .bar{padding:16px 8px 4px;min-height:62px;display:flex;flex-direction:column;gap:2px}
 .bar .top{position:absolute;left:8px;right:22px;top:2px;display:flex;gap:5px;align-items:center;font-size:10px;white-space:nowrap;overflow:hidden}
 .bar .top .num{opacity:.6}.bar .top i{opacity:.8;font-size:10px}
-.bar .sym{font-size:17px;line-height:1;font-weight:700;color:#E0505E}.bar.cur .sym{color:var(--onacc)}
+.bar .sym{font-size:17px;line-height:1;font-weight:700;color:#E0505E}.bar .sym.mtr{font-size:12px;color:var(--amber);border:1px solid currentColor;border-radius:4px;padding:0 3px}.bar.cur .sym{color:var(--onacc)}
 .bar .ferm{margin-left:auto;font-size:16px;line-height:1}
 .cg{display:grid;align-items:end;gap:2px}
 .cg span{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:clip}
@@ -416,7 +416,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.11</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.12</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -900,6 +900,7 @@ const H8='x.m. x.m. x.m. x.m.',H16='xsms xsms xsms xsms';
  {id:'samba',name:'Samba',genre:'Latin',meter:'4/4',kit:38,perc:'light',d:[['kick','x..x x... x..x x...'],['back','..x. .x.. x..x ..x.'],['cym','xsss xsss xsss xsss']],p:[[70,'xsss xsss xsss xsss'],[54,'x.sx x.sx x.sx x.sx']],b:'R..5 5... R..5 5...'},
  {id:'samba2',name:'Samba – cut time (fast ♩ charts)',genre:'Latin',meter:'4/4',bars:2,kit:38,perc:'light',desc:'For charts written in 4/4 with a fast quarter (♩=150–190): the samba 16ths are played as 8ths over 2 bars.',d:[['kick','x.....x.x....... x.....x.x.......'],['back','....x.....x..... x.....x.....x...'],['cym','x.s.s.s.x.s.s.s. x.s.s.s.x.s.s.s.']],p:[[70,'x.s.s.s.x.s.s.s. x.s.s.s.x.s.s.s.'],[54,'x...s.x.x...s.x. x...s.x.x...s.x.']],b:'R.....5.5....... R.....5.5.......'},
  {id:'chacha',name:'Cha-cha-chá',genre:'Latin',meter:'4/4',kit:45,perc:'on',d:[['kick','x... .... x... ....'],['back','.... .... .... x...']],p:[[56,'x... x... x... x...'],[73,'x... x.x. x... x.x.'],[62,'.... x... .... ....'],[63,'.... .... .... x.x.']],b:'R... .... 5... ....'},
+ {id:'bolero',name:'Bolero (slow Latin ballad)',genre:'Latin',meter:'4/4',bars:2,kit:45,perc:'on',desc:'2 bars: 2-3 clave on the rim, bongo martillo, maracas; bass on 1 and 3',d:[['kick','x... .... s... .... x... .... s... ....'],['back','.... m... m... .... m... ..m. .... m...']],p:[[70,'x.s. m.s. x.s. m.s. x.s. m.s. x.s. m.s.'],[60,'x.s. m.s. x.s. m.s. x.s. m.s. x.s. m.s.'],[61,'.... .... .... ..m. .... .... .... ..m.']],b:'R... .... 5... ..5. R... .... 5... ..5.'},
  {id:'salsa',name:'Salsa / son (tumbao)',genre:'Latin',meter:'4/4',bars:2,kit:45,perc:'on',desc:'2 bars: son clave 3-2',d:[['kick','.... ..x. .... x... .... ..x. .... x...'],['56','x... x... x... x... x... x... x... x...']],p:[[75,'x... ..x. .... x... .... x... x... ....'],[62,'.... x... .... .... .... x... .... ....'],[63,'.... .... .... x.x. .... .... .... x.x.']],b:'.... ..R. .... N... .... ..R. .... N...'},
  {id:'cumbia',dcomp:{piano:'cumbia'},name:'Cumbia',genre:'Latin',meter:'4/4',kit:1,perc:'on',d:[['kick','x... .... x... ....'],['back','..x. ..x. ..x. ..x.']],p:[[73,'x.xx x.xx x.xx x.xx'],[63,'.... x.x. .... x.x.']],b:'R... .... 5... 5...'},
  {id:'reggaeton',dcomp:{piano:'dembow'},name:'Reggaeton (dembow)',genre:'Latin',meter:'4/4',kit:4,d:[['kick','x... x... x... x...'],['back','...x ..x. ...x ..x.'],['cym','s.s. s.s. s.s. s.s.']],b:'R... ..R. R... ..R.'},
@@ -1004,7 +1005,30 @@ function songState(s){const st=LS.get('song_'+s.id,{});if(!st.m232){if(s.id==='t
   if(st.m21&&!st.m22){if(s.id==='berta'){delete st.x2;st.feelX='alla'}st.m22=1}
   return Object.assign({feelX:s.feelX||'normal',bpm:s.bpm||120,transpose:s.transpose||0,style:s.style,chMode:'written',kit:STYLEKIT[s.style]||1,tone:6,oct:1,countIn:s.countIn||1,phr:4},st,{secs})}
 const saveSong=()=>{if(song)LS.set('song_'+song.id,ST)};
-let SECP=null;const styleOf=(p)=>{let id=ST.style;const pp=p!=null?p:SECP;if(song&&song.order&&pp!=null&&pp>=0){const b=song.order[pp],sc=b&&secOf(b),x=sc&&ST.secs&&ST.secs[sc.n]&&ST.secs[sc.n].style;if(x&&STYLES[x]&&STYLES[x].meter===(STYLES[id]||{}).meter)id=x}return STYLES[id]||Object.values(STYLES).find(x=>x.meter===song.meter)||STYLES.milonga};
+let SECP=null;const styleOf=(p)=>{const pp=p!=null?p:SECP;return styleForBar(song&&song.order&&pp!=null&&pp>=0?song.order[pp]:null)};
+// ---- mixed meters: song.bm = {bar:'3/8'} (or '7/8|2+2+3') for every bar whose meter differs from song.meter ----
+const barMeter=b=>(b!=null&&song&&song.bm&&song.bm[b])||null;
+function styleForBar(b){let id=ST.style;if(b!=null&&song){const sc=secOf(b),x=sc&&ST.secs&&ST.secs[sc.n]&&ST.secs[sc.n].style;if(x&&STYLES[x]&&STYLES[x].meter===(STYLES[id]||{}).meter)id=x}
+  const base=STYLES[id]||Object.values(STYLES).find(x=>x.meter===song.meter)||STYLES.milonga;const m=barMeter(b);if(!m)return base;
+  const sc=secOf(b),sx=sc&&ST.secs&&ST.secs[sc.n]&&ST.secs[sc.n].style;return meterStyle(m,base,sx)}
+const MSC={},GENST={};
+// the rhythm a bar in meter m plays: the part's own rhythm if it is in m, the song's choice for m, a rhythm of m in the same genre,
+// else a longer rhythm with the same beat unit cut short (3/8 inside 6/8, 2/4 or 3/4 inside 4/4), else a plain generated one
+function meterStyle(m,base,sx){const[mm,g]=m.split('|');if(base.meter===mm&&(!g||base.group===g))return base;
+  if(sx&&STYLES[sx]&&STYLES[sx].meter===mm)return STYLES[sx];
+  const pick=(ST.mst||{})[mm]||(song.mst||{})[mm];if(pick&&STYLES[pick]&&STYLES[pick].meter===mm)return STYLES[pick];
+  const key=base.id+'>'+m;if(MSC[key]&&STYLES[MSC[key].id]===MSC[key])return MSC[key];
+  const all=Object.values(STYLES),ex=all.filter(s=>s.meter===mm&&(!g||s.group===g)),gen=genreOf(base);let r=null;
+  if(ex.length)r=ex.find(s=>genreOf(s)===gen)||ex[0];
+  else{const[n,d]=mm.split('/').map(Number),sl=meterInfo(mm,g||'').slots;const cont=s=>{const[n2,d2]=s.meter.split('/').map(Number);return d2===d&&n2>n&&s.slots>sl};
+    if(cont(base))r=base;else{const c=all.filter(cont).sort((x,y)=>x.slots-y.slots);r=c.find(s=>genreOf(s)===gen)||c[0]||null}}
+  if(!r)r=GENST[m]||(GENST[m]=genStyle(mm,g||''));return MSC[key]=r}
+function genStyle(mm,g){const mi=meterInfo(mm,g),N=mi.slots,str=f=>Array.from({length:N},(_,i)=>f(i)).join('');
+  return G({id:'_gen_'+mm,name:'Plain '+mm,genre:'Generated',meter:mm,group:g,d:[['kick',str(i=>i===0?'x':'.')],['back',str(i=>i&&mi.beats.includes(i)?'m':'.')],['cym',str(i=>i%2?'.':mi.beats.includes(i)?'x':'s')]],b:str(i=>i===0?'R':i===mi.beats[Math.floor(mi.beats.length/2)]&&i?'5':'.')})}
+// slots actually played in a bar: a hand-set short bar, or a bar in a shorter meter played with a longer rhythm
+// pickup (anacrusis): song.pk = slots it lasts; only when the song starts on it, it starts on the right beat (inside the count-in)
+function pickupAt(p){return song&&song.pk&&p===0&&song.order[0]===1?song.pk:0}
+function barShort(b){const s=song.short&&song.short[b];if(s)return s;const m=barMeter(b);if(!m)return 0;const[mm,g]=m.split('|'),st=styleForBar(b);if(st.meter===mm)return 0;const sl=meterInfo(mm,g||'').slots;return sl<st.slots?sl:0}
 const secOf=bar=>song.secs.find(s=>bar>=s.a&&bar<=s.b);
 // "Dm A7@4" = Dm on beat 1, A7 on beat 4. Without @: 2 or 4 chords split evenly, 3 chords in 4 beats = 2+1+1.
 let XHF=null;const FEELX=()=>ST.feelX||(ST.x2?'double':'normal');
@@ -1012,7 +1036,7 @@ let X2H=null;function chordList(bar){if(XHF!=null){const h=XHF;XHF=null;const L=
   if(X2H!=null){const h=X2H;X2H=null;const L=chordList(bar);X2H=h;const sty=styleOf(),nS=sty.slots,a=h*nS/2,b=a+nS/2,bi=sl=>sty.beats.filter(x=>x<=sl).length-1;if(!L.length)return L;let c0=L[0];L.forEach(x=>{if(x.slot<=a)c0=x});const out=[Object.assign({},c0,{slot:0,beat:0})];L.forEach(x=>{if(x.slot>a&&x.slot<b){const sl=2*(x.slot-a);out.push(Object.assign({},x,{slot:sl,beat:bi(sl)}))}});return out}
   return chordList0(bar)}
 function chordList0(bar){const toks=(song.bars[bar]||'').split(/\s+/).filter(Boolean);if(!toks.length)return[];
-  const bt=styleOf().beats,B=bt.length,n=toks.length;let beats;
+  const bt=styleForBar(bar).beats,B=bt.length,n=toks.length;let beats;
   if(toks.some(t=>t.includes('@'))){let prev=-1;beats=toks.map(t=>{const m=t.match(/@(\d+)$/);prev=m?+m[1]-1:prev+1;return Math.min(B-1,prev)})}
   else if(n===1)beats=[0];else if(B%n===0)beats=toks.map((_,i)=>i*B/n);else if(n===3&&B===4)beats=[0,2,3];else beats=toks.map((_,i)=>Math.min(B-1,Math.floor(i*B/n)));
   return toks.map((t,i)=>({c:t.replace(/@\d+$/,''),beat:beats[i],slot:bt[beats[i]]}))}
@@ -1354,7 +1378,7 @@ function tf(p,frac){const bar=song.order[p];if(bar==null)return 1;const last=son
     else if(r.after==='stay'&&p>song.order.lastIndexOf(b))f=r.pct/100});
   return f}
 function fermAt(p){const bar=song.order[p];const last=song.order.lastIndexOf(bar)===p;return tmap().find(r=>r.type==='ferm'&&r.a===bar&&(r.pass!=='last'||last))||null}
-function barTiming(p){SECP=p;const sty=styleOf(),nS=sty.slots,XF={half:.5,normal:1,alla:2,double:2}[FEELX()]||1,SHb=song.short&&song.short[song.order[p]],f0=tf(p,0),f1=tf(p,1),A=[0];
+function barTiming(p){SECP=p;const sty=styleOf(),nS=sty.slots,XF={half:.5,normal:1,alla:2,double:2}[FEELX()]||1,SHb=barShort(song.order[p]),f0=tf(p,0),f1=tf(p,1),A=[0];
   for(let j=0;j<2*nS+2;j++){const f=j<nS?f0+(f1-f0)*(j+.5)/nS:f1;A.push(A[j]+60000/(ST.bpm*XF*f)/4)}
   const fr=fermAt(p),beat=A[nS]/sty.beats.length,last=nextPlayable(p+1)>=song.order.length;
   return{T:i=>A[Math.max(0,Math.min(A.length-1,i))],s16:A[nS]/nS,ferm:fr,len:A[FEELX()==='double'?Math.min(2*nS,(SHb||nS)*2):FEELX()==='half'?Math.round((SHb||nS)/2):(SHb||nS)]+(fr&&!last&&fr.hold>0?fr.hold*beat*XF:0),beat:beat*XF}}
@@ -1367,7 +1391,7 @@ function barEvents(p,t0,opt={}){SECP=p;
   if(FEELX()==='half'&&opt._h==null){const tm=opt.tm||barTiming(p),nS=styleOf(p).slots,bar0=song.order[p],sec0=secOf(bar0),h=((bar0-sec0.a)%2+2)%2,nbP=nextPlayable(p+1),lst=nbP>=song.order.length,half=nS/2;
     const lo=lst&&!opt.noEnd?0:h*half;XHF=lst&&!opt.noEnd?null:h;const sh=Math.round(half*h);const e=barEvents(p,t0-(lst&&!opt.noEnd?0:tm.T(sh)),Object.assign({},opt,{_h:h,noFill:h===0||opt.noFill,tm}));XHF=null;
     return lst&&!opt.noEnd?e:e.filter(x=>x.slot==null||(x.slot>=lo&&x.slot<lo+half))}
-  if(FEELX()==='double'&&opt._h==null){const tm=opt.tm||barTiming(p),nS=styleOf(p).slots,bar0=song.order[p],sh=song.short&&song.short[bar0],nbP=nextPlayable(p+1),lst=nbP>=song.order.length;
+  if(FEELX()==='double'&&opt._h==null){const tm=opt.tm||barTiming(p),nS=styleOf(p).slots,bar0=song.order[p],sh=barShort(bar0),nbP=nextPlayable(p+1),lst=nbP>=song.order.length;
     if((lst&&!opt.noEnd)||sh){X2H=0;const e=barEvents(p,t0,Object.assign({},opt,{_h:0,tm}));X2H=null;return e}
     X2H=0;const e0=barEvents(p,t0,Object.assign({},opt,{_h:0,noFill:true,tm:Object.assign({},tm,{ferm:null})}));X2H=1;const T1=i=>tm.T(nS+i)-tm.T(nS);const e1=barEvents(p,t0+tm.T(nS),Object.assign({},opt,{_h:1,tm:Object.assign({},tm,{T:T1})}));X2H=null;return e0.concat(e1)}
   const sty=styleOf(),nS=sty.slots,bt=sty.beats,lastB=bt[bt.length-1],prevB=bt[bt.length-2],tm=opt.tm||barTiming(p),T=tm.T,s16=tm.s16;
@@ -1377,13 +1401,21 @@ function barEvents(p,t0,opt={}){SECP=p;
   const span=sec.b-sec.a+1,kk=(bar-sec.a)/Math.max(1,span-1);
   const dl=S.dyn==='cresc'?.78+kk*.22:S.dyn==='dim'?1-kk*.22:(DYN[S.dyn]||.9);
   const hum=+$('humSl').value/100,sw=+$('swSl').value/100,fv={light:.95,normal:1,full:1.04}[S.feel];
-  const SHB=FEELX()==='double'||FEELX()==='half'?0:song.short&&song.short[bar];const ev=[];const add=(slot,fn,v,len)=>{if(SHB&&slot>=SHB)return;let t=t0+T(slot);if(slot%2===1)t+=sw*(T(slot+1)-T(slot))*.66;if(sty.swing&&slot%4===2)t+=(T(slot+2)-T(slot))*sty.swing;ev.push({t,fn,v:v==null?v:v*dl,len,slot})};
+  const SHB=FEELX()==='double'||FEELX()==='half'?0:barShort(bar);const ev=[];const add=(slot,fn,v,len)=>{if(SHB&&slot>=SHB)return;let t=t0+T(slot);if(slot%2===1)t+=sw*(T(slot+1)-T(slot))*.66;if(sty.swing&&slot%4===2)t+=(T(slot+2)-T(slot))*sty.swing;ev.push({t,fn,v:v==null?v:v*dl,len,slot})};
   const hh=(slot,base)=>{const hand=bt.includes(slot)?1:slot%2===0?.8:.62;return base*hand*(1+(Math.random()-.5)*.35*hum)};
   if($('clkSong').value==='1')clickPts(sty).forEach(([s,l])=>add(s,(t,v)=>note(dch(),+$('clkSnd').value,v,t,50,'click'),[34,50,70][l]));
   const inst=instOf(S);
   if(last&&!opt.noEnd){ // final bar of the song: one hit, let ring
     if(inst!=='none'){add(0,D(36),110);add(0,D(49),104,400)}
     const c=chordsOf(bar)[0];if(S.bass!=='off'&&c)add(0,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,s16*nS),112);return ev}
+  // band hits (accented rhythm slashes) and held chords (long slashes) written in the chart: everybody plays just those
+  {const HT=song.hits&&song.hits[bar],HD=song.hold&&song.hold[bar];if(HT||HD){const qs=(HT||[]).map(q=>Math.round(q*4)),hs=(HD||[]).map(([q,d])=>[Math.round(q*4),Math.max(1,Math.round(d*4))]);
+    const ends=qs.concat(hs.map(h=>h[0]),[SHB||nS]).sort((a,b)=>a-b),nxt=x=>ends.find(e=>e>x)||(SHB||nS);
+    if(inst==='drums'||inst==='both'){qs.forEach((x,i)=>{add(x,D(36),104*fv);if(i===0)add(x,D(49),100*fv,400);else add(x,D(38),90*fv)});hs.forEach(([x])=>{add(x,D(36),90*fv);add(x,D(49),84*fv,1600)})}
+    if(inst==='perc'||inst==='both')qs.forEach(x=>add(x,D(64),92*fv));
+    if(S.bass!=='off'){qs.forEach(x=>{const c=chordAtSlot(bar,x);if(c)add(x,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,s16*Math.min(3,nxt(x)-x)*.9),110)});
+      hs.forEach(([x,d])=>{const c=chordAtSlot(bar,x);const F=opt.noEnd?null:tm.ferm,L=F&&x+d>=nS?(T(nS)-T(x))+(F.hold>0?F.hold*tm.beat:3000):s16*d*.97;if(c)add(x,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,L),100)})}
+    return ev}}
   const fr=opt.noEnd?null:tm.ferm;
   let fill='none';if(trans&&!opt.noFill&&!fr){fill=S.fill==='auto'?sty.auto[S.feel][(p*7+bar)%4]:S.fill}
   const phr=ST.phr,small=!fr&&!trans&&phr&&((bar-sec.a+1)%phr===0)&&!opt.noFill;
@@ -1477,12 +1509,13 @@ function ui(t,fn){uiTimers.push(setTimeout(fn,Math.max(0,t-performance.now())))}
 function push(evs,p){const hum=+$('humSl').value/100;evs.forEach(e=>{let t=e.t,v=e.v;if(v!=null&&hum){v=v*(1+(Math.random()-.5)*.18*hum);t+=(Math.random()-.5)*12*hum}queue.push({t,run:tt=>e.fn(tt,v,e.len),p})})}
 function genNext(){SECP=Math.max(0,Math.min(genPos,song.order.length-1));
   const sty=styleOf();
-  if(countLeft>0){const bpm=ST.bpm*tf(genPos,0)*(FEELX()==='alla'?2:1),q=60000/bpm,s16=q/4;const cb=ST.countIn-countLeft+1,ctot=ST.countIn;clickPts(sty).forEach(([s,l])=>{const tt=genT+s*s16;queue.push({t:tt,p:-1,run:t=>note(dch(),+$('clkSnd').value,[55,88,120][l],t,60,'click')})});{const cp=clickPts(sty);cp.forEach(([s,l],k)=>{const tt=genT+s*s16,bi=sty.beats.filter(b=>b<=s).length-1;ui(tt,()=>{showPos(-1,bi);countPop(k,cp.length,cb,ctot,cp.map(x=>x[1]))})})}
-    countLeft--;genT+=sty.slots*s16;return true}
+  if(countLeft>0){const bpm=ST.bpm*tf(genPos,0)*(FEELX()==='alla'?2:1),q=60000/bpm,s16=q/4;const cb=ST.countIn-countLeft+1,ctot=ST.countIn;const pkc=countLeft===1?pickupAt(genPos):0;clickPts(sty).filter(([s])=>!pkc||s<sty.slots-pkc).forEach(([s,l])=>{const tt=genT+s*s16;queue.push({t:tt,p:-1,run:t=>note(dch(),+$('clkSnd').value,[55,88,120][l],t,60,'click')})});{const cp=clickPts(sty);cp.forEach(([s,l],k)=>{const tt=genT+s*s16,bi=sty.beats.filter(b=>b<=s).length-1;ui(tt,()=>{showPos(-1,bi);countPop(k,cp.length,cb,ctot,cp.map(x=>x[1]))})})}
+    countLeft--;genT+=sty.slots*s16;if(!countLeft){const pk=pickupAt(genPos);if(pk)genT-=pk*s16}return true}
   if(genPos>=song.order.length){
     if(segSwitch!=null){if(performance.now()<genT-140)return false;doSegue();return true}
     return false}
-  const p=genPos,t0=genT,bar=song.order[p],tm=barTiming(p),len=tm.len;
+  const p=genPos,bar=song.order[p],tm=barTiming(p),pk=pickupAt(p),from=pk?Math.max(0,sty.slots-pk):0,t0=genT-(pk?tm.T(from):0),len=tm.len-(pk?tm.T(from):0);
+  if(pk){const keep=e=>e.t>=genT-2;const a=barEvents(p,t0,{tm}).filter(keep),b=bandEvents(p,t0,{tm}).filter(keep);push(a,p);push(b,p);genBars.push({p,t0,s16:tm.s16,T:tm.T});ui(genT,()=>{curPos=p;showPos(p,sty.beats.filter(b=>b<from).length)});genT+=len;genPos=nextPlayable(p+1);return true}
   const lastP=nextPlayable(p+1)>=song.order.length&&jumpTo==null,sgi=lastP?segNextIdx():-1,sgm=sgi>=0?segOf(showSel):null;
   push(barEvents(p,t0,sgm&&sgm!=='count'?{tm,noEnd:true,seg:sgm}:{tm}),p);push(bandEvents(p,t0,sgm&&sgm!=='count'?{tm,noEnd:true,seg:sgm}:{tm}),p);if(sgi>=0)segSwitch=sgi;genBars.push({p,t0,s16:tm.s16,T:tm.T});
   sty.beats.forEach((s,i)=>ui(t0+tm.T(FEELX()==='double'?2*s:FEELX()==='half'?s/2:s),()=>{curPos=p;showPos(p,i)}));
@@ -1581,13 +1614,15 @@ function drawChart(){if(LS.get('chView','grid')==='lead')return drawLead();const
     tag.appendChild(chip);row.appendChild(tag);
     const bars=document.createElement('div');bars.className='bars';const off=ST.secs[s.n].drums==='skip';
     R(s.a,s.b).forEach(n=>{const m=NAV[n]||{txt:[],jumps:[]},d=document.createElement('div');
+      const bm=barMeter(n),pm=barMeter(n-1),meterLab=bm!==pm&&(bm||n>1)?(bm||song.meter).split('|')[0]:'';let sty=styleForBar(n),bt=sty.beats,cols=bt.map((b,i)=>((bt[i+1]||sty.slots)-b)+'fr').join(' ');
+      {const sh=barShort(n);if(sh){bt=bt.filter(b=>b<sh);cols=bt.map((b,i)=>((bt[i+1]!=null?bt[i+1]:sh)-b)+'fr').join(' ')}}
       const rit=TM.find(r=>(r.type==='rit'||r.type==='accel')&&n>=r.a&&n<=(r.b||r.a)),tch=TM.find(r=>r.type==='tempo'&&r.a===n),fe=TM.find(r=>r.type==='ferm'&&r.a===n);
       d.className='bar'+(off?' off':'')+(m.rs?' rs':'')+(m.re?' re':'')+(m.vIn?' vol':'')+(rit?' rit':'');
       const cl=chordLabels(n),chs=new Set(cl.map(x=>x.beat));
       {const tw=sty.slots,need=cl.some((x,i)=>{const e=i+1<cl.length?cl[i+1].slot:tw;return x.lab.replace(/[0-9b#]/g,'').length*CHS()*.62+x.lab.replace(/[^0-9b#]/g,'').length*CHS()*.36>BARW()*(e-x.slot)/tw*(cl.length>2?1.35:cl.length>1?1.15:1)});if(need)d.style.gridColumn='span 2'}
       let h='';
       if(m.vIn)h+='<div class="volta'+(m.vF?' f':'')+(m.vL?' l':'')+'">'+(m.vF?m.vIn+'.':'')+'</div>';
-      h+='<div class="top"><span class="num">'+n+'</span>'+(m.segno?'<span class="sym" title="Segno">𝄋</span>':'')+(m.coda?'<span class="sym" title="Coda">𝄌</span>':'')+
+      h+='<div class="top"><span class="num">'+n+'</span>'+(meterLab?'<span class="sym mtr" title="Meter changes here">'+meterLab+'</span>':'')+(m.segno?'<span class="sym" title="Segno">𝄋</span>':'')+(m.coda?'<span class="sym" title="Coda">𝄌</span>':'')+
         (rit&&rit.a===n?'<i>'+(rit.type==='rit'?'rit.':'accel.')+'</i>':'')+(tch?'<i>♩='+Math.round(ST.bpm*tch.pct/100)+'</i>':'')+m.txt.map(t=>'<i>'+t.replace(/-/g,' ')+'</i>').join('')+
         (fe?'<span class="ferm" title="Fermata">𝄐'+(fe.hold===0?'<small> wait</small>':'')+'</span>':'')+'</div>';
       h+='<div class="cg n'+cl.length+'" style="grid-template-columns:'+cols+'">'+(cl.length?cl.map((x,i)=>{const e=i+1<cl.length?cl[i+1].beat:bt.length;return '<span style="grid-column:'+(x.beat+1)+'/'+(e+1)+'">'+chordHtml(x.lab)+'</span>'}).join(''):'<span style="grid-column:1/-1;opacity:.5">–</span>')+'</div>';
@@ -1674,7 +1709,7 @@ function pickBar(n){let i;if(playing){i=song.order.indexOf(n,genPos);if(i<0)i=so
 function markCue(){if(!song)return;Object.entries(barEls).forEach(([n,d])=>{d.classList.toggle('cue',+n===song.order[cue]);d.classList.toggle('jump',jumpTo!=null&&+n===song.order[jumpTo])});
   const b=song.order[cue];$('cueView').textContent='Start marker: bar '+b+' ('+secOf(b).n+'). Click a bar or a section name to move it; while playing, a click jumps there at the next bar. Space = play / stop, P = play from here / stop now, Esc = stop now.'}
 function topMsg(k,t,warn){const e=$('topMsg');if(!e)return;$('tmK').textContent=k;$('tmText').textContent=t;e.classList.toggle('warn',!!warn);
-  if(song){const st=styleOf();$('tmInfo').innerHTML=[['Style',st.name],['Meter',(song.meter||st.meter||'')+(st.group?' ('+st.group+')':'')],['Tempo',ST.bpm+({half:' · half time',alla:' · alla breve',double:' · double time'}[FEELX()]||'')],['Bar',(curBarNo||'–')+' / '+Object.keys(song.bars).length]].map(([a,b])=>'<span class="tmi">'+a+'</span> <span class="tmv">'+b+'</span>').join(' <span class="sep">|</span> ')}}
+  if(song){const st=styleOf();$('tmInfo').innerHTML=[['Style',st.name],['Meter',(()=>{const bm=curPos>=0?barMeter(song.order[curPos]):null,m=bm?bm.split('|')[0]:(song.meter||st.meter||'');return m+(st.group&&st.meter===m?' ('+st.group+')':'')})()],['Tempo',ST.bpm+({half:' · half time',alla:' · alla breve',double:' · double time'}[FEELX()]||'')],['Bar',(curBarNo||'–')+' / '+Object.keys(song.bars).length]].map(([a,b])=>'<span class="tmi">'+a+'</span> <span class="tmv">'+b+'</span>').join(' <span class="sep">|</span> ')}}
 let curBarNo=0;
 let cpHide=null;
 function countPop(i,nB,cb,ctot,acc){if(!$('cntOn').checked)return;clearTimeout(cpHide);const e=$('cntPop');e.classList.add('on');

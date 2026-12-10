@@ -16,7 +16,7 @@ const EXP=(()=>{
       for(let guard=0;guard<4000;guard++){const t0=genT,isCount=countLeft>0,nb=genBars.length;
         if(!genNext())break;
         if(isCount)bars.push({t0,len:genT-t0,count:true});
-        else if(genBars.length>nb){const b=genBars[genBars.length-1];bars.push({t0:b.t0,len:genT-b.t0,p:b.p})}
+        else if(genBars.length>nb){const b=genBars[genBars.length-1],pe=bars.length?bars[bars.length-1].t0+bars[bars.length-1].len:0,st=pickupAt(b.p)?Math.max(b.t0,pe):b.t0;bars.push({t0:st,len:genT-st,p:b.p})}
         if(holding){ // fermata "wait": hold 2 beats, then go on as if the pedal was pressed
           holding=false;const rt=holdFrom+2*60000/ST.bpm;bars[bars.length-1].len=rt+60-bars[bars.length-1].t0;
           extra.push({t:rt,p:-2,run:t=>{BND.releaseAll(SYN.at(t));for(let n=23;n<=88;n++)send([0x80|bch(),n,0],t)}});genT=rt+60}}
@@ -64,7 +64,9 @@ const EXP=(()=>{
   const GM={piano:0,upright:1,rhodes:4,wurli:4,epfm:5,clav:7,vibes:11,organ:16,pipe:19,strings:48,pad:89,flute:73,trumpet:56,clarinet:71,violin:40,sax:66,harmonica:22};
   function midiFile(P,cap){const PPQ=480,sty=styleOf(),[mn,md]=(song.meter||sty.meter||'4/4').split('/').map(Number),barQ=mn*4/md;
     // bar map: real time (ms) -> ticks; each bar gets its own tempo, so rit./accel./fermatas line up with the DAW grid
-    let tk=0;const map=P.bars.map(b=>{const sh=b.p!=null&&song.short&&song.short[song.order[b.p]];const q=sh?barQ*sh/sty.slots:barQ;const m={t0:b.t0,len:b.len,tk,ticks:Math.round(q*PPQ),q,sh,p:b.p,count:b.count};tk+=m.ticks;return m});
+    let tk=0;const firstP=P.bars.find(x=>!x.count),pk0=firstP?pickupAt(firstP.p):0;const map=P.bars.map((b,bi)=>{const bar=b.p!=null?song.order[b.p]:null,bm=b.count?(firstP?barMeter(song.order[firstP.p]):null):barMeter(bar),mm=bm?bm.split('|')[0].split('/').map(Number):null; // bars in their own meter (6/8, 3/8 ...)
+      const bq=mm?mm[0]*4/mm[1]:barQ,sh=b.p!=null&&!mm&&song.short&&song.short[bar],pk=!b.count&&b.p!=null&&b===P.bars.find(x=>!x.count)?pickupAt(b.p):0;
+      const cs=b.count&&pk0&&P.bars[bi+1]===firstP,q=pk?pk/4:cs?bq-pk0/4:sh?barQ*sh/sty.slots:bq;const m={t0:b.t0,len:b.len,tk,ticks:Math.round(q*PPQ),q,sh:sh||pk||cs,mm,p:b.p,count:b.count};tk+=m.ticks;return m});
     const tick=t=>{let m=map[0];for(const x of map){if(x.t0<=t+.01)m=x;else break}if(!m)return 0;return Math.max(0,Math.round(m.tk+(t-m.t0)/m.len*m.ticks))};
     const vlq=n=>{const o=[n&127];while(n>>=7)o.unshift((n&127)|128);return o};
     const txt=(type,s)=>{const u=[...new TextEncoder().encode(s)];return[0xFF,type,...vlq(u.length),...u]};
@@ -72,7 +74,7 @@ const EXP=(()=>{
       return[0x4D,0x54,0x72,0x6B,(out.length>>>24)&255,(out.length>>16)&255,(out.length>>8)&255,out.length&255,...out]};
     const meta=[{k:0,o:0,d:txt(3,song.title)}];let ts='';
     let lastUs=0;map.forEach(m=>{const us=Math.round(m.len*1000/m.q);if(Math.abs(us-lastUs)>1){lastUs=us;meta.push({k:m.tk,o:1,d:[0xFF,0x51,3,(us>>16)&255,(us>>8)&255,us&255]})}
-      let num=mn,den=md;if(m.sh){const x=Math.round(m.q*den/4);num=x>0?x:mn}const t=num+'/'+den;if(t!==ts){ts=t;meta.push({k:m.tk,o:2,d:[0xFF,0x58,4,num,Math.log2(den),24,8]})}
+      let num=m.mm?m.mm[0]:mn,den=m.mm?m.mm[1]:md;if(m.sh){const x=Math.round(m.q*den/4);num=x>0?x:mn}const t=num+'/'+den;if(t!==ts){ts=t;meta.push({k:m.tk,o:2,d:[0xFF,0x58,4,num,Math.log2(den),24,8]})}
       if(m.count&&m===map[0])meta.push({k:m.tk,o:3,d:txt(6,'Count-in')});
       if(m.p!=null){const bar=song.order[m.p],sc=secOf(bar);if(sc&&bar===sc.a)meta.push({k:m.tk,o:3,d:txt(6,sc.n)})}});
     const B=ST.band||{},prog={bass:(()=>{const p=BASS_PROG[ST.tone];return p==='mute'?33:p==='sine'?38:p})(),piano:GM[B.pianoSnd||'piano'],keys:GM[B.keys||'organ'],lead:GM[B.lead||'flute'],guide:GM[B.guide||'flute']};

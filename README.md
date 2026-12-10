@@ -14,3 +14,11 @@ Turn your charts into a backing track.
 - `src/chart-import.js` (injected at `/*CHART_IMPORT*/` by `tools/build.py`) turns MusicXML/.mxl and text-based PDF charts into full songs: bars, chords with beat positions, sections, repeats, 1st/2nd endings, D.S./D.C./Coda/Fine unrolled into the play order, fermatas, tempo, key, meter, pickup, guide melody (MusicXML) and a suggested style.
 - Imported songs are kept in the browser (`localStorage` `gd6_userSongs`); PDF page images in IndexedDB (`jamsheet` / `charts`). Show export/import carries imported songs to another device (without the page images).
 - PDF reading uses pdf.js (`public/lib/pdfjs`, Apache-2.0, Mozilla), loaded only when a PDF is imported.
+
+### v23.12: what the chart itself says
+- **Changing meters**: every bar keeps its own meter (`song.bm = {bar:'6/8'}`); the song meter is the one most bars use. A bar in another meter plays that meter's rhythm (same genre), or a longer rhythm cut short (3/8 inside 6/8), or a plain generated one. The chart shows the meter on the bar where it changes; MIDI export writes the time signatures.
+- **Written notes** (intros, fills, interludes) are read from the PDF (pitch from the staff position, clef, key signature and accidentals; rhythm from noteheads, flags, beams, dots and tuplets) or the MusicXML, and the Melodic instrument plays them as written (`song.wn`). Written chords also sound on the piano. The Melodic instrument no longer invents tunes in imported songs.
+- **Band hits**: rhythm slashes with accents or strum arrows = the whole band plays only those hits (`song.hits`). **Held chords**: long (diamond) slashes = one sustained chord (`song.hold`). `%` bars repeat the bar before.
+- **Pickup** (anacrusis): `song.pk` = its length in 16ths; it starts on the right beat inside the count-in.
+- Tempo / style words over later lines (e.g. "Boléro ♩ = 95") change the tempo and the rhythm from that part on; key signatures at the start of every line are read, so key changes split sections.
+- A PDF chart with no rhythm slashes at all is a lead sheet: its notes become the (optional, off by default) Guide melody.
