@@ -349,6 +349,8 @@ body.th-console #chView{color:var(--amber)!important}
 .song .meta b{min-width:28px;text-align:right;color:#E0505E;font-weight:800}
 .song.cur .meta,.song.cur .meta b{color:var(--onacc)}
 .song button{padding:2px 8px;border-radius:999px;font-size:14px;flex:0 0 auto}
+/* Hebrew title: number + title on the right, musical info to its left */
+.song.rtl{direction:rtl}.song.rtl .t{text-align:right!important}.song.rtl .meta{direction:ltr}
 body.th-console .song.cur .meta{color:var(--muted)}body.th-console .song.cur .meta b{color:#ff6b6b}
 /* top message bar (all themes) */
 #topMsg{display:flex;align-items:center;gap:12px;padding:7px 16px;background:var(--amber);color:var(--onacc);font-weight:800;font-size:15px;position:sticky;top:var(--hh,52px);z-index:19}
@@ -2848,7 +2850,7 @@ function pressable(d,onClick,onLong){let t=null,long=false;
   const cl=()=>{clearTimeout(t)};d.addEventListener('pointerup',cl);d.addEventListener('pointerleave',cl);
   d.addEventListener('click',e=>{if(long){long=false;return}onClick(e)});d.addEventListener('contextmenu',e=>{e.preventDefault();clearTimeout(t);onLong()})}
 function renderShow(){persistShow();const box=$('showList');box.innerHTML='';
-  filteredShow().forEach(i=>{const s=songById(show[i]);const d=document.createElement('div');d.className='song'+(i===showSel?' cur':'');
+  filteredShow().forEach(i=>{const s=songById(show[i]);const d=document.createElement('div');d.className='song'+(i===showSel?' cur':'')+(/[\u0590-\u05FF]/.test(s.title)?' rtl':'');
     d.innerHTML='<span class="num">'+(i+1)+'</span><div class="sbody" style="flex:1;min-width:0"><div class="t he">'+s.title+'</div><div class="chips">'+chipsHtml(s)+'</div></div>'+metaHtml(s)+'<button class="rmx" title="Remove from this show (the song stays in the library)">✕</button>';
     {const x=d.querySelector('.rmx');x.addEventListener('pointerdown',e=>e.stopPropagation());x.onclick=e=>{e.stopPropagation();if(!confirm('Remove “'+s.title+'” from the show “'+showName+'”?\nThe song stays in the library. You can undo with ⌘Z.'))return;snap('Remove from show');{const T=LS.get('remTrash',[]);T.unshift({id:s.id,show:showName,pos:i,at:Date.now()});LS.set('remTrash',T.slice(0,100))}const ky=segKey(i-1);delete SEG[ky];delete SEG[segKey(i)];show.splice(i,1);if(showSel>=show.length)showSel=Math.max(0,show.length-1);LS.set('showSel',showSel);renderShow()}}
     pressable(d,()=>{showSel=i;LS.set('showSel',i);renderShow();if(!playing)loadSong(s.id)},()=>{showSel=i;LS.set('showSel',i);if(!playing){loadSong(s.id,true);openSetup()}});
@@ -2856,7 +2858,7 @@ function renderShow(){persistShow();const box=$('showList');box.innerHTML='';
     if(i<show.length-1&&!$('showSearch').value.trim()){const m2=segOf(i),l=document.createElement('button');l.className='seglink '+m2;l.textContent=m2==='off'?'⛓ link':SEGL[m2];l.title='Medley link to the next song. Click to change: off → straight in → fill → final hit + count';
       l.onclick=()=>{snap('Medley link');const n=SEGM[(SEGM.indexOf(m2)+1)%SEGM.length];if(n==='off')delete SEG[segKey(i)];else SEG[segKey(i)]=n;LS.set('segues',SEG);renderShow()};box.appendChild(l)}})}
 function renderLib(){const q=$('libSearch').value.trim().toLowerCase(),box=$('libList');box.innerHTML='';
-  SONGS.filter(s=>!HID.includes(s.id)).filter(s=>!q||s.title.toLowerCase().includes(q)||STYLES[s.style].name.toLowerCase().includes(q)).forEach((s,li)=>{const d=document.createElement('div');d.className='song'+(song&&song.id===s.id?' cur':'');
+  SONGS.filter(s=>!HID.includes(s.id)).filter(s=>!q||s.title.toLowerCase().includes(q)||STYLES[s.style].name.toLowerCase().includes(q)).forEach((s,li)=>{const d=document.createElement('div');d.className='song'+(song&&song.id===s.id?' cur':'')+(/[\u0590-\u05FF]/.test(s.title)?' rtl':'');
     d.innerHTML='<span class="num">'+(SONGS.indexOf(s)+1)+'</span><div class="sbody" style="flex:1;min-width:0"><div class="t he">'+s.title+'</div><div class="chips">'+chipsHtml(s)+'</div></div>'+metaHtml(s)+'<button title="Add to show">＋</button><button class="rmx" title="Delete from the library">✕</button>';
     {const x=d.querySelector('.rmx');x.addEventListener('pointerdown',e=>e.stopPropagation());x.onclick=e=>{e.stopPropagation();if(!confirm('Delete “'+s.title+'” from the library?\nIt is also removed from every show. You can undo with ⌘Z or use “Restore deleted”.'))return;snap('Delete song');HID.push(s.id);LS.set('hiddenSongs',HID);
       for(let k=show.length-1;k>=0;k--)if(show[k]===s.id)show.splice(k,1);Object.values(SHOWS).forEach(x=>{x.ids=x.ids.filter(id=>id!==s.id)});showSel=Math.min(showSel,Math.max(0,show.length-1));renderShow();renderLib();if(song.id===s.id&&show[0]&&!playing)loadSong(show[0],true)}}
