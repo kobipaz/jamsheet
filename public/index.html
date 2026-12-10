@@ -416,7 +416,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.11</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.12</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1378,6 +1378,7 @@ const COMP_LIB=[
   {id:'bossa',name:'Bossa nova (bass 1, 2&, 3, 4&)',genre:'Latin',slots:16,p:'X...c.L.5.c...Y.|L.c...X.5...c.5.',len:'short'},
   {id:'bossa2',name:'Bossa nova (chords only)',genre:'Latin',slots:16,p:'c...c.....c...c.|..c...c.....c...',len:'short'},
   {id:'bossaold',name:'Bossa – busy 16ths',genre:'Latin',slots:16,p:'C..c..c...c..c..|..c..c..c..c....',len:'short'},
+  {id:'samba_ct',name:'Samba – cut time (with the cut-time drums)',genre:'Latin',slots:16,p:'C...c.....c...c.|c...c.....c...c.',len:'short'},
   {id:'samba',name:'Samba (2 bars)',genre:'Latin',slots:16,p:'C.c..c.c.c..c.c.|.c.c..c.c.c..c.c',len:'short'},
   {id:'montuno',name:'Salsa montuno (2 bars)',genre:'Latin',slots:16,p:'C.c.c.c.c.c.c.c.|c.c.c.c.c.c.c.c.',play:'arp',len:'short'},
   {id:'chacha',name:'Cha-cha',genre:'Latin',slots:16,p:'C...c...C...c.c.',len:'short'},
@@ -1424,7 +1425,7 @@ function compGen(c,r){const n=r.slots,bt=r.beats,a=Array(n).fill('.');
   return a.join('')}
 function defaultCompId(r,tr){if(r.dcomp&&r.dcomp[tr]){const c=compById(r.dcomp[tr]);if(c&&compFits(c,r))return c.id}if(tr==='keys')return 'g_sustain';const n=((r.name||'')+' '+(r.id||'')).toLowerCase(),g=genreOf(r),s=r.slots;
   const pick=id=>{const c=compById(id);return c&&compFits(c,r)?id:null};
-  const byName=[[/bossa/,'bossa'],[/samba/,'samba'],[/salsa|son\b|mambo|montuno/,'montuno'],[/cha/,'chacha'],[/rumba/,'rumba'],[/ballad|slow/,s===24?'slow128':'popballad'],[/half/,'halfpad'],[/shuffle/,'shuffle'],[/funk/,'funk16'],[/gospel/,'gospel'],
+  const byName=[[/cut.?time|samba2/,'samba_ct'],[/bossa/,'bossa'],[/samba/,'samba'],[/salsa|son\b|mambo|montuno/,'montuno'],[/cha/,'chacha'],[/rumba/,'rumba'],[/ballad|slow/,s===24?'slow128':'popballad'],[/half/,'halfpad'],[/shuffle/,'shuffle'],[/funk/,'funk16'],[/gospel/,'gospel'],
     [/country|two.?step|train/,'country'],[/milonga/,'milonga'],[/tango/,'tango'],[/maqsum/,'maqsum'],[/baladi/,'baladi'],[/jazz.?waltz/,'jazzwaltz'],[/swing|jazz/,'charleston']];
   for(const[re,id]of byName)if(re.test(n)&&pick(id))return id;
   const byGenre={'Pop & Rock':'pop8','Jazz':'charleston','Blues & Soul':s===24?'shuffle':'funk16','Country & Folk':'country','Latin':'chacha','Tango':'tango','Waltz':'waltz','Klezmer & European':'klezoom','Balkan':'polka'}[g];
