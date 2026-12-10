@@ -315,7 +315,7 @@ body.th-console .song.cur .chip{background:#3a3f48;color:var(--text)}
 .song .meta{display:none}
 body.th-console .song{min-height:40px;padding:5px 8px}
 body.th-console .song .chips{display:none}
-body.th-console .song .t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+body.th-console .song .t{font-size:14px;font-weight:800;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:left}
 body.th-console .song .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}body.th-console .song .meta b{min-width:28px;text-align:right}
 body.th-console .song .meta b{color:#ff6b6b;font-weight:800}
 
@@ -349,7 +349,7 @@ body.th-console .big{color:#fff}
 body.th-console #chView{color:var(--amber)!important}
 /* side song lists: compact Console-style rows in every theme (colors stay per theme) */
 .col-side{min-width:0}
-#libCol{flex-basis:330px}#showCol{flex-basis:310px}
+#libCol{flex-basis:360px}#showCol{flex-basis:330px}
 @media (max-width:1180px){#libCol{flex-basis:280px}#showCol{flex-basis:260px}.col-side .song .meta span:last-child{display:none}}
 .col-side.folded{flex-basis:40px!important}
 #libList,#showList{gap:5px!important}
@@ -357,8 +357,8 @@ body.th-console #chView{color:var(--amber)!important}
 .song .num{flex:0 0 auto;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:var(--line2);color:var(--text);font-size:11px}
 .song.cur .num{background:var(--onacc);color:var(--amber)}
 .song .chips{display:none}
-.song .t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
-.song .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.song .t{font-size:14px;font-weight:800;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:left}
+.song .meta{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .song .meta b{min-width:28px;text-align:right;color:#E0505E;font-weight:800}
 .song.cur .meta,.song.cur .meta b{color:var(--onacc)}
 .song button{padding:2px 8px;border-radius:999px;font-size:14px;flex:0 0 auto}
@@ -429,7 +429,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v24.5</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v24.7</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -505,7 +505,7 @@ body:not(.th-console) #topMsg{font-size:14px}
       <div class="hint" id="cueView"></div>
     </div>
 
-    <details class="card" id="chartBox" open>
+    <details class="card" id="chartBox">
       <summary><span class="chev">▶</span><b class="mname">Chart</b><span class="lbl" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="Click a bar = start here · long-press (or right-click) a part name = what plays there and how · ⋯ on a bar = fermata / rit. / tempo">long-press a part name = its settings · ⋯ on a bar = fermata / tempo</span><span class="chopt" onclick="event.stopPropagation()"><select style="padding:2px 6px;font-size:12px" id="chViewSel" title="How the chart looks"><option value="grid">View: Grid</option><option value="lead">View: Lead sheet</option></select><select style="padding:2px 6px;font-size:12px;max-width:190px" id="chFont" title="Chord font"></select><select style="padding:2px 6px;font-size:12px" id="chSize" title="Chord size"><option value="s">Size S</option><option value="m">Size M</option><option value="l">Size L · 4 bars</option></select></span></summary>
       <div id="chart" style="display:flex;flex-direction:column;gap:8px"></div>
     </details>
@@ -518,7 +518,7 @@ body:not(.th-console) #topMsg{font-size:14px}
 
 
 
-    <details class="card" id="bandBox" open>
+    <details class="card" id="bandBox">
       <summary><span class="chev">▶</span><b class="mname">Band</b><span class="lbl">drums · bass · piano · keys · melodic · guide · saved for this song</span></summary>
       <div id="bandRows" class="bandrows"></div>
       <div class="hint">Piano, Keys and Melodic play from the chart chords. Choose what they play in each part: long-press the part name in the chart (or Song setup ▸ All sections). Guide plays the real melody from a MusicXML file (export it from Dorico: File ▸ Export ▸ MusicXML).</div>
@@ -528,14 +528,14 @@ body:not(.th-console) #topMsg{font-size:14px}
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="sndCache">⬇ Keep all sounds offline</button><span class="hint" id="sndCacheInfo"></span></div>
       <input type="file" id="melFile" accept=".xml,.musicxml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" hidden>
     </details>
-    <details class="card" id="tmBox" open>
+    <details class="card" id="tmBox">
       <summary><span class="chev">▶</span><b class="mname">Tempo &amp; fermatas</b><span class="lbl">rit., accel., tempo changes, fermatas · saved for this song</span></summary>
       <table class="tm"><thead><tr><th>Type</th><th>Bar</th><th>To bar</th><th>Target ♩</th><th>Fermata hold</th><th>When</th><th>After</th><th></th></tr></thead><tbody id="tmTable"></tbody></table>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="tmAdd">＋ Add</button><button id="tmReset">Reset to the chart</button>
         <span class="hint">Tip: the ⋯ button on any bar (or right-click) sets fermata / rit. / tempo right there. Fermata “Wait for me” holds until you press Space, Continue, or any DR-670 pad / FOOT SW. Rit. ends at the target tempo on the last bar.</span></div>
     </details>
 
-    <details class="card" id="kitBox" open>
+    <details class="card" id="kitBox">
       <summary><span class="chev">▶</span><b class="mname">Instruments</b><span class="lbl">Pads · Kit · Percussion · Piano · Bass · click to play, lights up while playing</span></summary>
       <div class="tabs" id="viewTabs"><button data-v="pads">Pads</button><button data-v="kit">Kit</button><button data-v="perc">Percussion</button><button data-v="piano">Piano</button><button data-v="bass">Bass</button></div>
       <div id="viewPads"></div>
@@ -545,7 +545,7 @@ body:not(.th-console) #topMsg{font-size:14px}
       <div id="viewBass" class="ipanel"></div>
     </details>
 
-    <details class="card" id="mixBox" open>
+    <details class="card" id="mixBox">
       <summary><span class="chev">▶</span><b class="mname">Mixer</b><span class="lbl">level of each track · choose the sound of Piano, Keys, Melodic and Guide under its name</span></summary>
       <div id="mixer" class="mixer"></div>
       <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span class="hint">With the DR-670 (MIDI), levels are sent as velocity.</span><button id="mixReset">Reset mixer</button></div>
@@ -940,10 +940,22 @@ const H8='x.m. x.m. x.m. x.m.',H16='xsms xsms xsms xsms';
  {id:'cumbia',dcomp:{piano:'cumbia'},name:'Cumbia',genre:'Latin',meter:'4/4',kit:1,perc:'on',d:[['kick','x... .... x... ....'],['back','..x. ..x. ..x. ..x.']],p:[[73,'x.xx x.xx x.xx x.xx'],[63,'.... x.x. .... x.x.']],b:'R... .... 5... 5...'},
  {id:'reggaeton',dcomp:{piano:'dembow'},name:'Reggaeton (dembow)',genre:'Latin',meter:'4/4',kit:4,d:[['kick','x... x... x... x...'],['back','...x ..x. ...x ..x.'],['cym','s.s. s.s. s.s. s.s.']],b:'R... ..R. R... ..R.'},
  {id:'afro128',name:'Afro-Cuban 12/8 (bembé)',genre:'Latin',meter:'12/8',group:'3+3+3+3',kit:35,perc:'on',d:[['kick','x..... ...... x..... ......'],['56','x...x...x.x...x...x...x.']],p:[[63,'...... x...x. ...... x...x.'],[64,'x..... ...... x..... ......']],b:'R..... ...... 5..... ......'},
+ // ---- Latin additions (v24.3) ----
+ {id:'bolero',dcomp:{piano:'bolero'},gtr:'gt_bolero',name:'Bolero (Latin)',genre:'Latin',meter:'4/4',kit:45,perc:'on',desc:'Slow romantic bolero: rim on 2, 2& and 4, bongo martillo, maracas, bass root on 1 and fifth on 3 and 4',
+  d:[['kick','x.......x.......'],['back','....x.x.....x...'],['cym','x.m.x.m.x.m.x.m.']],p:[[60,'x.s.m.s.x.s.m.s.'],[61,'......x.......x.'],[70,'x.s.x.s.x.s.x.s.'],[75,'x.....x.....x...']],b:'R.......5...5...'},
+ {id:'mambo',dcomp:{piano:'montuno'},name:'Mambo',genre:'Latin',meter:'4/4',bars:2,kit:45,perc:'on',desc:'2 bars, clave 2-3: mambo bell on the beats, timbale, conga tumbao, anticipated bass',
+  d:[['kick','......x.....x... ......x.....x...'],['56','x.x.x.x.x.x.x.x. x.x.x.x.x.x.x.x.'],['65:full','........x....... ........x.......'],['cym:max','x...............x...............']],p:[[75,'....x...x....... x.....x.....x...'],[62,'x...x...x...x... x...x...x...x...'],[63,'............x.x. ............x.x.'],[64,'......x......... ......x.........']],b:'......R.....N... ......R.....N...'},
+ {id:'merengue',dcomp:{piano:'merengue'},name:'Merengue',genre:'Latin',meter:'2/4',kit:45,perc:'on',desc:'Dominican merengue in 2/4: güira 16ths, tambora (rim + low tom with the roll into 1), bass on the beats. Check by ear',
+  d:[['kick','x...x...'],['37','x.x.x...'],['43','....x.xx'],['cym:full','x.x.x.x.']],p:[[69,'x.sss.ss'],[64,'....x.xx'],[63,'..x.....']],b:'R...5...'},
+ // ---- Balkan brass (v24.3) ----
+ {id:'balkanbrass',fam:'west',dcomp:{piano:'polka8'},name:'Balkan brass (fast 2/4)',genre:'Balkan',meter:'2/4',kit:37,perc:'light',desc:'Brass-band 2/4: big drum on the beats, snare on the off-beats, tuba oom-pah (choose bass tone Tuba)',
+  d:[['kick','x...x...'],['back','..x...x.'],['38:full','.g.g.g.g'],['cym:max','x.......']],p:[[54,'..x...x.']],b:'R...5...'},
+ {id:'balkanbrass4',fam:'west',dcomp:{piano:'cocek'},name:'Balkan brass (4/4, 3+3+2)',genre:'Balkan',meter:'4/4',kit:37,perc:'light',desc:'Brass-band 4/4 with the 3+3+2 tapan accents, snare drive, tuba (choose bass tone Tuba)',
+  d:[['kick','x.....x.x...x...'],['back','....x.......x...'],['38:notlight','..g...g...g...gg'],['cym','x.m.x.m.x.m.x.m.']],p:[[54,'....x.......x...']],b:'R.....5.R...5...'},
  // ---- Tango ----
  {id:'tangomarcato',name:'Tango – marcato in 4',genre:'Tango',meter:'4/4',kit:2,d:[['kick','x... s... x... s...'],['back','.... x... .... x...']],b:'R... R... 5... 5...'},
  {id:'habanera',dcomp:{piano:'habanera'},name:'Habanera',genre:'Tango',meter:'4/4',kit:2,d:[['kick','x... ..x. x... x...'],['back','.... .... .... ....'],['cym',H8]],b:'R... ..5. R... 5...'},
- // ---- Israeli & Mizrahi (v24.2) ----
+ // ---- Israeli & Mizrahi (v24.3) ----
  {id:'mizrahi',dcomp:{piano:'maqsum'},name:'Mizrahi pop (modern: kit + darbuka)',genre:'Israeli',meter:'4/4',kit:1,perc:'on',desc:'Modern Mizrahi / Mediterranean pop: kick on the baladi doums, snare on 2 and 4, darbuka maqsum + riq on top. D: busier darbuka and claps',
   d:[['kick','x.x.....x.......'],['kick:full','..........x.....'],['back','....x.......x...'],['39:max','....x.......x...'],['cym','x.m.x.m.x.m.x.m.']],pdt:'D.T.k.T.D.k.T.k.',b:'R.R.....R...5.A.',vars:{max:{pdt:'D.TkkkT.D.kkT.kk'}}},
  {id:'israhora',dcomp:{piano:'klezoom'},gtr:'gt_oompah',name:'Israeli hora (folk dance)',genre:'Israeli',meter:'4/4',kit:37,perc:'light',desc:'Fast circle-dance hora: bass on 1 and 3, chords on the off-beats, tambourine. C/D add snare pushes',
@@ -1003,7 +1015,7 @@ const pcOf=n=>{let i=NOTES.indexOf(n);if(i<0)i=SH.indexOf(n);return i};
 function trChord(c,t){if(!t)return c;return c.replace(/([A-G][b#]?)/g,m=>{const p=(pcOf(m)+t+120)%12;return (FLATKEYS.includes(p)&&t<0?NOTES:SH)[p]}).replace(/A#/g,'Bb').replace(/D#(?!m7b5)/g,(m,o,s)=>'Eb')}
 function keyName(pc,minor){const n=[...'C,C#,D,Eb,E,F,F#,G,Ab,A,Bb,B'.split(',')][((pc%12)+12)%12];return n+(minor?'m':'')}
 const KITS={1:'Standard',2:'Room 1',3:'Power 1',4:'Elctro1',5:'TR808 1',6:'Jazz 1',7:'Brushes',8:'Ambient',33:'Boom',34:'Jazz 2',35:'Afro 1',36:'HvyFunk',37:'Folk',38:'Samba 1',39:'Blues',40:'Gospel',41:'Jazz 3',42:'BigFunk',43:'Samba 2',44:'Reggae',45:'Salsa',46:'Tabla',47:'Elctro2',48:'Vintage'};
-const TONES=['Fingered 1','Fingered 2','Mute','Fretless','Picked 1','Picked 2','Acoustic 1','Acoustic 2','Slap','Stick','MG Bass Pedal','OB Bass','101 Bass','Solid','Pluck','Sine'];
+const TONES=['Fingered 1','Fingered 2','Mute','Fretless','Picked 1','Picked 2','Acoustic 1','Acoustic 2','Slap','Stick','MG Bass Pedal','OB Bass','101 Bass','Solid','Pluck','Sine','Tuba (brass band)'];
 const STYLEKIT=new Proxy({},{get:(_,k)=>(STYLES[k]||{}).kit});
 const STYLEPERC=new Proxy({},{get:(_,k)=>(STYLES[k]||{}).perc});
 const OPTS={drums:[['on','Drum set'],['off','No drums'],['skip','Skip section']],perc:[['off','Off'],['light','Light layer'],['on','Full layer']],back:[['rim','Rim (side stick)'],['snare','Snare'],['mix','Rim → snare on last beat']],cym:[['hh','Hi-hat closed'],['hho','Hi-hat open accents'],['ride','Ride'],['bell','Ride bell']],feel:[['light','A · light'],['normal','B · normal'],['full','C · full'],['max','D · max']],dyn:[['pp','pp'],['p','p'],['mp','mp'],['mf','mf'],['f','f'],['ff','ff'],['cresc','cresc. →'],['dim','dim. →']],fill:[['auto','Auto (style fill)'],['pickup','Rim pickup'],['drag','Drag into 1'],['accents','Accents'],['corte','Corte (stop)'],['toms','Soft toms'],['build','Build'],['none','None']],bass:[['style','Style pattern'],['walk','Pattern + approach'],['roots','Roots only'],['off','Off']]};
@@ -1115,7 +1127,7 @@ function send(bytes,t){if(out&&SND.mode!=='builtin')out.send(bytes,t);if(SND.mod
 const GD_SOUNDS=/*SOUNDS*/{};
 const SND={mode:LS.get('sndMode','builtin')};
 let NOTE_TAG=null,NOTE_GRP=null;
-const BASS_PROG=[33,33,'mute',35,34,34,32,32,36,33,38,38,38,38,36,'sine'];
+const BASS_PROG=[33,33,'mute',35,34,34,32,32,36,33,38,38,38,38,36,'sine',58];
 const DPAN={35:0,36:0,38:.05,40:.05,37:.05,39:.05,42:.35,44:.3,46:.35,41:-.45,43:-.35,45:-.15,47:0,48:.15,50:.3,49:-.4,57:.45,51:.4,53:.4,59:.4,52:-.45,55:.3,
   62:-.3,63:-.25,64:-.4,60:.35,61:.3,65:.2,66:.15,56:.25,67:.3,68:.25,54:-.2,69:.3,70:.35,82:.3,73:.2,74:.2,75:-.2,76:.1,77:.1,39:.1,58:.2};
 let INSTFX=LS.get('instfx',{});
@@ -2103,7 +2115,7 @@ $('testBtn').onclick=()=>{const t=performance.now();note(dch(),38,110,t,100);not
 // remembered global controls
 ['drCh','bsCh','clkSnd','clkSong','humSl','swSl','hearWhat','stopMode'].forEach(id=>{const el=$(id),v=LS.get('c_'+id,null);if(v!=null)el.value=v;el.addEventListener('change',()=>LS.set('c_'+id,el.value))});
 ['kitAutoHear','autoSetup'].forEach(id=>{const el=$(id),v=LS.get('c2_'+id,null);if(v!=null)el.checked=v;el.addEventListener('change',()=>LS.set('c2_'+id,el.checked))});
-['chartBox','tmBox','lyrBox','kitBox','mixBox','soundBox','midiBox'].forEach(id=>{const el=$(id),v=LS.get('open_'+id,null);if(v!=null)el.open=v;el.addEventListener('toggle',()=>LS.set('open_'+id,el.open))});
+const MODS_ALL=['chartBox','bandBox','tmBox','lyrBox','kitBox','mixBox','soundBox','midiBox'];MODS_ALL.forEach(id=>{const el=$(id);if(!el)return;const v=LS.get('open2_'+id,null);if(v!=null)el.open=v;el.addEventListener('toggle',()=>LS.set('open2_'+id,el.open))});
 
 // ================= mixer =================
 const SNDPICK={piano:['pianoSnd',()=>PIANO_SNDS],keys:['keys',()=>KEYS_SNDS],lead:['lead',()=>LEAD_SNDS],guitar:['guitar',()=>GUITAR_SNDS],guide:['guide',()=>GUIDE_SNDS]};
@@ -2205,7 +2217,7 @@ function applyLayout(){const order=LS.get('modOrder',MODS),col=$('chartBox').par
     if(e.clientY<r.top+r.height/2)el.parentNode.insertBefore(src,el);else el.parentNode.insertBefore(src,el.nextSibling);
     LS.set('modOrder',[...el.parentNode.children].map(c=>c.id).filter(x=>MODS.includes(x)));dragId=null});
   h.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dropT').forEach(x=>x.classList.remove('dropT'))})})})();
-$('layoutReset').onclick=()=>{LS.set('modOrder',MODS);['chartBox','bandBox','tmBox','kitBox','mixBox'].forEach(id=>{$(id).open=true;LS.set('open_'+id,true)});['lyrBox','soundBox','midiBox'].forEach(id=>{$(id).open=false;LS.set('open_'+id,false)});
+$('layoutReset').onclick=()=>{LS.set('modOrder',MODS);MODS_ALL.forEach(id=>{if($(id)){$(id).open=false;LS.set('open2_'+id,false)}});
   ['win_lyr','win_pdf'].forEach(k=>localStorage.removeItem('gd6_'+k));$('pdfWin').style.cssText='display:'+$('pdfWin').style.display+';right:24px;top:70px;width:560px;height:calc(100vh - 90px)';
   $('lyrWin').style.cssText='display:'+$('lyrWin').style.display+';left:40px;top:90px;width:440px;height:560px';
   if($('libCol').classList.contains('folded'))$('libFold').click();if($('showCol').classList.contains('folded'))$('showFold').click();applyLayout()};
