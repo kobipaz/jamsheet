@@ -722,11 +722,11 @@ const BUILTIN={
   drums:[{n:'Kick',role:'kick',note:36,feel:'all',v:V(12,{0:96})},{n:'Kick (full)',role:'kick',note:36,feel:'full',v:V(12,{10:60})},{n:'Backbeat',role:'back',note:37,feel:'all',v:V(12,{4:82,8:76})},{n:'Cymbal',role:'cym',note:42,feel:'all',v:V(12,EVEN(12,[0,4,8],90,62))}],
   percL:[{n:'Conga low',note:64,v:V(12,{0:90})},{n:'Conga mute',note:62,v:V(12,{4:62,8:62})},{n:'Tambourine',note:54,v:V(12,{4:58,8:50})},{n:'Cabasa',note:69,v:V(12,EVEN(12,[0],55,40))}],
   bass:[{s:0,d:'R',v:108},{s:8,d:'A',v:96}]}),
- karsilamas:mkR({id:'karsilamas',genre:'Greek',name:'Karsilamas 9/8 (2+2+2+3)',meter:'9/8',group:'2+2+2+3',kit:37,perc:'light',desc:'Turkish / Greek karsilamas',auto:{light:['accents','none','pickup','accents'],normal:['accents','drag','pickup','accents'],full:['accents','drag','corte','build']},
-  drums:[{n:'Kick',role:'kick',note:36,feel:'all',v:V(18,{0:100,8:88})},{n:'Backbeat',role:'back',note:37,feel:'all',v:V(18,{4:88,12:88,16:70})},{n:'Rim ghosts',role:'note',note:37,feel:'full',v:V(18,{6:40,14:40})},{n:'Cymbal',role:'cym',note:42,feel:'all',v:V(18,EVEN(18,[0,4,8,12],90,72))}],
-  percL:[{n:'Doum (conga low)',note:64,v:V(18,{0:100,8:100})},{n:'Tek (conga open)',note:63,v:V(18,{4:90,12:90,16:74})},{n:'Ka (conga mute)',note:62,v:V(18,{2:44,6:44,10:44,14:44})},{n:'Tambourine',note:54,v:V(18,{0:64,4:52,8:52,12:52})}],
-  bass:[{s:0,d:'R',v:108},{s:4,d:'R',v:80},{s:8,d:'R',v:100},{s:12,d:'5',v:94},{s:16,d:'A',v:90}]}),
- greek98:mkR({id:'greek98',genre:'Greek',name:'Greek 9/8 (3+2+2+2)',meter:'9/8',group:'3+2+2+2',kit:37,perc:'light',desc:'Aptaliko karsilamas, 3+2+2+2',auto:{light:['pickup','none','accents','pickup'],normal:['accents','drag','pickup','accents'],full:['accents','drag','toms','build']},
+ karsilamas:mkR({id:'karsilamas',dcomp:{piano:'g_oompah'},genre:'Greek',name:'Karsilamas 9/8 (2+2+2+3)',meter:'9/8',group:'2+2+2+3',kit:37,perc:'light',desc:'Turkish / Greek karsilamas',auto:{light:['accents','none','pickup','accents'],normal:['accents','drag','pickup','accents'],full:['accents','drag','corte','build']},
+  drums:[{n:'Kick',role:'kick',note:36,feel:'all',v:V(18,{0:100,8:88})},{n:'Backbeat',role:'back',note:37,feel:'all',v:V(18,{4:88,12:88,14:66,16:76})},{n:'Rim ghosts',role:'note',note:37,feel:'full',v:V(18,{2:36,6:40,10:36})},{n:'Cymbal',role:'cym',note:42,feel:'all',v:V(18,EVEN(18,[0,4,8,12],90,72))}],
+  percL:[{n:'Doum (conga low)',note:64,v:V(18,{0:100,8:100})},{n:'Tek (conga open)',note:63,v:V(18,{4:90,12:90,14:72,16:80})},{n:'Ka (conga mute)',note:62,v:V(18,{2:44,6:44,10:44})},{n:'Tambourine',note:54,v:V(18,{0:64,4:52,8:52,12:52})}],
+  bass:[{s:0,d:'R',v:108},{s:8,d:'5',v:100},{s:12,d:'R',v:92},{s:16,d:'A',v:90}]}),
+ greek98:mkR({id:'greek98',dcomp:{piano:'g_oompah'},genre:'Greek',name:'Greek 9/8 (3+2+2+2)',meter:'9/8',group:'3+2+2+2',kit:37,perc:'light',desc:'Aptaliko karsilamas, 3+2+2+2',auto:{light:['pickup','none','accents','pickup'],normal:['accents','drag','pickup','accents'],full:['accents','drag','toms','build']},
   drums:[{n:'Kick',role:'kick',note:36,feel:'all',v:V(18,{0:100,10:86})},{n:'Kick (full)',role:'kick',note:36,feel:'full',v:V(18,{16:54})},{n:'Backbeat',role:'back',note:37,feel:'all',v:V(18,{6:90,14:84})},{n:'Rim pickup',role:'note',note:37,feel:'notlight',v:V(18,{4:34})},{n:'Cymbal',role:'cym',note:42,feel:'all',v:V(18,EVEN(18,[0,6,10,14],90,72))}],
   percL:[{n:'Doum (conga low)',note:64,v:V(18,{0:100,10:90})},{n:'Tek (conga open)',note:63,v:V(18,{6:92,14:84})},{n:'Ka (conga mute)',note:62,v:V(18,{2:40,4:40,8:40,12:40,16:40})},{n:'Tambourine',note:54,v:V(18,{0:62,6:50,10:50,14:50})}],
   bass:[{s:0,d:'R',v:108},{s:6,d:'5',v:90},{s:10,d:'R',v:100},{s:14,d:'A',v:88}]}),
@@ -851,7 +851,7 @@ function G(o){const mi=meterInfo(o.meter,o.group),n1=mi.slots,NB=o.bars||1,n=n1*
     drums.push({n:role==='note'?(GMN[note]||'Note '+note):{kick:'Kick',back:'Backbeat',cym:'Cymbal'}[role]+(f&&f!=='all'?(f==='full'?' (full)':' (not light)'):''),role,note,feel:f||'all',v:fit(PS(str))})});
   (o.p||[]).forEach(([note,str])=>percL.push({n:GMN[note]||'Note '+note,note,v:fit(PS(str))}));
   if(!bass)bass=o.b?[...o.b.replace(/\s/g,'')].slice(0,n).map((c,i)=>c==='.'?null:{s:i,d:c,v:i===0?106:98}).filter(Boolean):[];
-  const rr=mkR({id:o.id,name:o.name,genre:o.genre,meter:o.meter,group:o.group||'',bars:NB,kit:o.kit||1,perc:o.perc||'off',swing:o.swing||0,desc:o.desc||'',drums,percL,bass});if(!rr.percL.length){rr.percL=percPresets(rr)[1].lanes;rr.pp=2}return rr}
+  const rr=mkR(Object.assign({id:o.id,name:o.name,genre:o.genre,meter:o.meter,group:o.group||'',bars:NB,kit:o.kit||1,perc:o.perc||'off',swing:o.swing||0,desc:o.desc||'',drums,percL,bass},o.dcomp?{dcomp:o.dcomp}:{},o.auto?{auto:o.auto}:{}));if(!rr.percL.length){rr.percL=percPresets(rr)[1].lanes;rr.pp=2}return rr}
 const H8='x.m. x.m. x.m. x.m.',H16='xsms xsms xsms xsms';
 [
  // ---- Pop & Rock ----
@@ -861,67 +861,67 @@ const H8='x.m. x.m. x.m. x.m.',H16='xsms xsms xsms xsms';
  {id:'halftime',name:'Half-time groove',genre:'Pop & Rock',meter:'4/4',kit:2,d:[['kick','x... .... ..x. ....'],['back','.... .... x... ....'],['cym',H8]],b:'R... .... ..R. ..A.'},
  {id:'disco',name:'Disco / four on the floor',genre:'Pop & Rock',meter:'4/4',kit:1,d:[['kick','x... x... x... x...'],['back','.... x... .... x...'],['42','x... x... x... x...'],['46','..m. ..m. ..m. ..m.']],b:'R.8. R.8. R.8. R.8.'},
  {id:'funk',name:'Funk – 16ths',genre:'Pop & Rock',meter:'4/4',kit:36,d:[['kick','x... ..x. ..x. .x..'],['back','.... x... .... x...'],['38:full','.... ...g .g.. ...g'],['cym',H16]],b:'R..R ..8. ..R. 5.A.'},
- {id:'rock68',name:'6/8 ballad',genre:'Pop & Rock',meter:'6/8',group:'3+3',kit:2,d:[['kick','x..... ......'],['back','...... x.....'],['cym','x.m.m. x.m.m.']],b:'R..... 5.....'},
- {id:'reggae',name:'Reggae – one drop',genre:'Pop & Rock',meter:'4/4',kit:44,d:[['kick','.... .... x... ....'],['back','.... .... x... ....'],['cym','..x. ..x. ..x. ..x.']],b:'R... ..R. .... 5...'},
+ {id:'rock68',dcomp:{piano:'arp68'},name:'6/8 ballad',genre:'Pop & Rock',meter:'6/8',group:'3+3',kit:2,d:[['kick','x..... ......'],['back','...... x.....'],['cym','x.m.m. x.m.m.']],b:'R..... 5.....'},
+ {id:'reggae',dcomp:{piano:'skank',keys:'skank'},name:'Reggae – one drop',genre:'Pop & Rock',meter:'4/4',kit:44,d:[['kick','.... .... x... ....'],['back','.... .... x... ....'],['cym','..x. ..x. ..x. ..x.']],b:'R... ..R. .... 5...'},
  // ---- Blues & Soul ----
- {id:'shuffle',name:'Blues shuffle (12/8)',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:39,d:[['kick','x..... ...... x..... ......'],['back','...... x..... ...... x.....'],['cym','x...m. x...m. x...m. x...m.']],b:'R...R. 3...3. 5...5. 8...A.'},
- {id:'slowblues',name:'Slow blues (12/8)',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:39,d:[['kick','x..... ...... x..... ......'],['back','...... x..... ...... x.....'],['cym','x.m.m. x.m.m. x.m.m. x.m.m.']],b:'R..... 3..... 5..... A.....'},
- {id:'motown',name:'Motown / soul',genre:'Blues & Soul',meter:'4/4',kit:48,perc:'light',d:[['kick','x... ..x. x... ....'],['back','x... x... x... x...'],['cym',H8]],p:[[54,'.... x... .... x...']],b:'R... ..R. 5... 8.A.'},
- {id:'gospel',name:'Gospel 12/8 ballad',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:40,d:[['kick','x..... ....s. x..... ......'],['back','...... x..... ...... x.....'],['cym','x.m.m. x.m.m. x.m.m. x.m.m.']],b:'R..... ....5. R..... A.....'},
+ {id:'shuffle',dcomp:{piano:'shufflels'},name:'Blues shuffle (12/8)',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:39,d:[['kick','x..... ...... x..... ......'],['back','...... x..... ...... x.....'],['cym','x...m. x...m. x...m. x...m.']],b:'R...R. 3...3. 5...5. 8...A.'},
+ {id:'slowblues',dcomp:{piano:'shuffle'},name:'Slow blues (12/8)',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:39,d:[['kick','x..... ...... x..... ......'],['back','...... x..... ...... x.....'],['cym','x.m.m. x.m.m. x.m.m. x.m.m.']],b:'R..... 3..... 5..... A.....'},
+ {id:'motown',dcomp:{piano:'g_beats'},name:'Motown / soul',genre:'Blues & Soul',meter:'4/4',kit:48,perc:'light',d:[['kick','x... ..x. x... ....'],['back','x... x... x... x...'],['cym',H8]],p:[[54,'.... x... .... x...']],b:'R... ..R. 5... 8.A.'},
+ {id:'gospel',dcomp:{piano:'shuffle'},name:'Gospel 12/8 ballad',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:40,d:[['kick','x..... ....s. x..... ......'],['back','...... x..... ...... x.....'],['cym','x.m.m. x.m.m. x.m.m. x.m.m.']],b:'R..... ....5. R..... A.....'},
  // ---- Country & Folk ----
  {id:'israfolk',name:'Israeli folk – guitar strum (8ths)',genre:'Country & Folk',meter:'4/4',kit:7,perc:'light',desc:'Soft folk-pop in 8ths, like two strummed acoustic guitars: rim on 2 and 4, shaker 8ths, bass anticipating beat 3',d:[['kick','x... .... x... ....'],['kick:notlight','.... ..s. .... ....'],['back','.... x... .... x...'],['cym','x.s. m.s. x.s. m.s.']],p:[[70,'xsms xsms xsms xsms'],[54,'.... m... .... m...']],b:'R... ..5. R... ..A.'},
  {id:'twostep',name:'Country two-beat',genre:'Country & Folk',meter:'4/4',kit:37,d:[['kick','x... .... x... ....'],['back','.... x... .... x...'],['cym',H8]],b:'R... .... 5... ....'},
  {id:'train',name:'Country train beat',genre:'Country & Folk',meter:'4/4',kit:7,d:[['kick','x... .... x... ....'],['38','gsgs xsgs gsgs xsgs']],b:'R... .... 5... ....'},
- {id:'folk68',name:'Folk 6/8 (jig feel)',genre:'Country & Folk',meter:'6/8',group:'3+3',kit:37,perc:'light',d:[['kick','x..... x.....'],['back','..s.s. ..s.s.'],['cym','x.m.m. x.m.m.']],p:[[54,'x.s.s. x.s.s.']],b:'R..... 5.....'},
+ {id:'folk68',dcomp:{piano:'jig68'},name:'Folk 6/8 (jig feel)',genre:'Country & Folk',meter:'6/8',group:'3+3',kit:37,perc:'light',d:[['kick','x..... x.....'],['back','..s.s. ..s.s.'],['cym','x.m.m. x.m.m.']],p:[[54,'x.s.s. x.s.s.']],b:'R..... 5.....'},
  // ---- Jazz ----
  {id:'swing',name:'Jazz swing',genre:'Jazz',meter:'4/4',kit:6,swing:.33,d:[['kick:notlight','g... g... g... g...'],['51','x... x.m. x... x.m.'],['44','.... x... .... x...'],['38:full','.... ..g. .... ...g']],b:'R... 3... 5... A...'},
- {id:'jazzballad',name:'Jazz ballad (brushes)',genre:'Jazz',meter:'4/4',kit:7,swing:.33,d:[['kick:notlight','g... .... g... ....'],['38','s.g. s.g. s.g. s.g.'],['44','.... x... .... x...']],b:'R... .... 5... ....'},
+ {id:'jazzballad',dcomp:{piano:'jazzballad'},name:'Jazz ballad (brushes)',genre:'Jazz',meter:'4/4',kit:7,swing:.33,d:[['kick:notlight','g... .... g... ....'],['38','s.g. s.g. s.g. s.g.'],['44','.... x... .... x...']],b:'R... .... 5... ....'},
  {id:'jazzwaltz',name:'Jazz waltz',genre:'Jazz',meter:'3/4',kit:6,swing:.33,d:[['kick:notlight','g... .... ....'],['51','x... x.m. x...'],['44','.... x... x...']],b:'R... 3... 5...'},
- {id:'bossa',name:'Bossa nova',genre:'Jazz',meter:'4/4',bars:2,kit:34,perc:'light',desc:'2 bars: bossa clave on the rim (3-2)',d:[['kick','x... ..x. x... ..x. x... ..x. x... ..x.'],['back','x... ..x. .... x... .... x... ..x. ....'],['cym',H8+' '+H8]],p:[[70,'x.s. x.s. x.s. x.s. x.s. x.s. x.s. x.s.']],b:'R... ..5. R... ..5. R... ..5. R... ..A.'},
+ {id:'bossa',name:'Bossa nova',genre:'Jazz',meter:'4/4',bars:2,kit:34,perc:'light',desc:'2 bars: bossa clave on the rim (3-2)',d:[['kick','x... ..x. x... ..x. x... ..x. x... ..x.'],['back','x... ..x. .... x... .... x... ..x. ....'],['cym',H8+' '+H8]],p:[[70,'x.s. x.s. x.s. x.s. x.s. x.s. x.s. x.s.']],b:'R... ..5. 5... ..R. R... ..5. 5... ..A.'},
  // ---- Latin ----
- {id:'samba',name:'Samba',genre:'Latin',meter:'4/4',kit:38,perc:'light',d:[['kick','x..x x... x..x x...'],['back','..x. .x.. x..x ..x.'],['cym','xsss xsss xsss xsss']],p:[[70,'xsss xsss xsss xsss'],[54,'x.sx x.sx x.sx x.sx']],b:'R..R 5... R..R 5...'},
- {id:'samba2',name:'Samba – cut time (fast ♩ charts)',genre:'Latin',meter:'4/4',bars:2,kit:38,perc:'light',desc:'For charts written in 4/4 with a fast quarter (♩=150–190): the samba 16ths are played as 8ths over 2 bars.',d:[['kick','x.....x.x....... x.....x.x.......'],['back','....x.....x..... x.....x.....x...'],['cym','x.s.s.s.x.s.s.s. x.s.s.s.x.s.s.s.']],p:[[70,'x.s.s.s.x.s.s.s. x.s.s.s.x.s.s.s.'],[54,'x...s.x.x...s.x. x...s.x.x...s.x.']],b:'R.....R.5....... R.....R.5.......'},
+ {id:'samba',name:'Samba',genre:'Latin',meter:'4/4',kit:38,perc:'light',d:[['kick','x..x x... x..x x...'],['back','..x. .x.. x..x ..x.'],['cym','xsss xsss xsss xsss']],p:[[70,'xsss xsss xsss xsss'],[54,'x.sx x.sx x.sx x.sx']],b:'R..5 5... R..5 5...'},
+ {id:'samba2',name:'Samba – cut time (fast ♩ charts)',genre:'Latin',meter:'4/4',bars:2,kit:38,perc:'light',desc:'For charts written in 4/4 with a fast quarter (♩=150–190): the samba 16ths are played as 8ths over 2 bars.',d:[['kick','x.....x.x....... x.....x.x.......'],['back','....x.....x..... x.....x.....x...'],['cym','x.s.s.s.x.s.s.s. x.s.s.s.x.s.s.s.']],p:[[70,'x.s.s.s.x.s.s.s. x.s.s.s.x.s.s.s.'],[54,'x...s.x.x...s.x. x...s.x.x...s.x.']],b:'R.....5.5....... R.....5.5.......'},
  {id:'chacha',name:'Cha-cha-chá',genre:'Latin',meter:'4/4',kit:45,perc:'on',d:[['kick','x... .... x... ....'],['back','.... .... .... x...']],p:[[56,'x... x... x... x...'],[73,'x... x.x. x... x.x.'],[62,'.... x... .... ....'],[63,'.... .... .... x.x.']],b:'R... .... 5... ....'},
  {id:'salsa',name:'Salsa / son (tumbao)',genre:'Latin',meter:'4/4',bars:2,kit:45,perc:'on',desc:'2 bars: son clave 3-2',d:[['kick','.... ..x. .... x... .... ..x. .... x...'],['56','x... x... x... x... x... x... x... x...']],p:[[75,'x... ..x. .... x... .... x... x... ....'],[62,'.... x... .... .... .... x... .... ....'],[63,'.... .... .... x.x. .... .... .... x.x.']],b:'.... ..R. .... N... .... ..R. .... N...'},
- {id:'cumbia',name:'Cumbia',genre:'Latin',meter:'4/4',kit:1,perc:'on',d:[['kick','x... .... x... ....'],['back','..x. ..x. ..x. ..x.']],p:[[73,'x.xx x.xx x.xx x.xx'],[63,'.... x.x. .... x.x.']],b:'R... .... 5... ....'},
- {id:'reggaeton',name:'Reggaeton (dembow)',genre:'Latin',meter:'4/4',kit:4,d:[['kick','x... x... x... x...'],['back','...x ..x. ...x ..x.'],['cym','s.s. s.s. s.s. s.s.']],b:'R... ..R. R... ..R.'},
+ {id:'cumbia',dcomp:{piano:'cumbia'},name:'Cumbia',genre:'Latin',meter:'4/4',kit:1,perc:'on',d:[['kick','x... .... x... ....'],['back','..x. ..x. ..x. ..x.']],p:[[73,'x.xx x.xx x.xx x.xx'],[63,'.... x.x. .... x.x.']],b:'R... .... 5... 5...'},
+ {id:'reggaeton',dcomp:{piano:'dembow'},name:'Reggaeton (dembow)',genre:'Latin',meter:'4/4',kit:4,d:[['kick','x... x... x... x...'],['back','...x ..x. ...x ..x.'],['cym','s.s. s.s. s.s. s.s.']],b:'R... ..R. R... ..R.'},
  {id:'afro128',name:'Afro-Cuban 12/8 (bembé)',genre:'Latin',meter:'12/8',group:'3+3+3+3',kit:35,perc:'on',d:[['kick','x..... ...... x..... ......'],['56','x...x...x.x...x...x...x.']],p:[[63,'...... x...x. ...... x...x.'],[64,'x..... ...... x..... ......']],b:'R..... ...... 5..... ......'},
  // ---- Tango ----
  {id:'tangomarcato',name:'Tango – marcato in 4',genre:'Tango',meter:'4/4',kit:2,d:[['kick','x... s... x... s...'],['back','.... x... .... x...']],b:'R... R... 5... 5...'},
- {id:'habanera',name:'Habanera',genre:'Tango',meter:'4/4',kit:2,d:[['kick','x... ..x. x... x...'],['back','.... .... .... ....'],['cym',H8]],b:'R... ..5. R... 5...'},
+ {id:'habanera',dcomp:{piano:'habanera'},name:'Habanera',genre:'Tango',meter:'4/4',kit:2,d:[['kick','x... ..x. x... x...'],['back','.... .... .... ....'],['cym',H8]],b:'R... ..5. R... 5...'},
  // ---- Middle Eastern ----
  {id:'maqsum',name:'Maqsum',genre:'Middle Eastern',meter:'4/4',kit:46,perc:'on',dt:'D.T.k.T.D.k.T.k.'},
  {id:'baladi',name:'Baladi',genre:'Middle Eastern',meter:'4/4',kit:46,perc:'on',dt:'D.D.k.T.D.k.T.k.'},
- {id:'saidi',name:'Saidi',genre:'Middle Eastern',meter:'4/4',kit:46,perc:'on',dt:'D.T.k.D.D.k.T.k.'},
- {id:'chiftetelli',name:'Çiftetelli / Tsifteteli',genre:'Middle Eastern',meter:'4/4',bars:2,kit:46,perc:'on',dt:'D...k.T...k.T... D...D...T...k.k.',desc:'2 bars (8/4): D-kT-kT- | D-D-T---'},
- {id:'malfuf',name:'Malfuf (2/4)',genre:'Middle Eastern',meter:'2/4',kit:46,perc:'on',dt:'D..T..T.'},
- {id:'ayoub',name:'Ayoub (2/4)',genre:'Middle Eastern',meter:'2/4',kit:46,perc:'on',dt:'D..kD.T.'},
+ {id:'saidi',dcomp:{piano:'saidi'},name:'Saidi',genre:'Middle Eastern',meter:'4/4',kit:46,perc:'on',dt:'D.T.k.D.D.k.T.k.'},
+ {id:'chiftetelli',dcomp:{piano:'chifte'},name:'Çiftetelli / Tsifteteli',genre:'Middle Eastern',meter:'4/4',bars:2,kit:46,perc:'on',dt:'D...k.T...k.T... D...D...T...k.k.',desc:'2 bars (8/4): D-kT-kT- | D-D-T---'},
+ {id:'malfuf',dcomp:{piano:'malfuf'},name:'Malfuf (2/4)',genre:'Middle Eastern',meter:'2/4',kit:46,perc:'on',dt:'D..T..T.'},
+ {id:'ayoub',dcomp:{piano:'ayoub'},name:'Ayoub (2/4)',genre:'Middle Eastern',meter:'2/4',kit:46,perc:'on',dt:'D..kD.T.'},
  // ---- Greek ----
- {id:'kalamatianos',name:'Kalamatianos 7/8 (3+2+2)',genre:'Greek',meter:'7/8',group:'3+2+2',kit:37,perc:'light',dt:'D.k.k.T.k.T.k.'},
- {id:'syrtos',name:'Syrtos',genre:'Greek',meter:'4/4',kit:37,perc:'light',dt:'D.k...T.T.k.T.k.'},
- {id:'hasapiko',name:'Hasapiko (slow)',genre:'Greek',meter:'4/4',kit:37,perc:'light',dt:'D...T...D...T...'},
+ {id:'kalamatianos',dcomp:{piano:'g_oompah'},name:'Kalamatianos 7/8 (3+2+2)',genre:'Greek',meter:'7/8',group:'3+2+2',kit:37,perc:'light',dt:'D.k.k.T.k.T.k.',b:'R..... 5... A...'},
+ {id:'syrtos',dcomp:{piano:'klezoom'},name:'Syrtos',genre:'Greek',meter:'4/4',kit:37,perc:'light',dt:'D.k...T.T.k.T.k.'},
+ {id:'hasapiko',dcomp:{piano:'klezoom'},name:'Hasapiko (slow)',genre:'Greek',meter:'4/4',kit:37,perc:'light',dt:'D...T...D...T...'},
  {id:'hasaposerviko',name:'Hasaposerviko (fast 2/4)',genre:'Greek',meter:'2/4',kit:37,perc:'light',dt:'D...T.k.'},
- {id:'tsamiko',name:'Tsamiko (3/4)',genre:'Greek',meter:'3/4',kit:37,perc:'light',dt:'D.......T.k.'},
- {id:'zeibekiko',name:'Zeibekiko (9/4)',genre:'Greek',meter:'9/4',kit:37,perc:'light',dt:'D...T.k.D...T...D...T.k.D...T...T...',desc:'Approximate: 4/4 + 5/4 phrasing'},
+ {id:'tsamiko',dcomp:{piano:'tsamiko'},name:'Tsamiko (3/4)',genre:'Greek',meter:'3/4',kit:37,perc:'light',dt:'D.......T.k.'},
+ {id:'zeibekiko',dcomp:{piano:'g_oompah'},name:'Zeibekiko (9/4)',genre:'Greek',meter:'9/4',kit:37,perc:'light',group:'2+2+2+3',dt:'D...D.k.D...T...D...D.k.D...T...T...',b:'R....... ........ 5....... ........ A...',desc:'Slow 9/4 (2+2+2+3): D-Dt D-T- | D-Dt D-T- T-'},
  // ---- Balkan ----
- {id:'lesnoto',name:'Lesnoto 7/8 (3+2+2)',genre:'Balkan',meter:'7/8',group:'3+2+2',kit:37,perc:'light',dt:'D...k.T...T...'},
- {id:'rachenitsa',name:'Rachenitsa 7/8 (2+2+3)',genre:'Balkan',meter:'7/8',group:'2+2+3',kit:37,perc:'light',dt:'D.k.T.k.T...k.'},
- {id:'paidushko',name:'Paidushko 5/8 (2+3)',genre:'Balkan',meter:'5/8',group:'2+3',kit:37,perc:'light',dt:'D.k.T...k.'},
- {id:'kopanitsa',name:'Kopanitsa 11/8 (2+2+3+2+2)',genre:'Balkan',meter:'11/8',group:'2+2+3+2+2',kit:37,perc:'light',dt:'D.k.T.k.D...k.T.k.T.k.'},
- {id:'bucimis',name:'Bučimiš 15/8 (2+2+2+2+3+2+2)',genre:'Balkan',meter:'15/8',group:'2+2+2+2+3+2+2',kit:37,perc:'light',dt:'D.k.T.k.D.k.T.k.D...k.T.k.T.k.'},
- {id:'cocek',name:'Čoček',genre:'Balkan',meter:'4/4',kit:37,perc:'light',dt:'D..T..T.D.k.T.k.'},
+ {id:'lesnoto',dcomp:{piano:'g_oompah'},name:'Lesnoto 7/8 (3+2+2)',genre:'Balkan',meter:'7/8',group:'3+2+2',kit:37,perc:'light',dt:'D...k.T...T...',b:'R..... 5... A...'},
+ {id:'rachenitsa',dcomp:{piano:'g_oompah'},name:'Rachenitsa 7/8 (2+2+3)',genre:'Balkan',meter:'7/8',group:'2+2+3',kit:37,perc:'light',dt:'D.k.T.k.T...k.',b:'R... 5... A.....'},
+ {id:'paidushko',dcomp:{piano:'g_oompah'},name:'Paidushko 5/8 (2+3)',genre:'Balkan',meter:'5/8',group:'2+3',kit:37,perc:'light',dt:'D.k.T...k.',b:'R... 5.....'},
+ {id:'kopanitsa',dcomp:{piano:'g_oompah'},name:'Kopanitsa 11/8 (2+2+3+2+2)',genre:'Balkan',meter:'11/8',group:'2+2+3+2+2',kit:37,perc:'light',dt:'D.k.T.k.D...k.T.k.T.k.',b:'R... 5... R..... 5... A...'},
+ {id:'bucimis',dcomp:{piano:'g_oompah'},name:'Bučimiš 15/8 (2+2+2+2+3+2+2)',genre:'Balkan',meter:'15/8',group:'2+2+2+2+3+2+2',kit:37,perc:'light',dt:'D.k.T.k.D.k.T.k.D...k.T.k.T.k.',b:'R... 5... R... 5... R..... 5... A...'},
+ {id:'cocek',dcomp:{piano:'cocek'},name:'Čoček',genre:'Balkan',meter:'4/4',kit:37,perc:'light',dt:'D..T..T.D.k.T.k.'},
  // ---- Klezmer & European ----
- {id:'freylekhs',name:'Freylekhs / Bulgar (3+3+2)',genre:'Klezmer & European',meter:'4/4',kit:37,perc:'light',dt:'D.k...T.k...T.k.'},
- {id:'zhok',name:'Zhok / Hora (limping 3/4)',genre:'Klezmer & European',meter:'3/4',kit:37,perc:'light',dt:'D.....T.T...'},
- {id:'sirba',name:'Sirba (fast 2/4)',genre:'Klezmer & European',meter:'2/4',kit:37,perc:'light',dt:'D.T.D.T.'},
- {id:'polka',name:'Polka',genre:'Klezmer & European',meter:'2/4',kit:37,d:[['kick','x...x...'],['back','..x...x.']],b:'R...5...'},
+ {id:'freylekhs',dcomp:{piano:'bulgar'},name:'Freylekhs / Bulgar (3+3+2)',genre:'Klezmer & European',meter:'4/4',kit:37,perc:'light',dt:'D.k...T.k...T.k.'},
+ {id:'zhok',dcomp:{piano:'zhok'},name:'Zhok / Hora (limping 3/4)',genre:'Klezmer & European',meter:'3/4',kit:37,perc:'light',dt:'D.....T.T...'},
+ {id:'sirba',dcomp:{piano:'polka8'},name:'Sirba (fast 2/4)',genre:'Klezmer & European',meter:'2/4',kit:37,perc:'light',dt:'D.T.D.T.'},
+ {id:'polka',dcomp:{piano:'polka8'},name:'Polka',genre:'Klezmer & European',meter:'2/4',kit:37,d:[['kick','x...x...'],['back','..x...x.']],b:'R...5...'},
  {id:'march',name:'March',genre:'Klezmer & European',meter:'2/4',kit:1,d:[['kick','x...x...'],['38','x.sx x.s.']],b:'R...5...'},
- {id:'pasodoble',name:'Paso doble',genre:'Klezmer & European',meter:'2/4',kit:1,d:[['kick','x...x...'],['back','..x...x.'],['cym','x.m.x.m.']],b:'R...5...'},
- {id:'tarantella',name:'Tarantella (6/8)',genre:'Klezmer & European',meter:'6/8',group:'3+3',kit:37,perc:'light',d:[['kick','x..... x.....'],['back','..s.s. ..s.s.']],p:[[54,'x.s.s. x.s.s.']],b:'R..... 5.....'},
+ {id:'pasodoble',dcomp:{piano:'polka8'},name:'Paso doble',genre:'Klezmer & European',meter:'2/4',kit:1,d:[['kick','x...x...'],['back','..x...x.'],['cym','x.m.x.m.']],b:'R...5...'},
+ {id:'tarantella',dcomp:{piano:'jig68'},name:'Tarantella (6/8)',genre:'Klezmer & European',meter:'6/8',group:'3+3',kit:37,perc:'light',d:[['kick','x..... x.....'],['back','..s.s. ..s.s.']],p:[[54,'x.s.s. x.s.s.']],b:'R..... 5.....'},
  // ---- Waltz ----
- {id:'vienwaltz',name:'Viennese waltz',genre:'Waltz',meter:'3/4',kit:2,d:[['kick','x... .... ....'],['back','.... x... x...'],['cym','x... x... x...']],b:'R... .... ....'},
- {id:'musette',name:'Valse musette',genre:'Waltz',meter:'3/4',kit:7,d:[['kick','x... .... ....'],['38','.... s.g. s...']],b:'R... .... 5...'},
- {id:'countrywaltz',name:'Country waltz',genre:'Waltz',meter:'3/4',kit:37,d:[['kick','x... .... ....'],['back','.... x... x...'],['cym','x.m. x.m. x.m.']],b:'R... .... 5...'}
+ {id:'vienwaltz',dcomp:{piano:'waltz2'},name:'Viennese waltz',genre:'Waltz',meter:'3/4',bars:2,kit:2,desc:'2 bars: bass alternates root and fifth',d:[['kick','x... .... .... x... .... ....'],['back','.... x... x... .... x... x...'],['cym','x... x... x... x... x... x...']],b:'R... .... .... 5... .... ....'},
+ {id:'musette',dcomp:{piano:'waltz2'},name:'Valse musette',genre:'Waltz',meter:'3/4',bars:2,kit:7,desc:'2 bars: accordion-style bass root / fifth, chords on 2 and 3',d:[['kick','x... .... .... x... .... ....'],['38','.... s.g. s... .... s.g. s...']],b:'R... .... .... 5... .... ....'},
+ {id:'countrywaltz',dcomp:{piano:'waltz2'},name:'Country waltz',genre:'Waltz',meter:'3/4',bars:2,kit:37,desc:'2 bars: bass alternates root and fifth',d:[['kick','x... .... .... x... .... ....'],['back','.... x... x... .... x... x...'],['cym','x.m. x.m. x.m. x.m. x.m. x.m.']],b:'R... .... .... 5... .... ....'}
 ].forEach(o=>{BUILTIN[o.id]=G(o)});
 
 const STYLES={};
@@ -1413,7 +1413,7 @@ function barEvents(p,t0,opt={}){SECP=p;
       if(S.bass==='walk'&&nroot!=null&&nroot!==r){const sc=keyScale(sec,c),ct=chordTones(c),tp=((nroot%12)+12)%12;let best=null;
         for(const d of [-1,-2,1,2]){const pc=(tp+d+12)%12;if(!sc.includes(pc))continue;const sc2=(ct.includes(pc)?0:2)+(d<0?0:1)+Math.abs(d)*.1;if(!best||sc2<best.s)best={d,s:sc2}}
         n=best?nroot+best.d:bassNote(fifth(c))}else n=bassNote(fifth(c));addB(slot,B(n,96,s16*len))};
-    const changes=sl=>sl>0&&chordAtSlot(bar,sl)!==chordAtSlot(bar,sl-1);
+    const changes=sl=>sl>0?chordAtSlot(bar,sl)!==chordAtSlot(bar,sl-1):(p>0&&chordAtSlot(song.order[p-1],1e3)!==chordAtSlot(bar,0)); // a fifth on beat 1 plays the root when the chord just changed
     if(fill==='corte'){at(0,root,108,5);addB(nS-2,B(nroot||bassNote(0),112,s16*2))}
     else if(S.bass==='roots'){bt.forEach((s,i)=>{if(i===0||chordAtSlot(bar,s)!==chordAtSlot(bar,bt[i-1]))at(s,root,104,nS-s-1)})}
     else{const st=RD.bass.slice().sort((a,b)=>a.s-b.s);
