@@ -147,7 +147,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
     guide();return ev}
   // ---- piano and keys: patterns from the comping library (style) or the section override ----
   const ORGC=69;
-  const comp=(tr,over,ctr,baseV)=>{const P=compPat(sty,tr,over),nb=P.bars.length,str=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'';const k2=nW/nS;
+  const comp=(tr,over,ctr,baseV)=>{const P=compPat(sty,tr,over),nb=P.bars.length,str0=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'',pb=p>0?song.order[p-1]:null,pl=pb!=null?chordList0(pb):[],str=str0[0]==='5'&&(!pl.length||!cl.length||pl[pl.length-1].c!==cl[0].c)?'L'+str0.slice(1):str0;const k2=nW/nS; // alternating bass: a fifth on beat 1 plays the root when the chord just changed
     let H=[];for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;const s2=Math.round(i*k2);if(s2>=nW)continue;H.push({s:s2,ch})}
     if(P.play!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5'))H.push({s:c,ch:'c'})});
     H.sort((x,y)=>x.s-y.s);const nextAfter=j=>{for(let q=j+1;q<H.length;q++)if(H[q].s>H[j].s)return H[q].s;return nW};let k=0;
@@ -268,10 +268,28 @@ const COMP_LIB=[
   {id:'jazzwaltz',name:'Jazz waltz',genre:'Waltz',slots:12,p:'C.....c.....',len:'short'},
   {id:'waltzpad',name:'Waltz sustained',genre:'Waltz',slots:12,p:'C...........',len:'legato'},
   {id:'polka',name:'2/4 oom-pah',genre:'Balkan',slots:8,p:'L...c...',len:'short'},
-  {id:'balkanoff',name:'2/4 off-beats',genre:'Balkan',slots:8,p:'..c...c.',len:'short'}];
+  {id:'balkanoff',name:'2/4 off-beats',genre:'Balkan',slots:8,p:'..c...c.',len:'short'},
+  // style-specific patterns (style audit)
+  {id:'skank',name:'Reggae skank (2 & 4)',genre:'Pop & Rock',slots:16,p:'....C.......C...',len:'short'},
+  {id:'shufflels',name:'Shuffle (long-short)',genre:'Blues & Soul',slots:24,p:'C...c.C...c.C...c.C...c.',len:'short'},
+  {id:'arp68',name:'6/8 arpeggio',genre:'Pop & Rock',slots:12,meter:'6/8',p:'C.c.c.c.c.c.',play:'arp',len:'legato'},
+  {id:'jig68',name:'6/8 bass + chords',genre:'Country & Folk',slots:12,meter:'6/8',p:'L.c.c.5.c.c.',len:'short'},
+  {id:'habanera',name:'Habanera',genre:'Tango',slots:16,p:'C.....c.c...c...',len:'short'},
+  {id:'dembow',name:'Dembow (3+3+2 twice)',genre:'Latin',slots:16,p:'C..c..c.C..c..c.',len:'short'},
+  {id:'cumbia',name:'Cumbia (bass + off-beats)',genre:'Latin',slots:16,p:'L.c...c.5.c...c.',len:'short'},
+  {id:'polka8',name:'2/4 oom-pah (off-beat chords)',genre:'Klezmer & European',slots:8,p:'L.c.5.c.',len:'short'},
+  {id:'malfuf',name:'Malfuf 3+3+2',genre:'Middle Eastern',slots:8,p:'C..c..c.',len:'short'},
+  {id:'ayoub',name:'Ayoub',genre:'Middle Eastern',slots:8,p:'C..cC.c.',len:'short'},
+  {id:'saidi',name:'Saidi',genre:'Middle Eastern',slots:16,p:'C.c...C.C...c...',len:'short'},
+  {id:'chifte',name:'Çiftetelli (2 bars)',genre:'Middle Eastern',slots:16,p:'C.....c.....c...|C...C...c.......',len:'short'},
+  {id:'bulgar',name:'Bulgar (bass 1 & 3, chords 3+3+2)',genre:'Klezmer & European',slots:16,p:'L.....c.5...c...',len:'short'},
+  {id:'cocek',name:'Čoček',genre:'Balkan',slots:16,p:'L..c..c.5...c...',len:'short'},
+  {id:'zhok',name:'Hora / zhok (limping)',genre:'Klezmer & European',slots:12,p:'L.....c.c...',len:'short'},
+  {id:'tsamiko',name:'Tsamiko (long-short)',genre:'Greek',slots:12,p:'L.......c...',len:'short'},
+  {id:'waltz2',name:'Waltz oom-pah-pah (alternating bass, 2 bars)',genre:'Waltz',slots:12,p:'L...c...c...|5...c...c...',len:'short'}];
 const COMP_ALIAS={pad:'g_sustain',beats:'g_beats',off2:'g_off',arp:'g_arp',back:'auto',eighth:'pop8'};
 const compById=id=>COMP_LIB.find(x=>x.id===(COMP_ALIAS[id]||id));
-const compFits=(c,r)=>!c.slots||c.slots===r.slots;
+const compFits=(c,r)=>(!c.slots||c.slots===r.slots)&&(!c.meter||c.meter===r.meter)&&!(c.slots===12&&c.genre==='Waltz'&&/\/8$/.test(r.meter||''));
 function compGen(c,r){const n=r.slots,bt=r.beats,a=Array(n).fill('.');
   if(c.gen==='sustain')a[0]='C';
   else if(c.gen==='beats')bt.forEach((b,i)=>a[b]=i?'c':'C');
@@ -279,13 +297,13 @@ function compGen(c,r){const n=r.slots,bt=r.beats,a=Array(n).fill('.');
   else if(c.gen==='oompah'){bt.forEach((b,i)=>a[b]=i?'c':'L');if(bt.length>=4&&bt.length%2===0)a[bt[bt.length/2]]='5'}
   else if(c.gen==='arp'){const st=r.meter.endsWith('/8')?1:2;for(let i=0;i<n;i+=st)a[i]=i?'c':'C'}
   return a.join('')}
-function defaultCompId(r,tr){if(tr==='keys')return 'g_sustain';const n=((r.name||'')+' '+(r.id||'')).toLowerCase(),g=genreOf(r),s=r.slots;
+function defaultCompId(r,tr){if(r.dcomp&&r.dcomp[tr]){const c=compById(r.dcomp[tr]);if(c&&compFits(c,r))return c.id}if(tr==='keys')return 'g_sustain';const n=((r.name||'')+' '+(r.id||'')).toLowerCase(),g=genreOf(r),s=r.slots;
   const pick=id=>{const c=compById(id);return c&&compFits(c,r)?id:null};
   const byName=[[/bossa/,'bossa'],[/samba/,'samba'],[/salsa|son\b|mambo|montuno/,'montuno'],[/cha/,'chacha'],[/rumba/,'rumba'],[/ballad|slow/,s===24?'slow128':'popballad'],[/half/,'halfpad'],[/shuffle/,'shuffle'],[/funk/,'funk16'],[/gospel/,'gospel'],
     [/country|two.?step|train/,'country'],[/milonga/,'milonga'],[/tango/,'tango'],[/maqsum/,'maqsum'],[/baladi/,'baladi'],[/jazz.?waltz/,'jazzwaltz'],[/swing|jazz/,'charleston']];
   for(const[re,id]of byName)if(re.test(n)&&pick(id))return id;
   const byGenre={'Pop & Rock':'pop8','Jazz':'charleston','Blues & Soul':s===24?'shuffle':'funk16','Country & Folk':'country','Latin':'chacha','Tango':'tango','Waltz':'waltz','Klezmer & European':'klezoom','Balkan':'polka'}[g];
-  if(byGenre&&pick(byGenre))return byGenre;if(s===12&&pick('waltz'))return 'waltz';if(s===8)return 'polka';return 'g_beats'}
+  if(byGenre&&pick(byGenre))return byGenre;if(s===12&&/\/8$/.test(r.meter)&&pick('jig68'))return 'jig68';if(s===12&&pick('waltz'))return 'waltz';if(s===8)return 'polka';return 'g_beats'}
 // the pattern a track plays for a rhythm: {bars:[string...], len, play, id}
 function compPat(r,tr,over){const o=(r.comp||{})[tr]||{};let id=over&&over!=='auto'?(COMP_ALIAS[over]||over):(o.steps?null:(o.lib||(tr==='piano'&&r.piano&&r.piano!=='auto'?(COMP_ALIAS[r.piano]||r.piano):null)||defaultCompId(r,tr)));
   if(id==='auto')id=defaultCompId(r,tr);
