@@ -334,6 +334,22 @@ body.th-console #secTable tr td:last-child{border-right:1.5px solid color-mix(in
 body.th-console #secTable{border-collapse:separate;border-spacing:0 4px}
 body.th-console .big{color:#fff}
 body.th-console #chView{color:var(--amber)!important}
+/* side song lists: compact Console-style rows in every theme (colors stay per theme) */
+.col-side{min-width:0}
+#libCol{flex-basis:330px}#showCol{flex-basis:310px}
+@media (max-width:1180px){#libCol{flex-basis:280px}#showCol{flex-basis:260px}.col-side .song .meta span:last-child{display:none}}
+.col-side.folded{flex-basis:40px!important}
+#libList,#showList{gap:5px!important}
+.song{min-height:40px;padding:5px 8px;align-items:center;gap:8px;border-radius:8px}
+.song .num{flex:0 0 auto;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:var(--line2);color:var(--text);font-size:11px}
+.song.cur .num{background:var(--onacc);color:var(--amber)}
+.song .chips{display:none}
+.song .t{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.song .meta{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.song .meta b{min-width:28px;text-align:right;color:#E0505E;font-weight:800}
+.song.cur .meta,.song.cur .meta b{color:var(--onacc)}
+.song button{padding:2px 8px;border-radius:999px;font-size:14px;flex:0 0 auto}
+body.th-console .song.cur .meta{color:var(--muted)}body.th-console .song.cur .meta b{color:#ff6b6b}
 /* top message bar (all themes) */
 #topMsg{display:flex;align-items:center;gap:12px;padding:7px 16px;background:var(--amber);color:var(--onacc);font-weight:800;font-size:15px;position:sticky;top:var(--hh,52px);z-index:19}
 #topMsg .tmk{background:var(--onacc);color:var(--amber);padding:2px 9px;border-radius:5px;font-size:11px;letter-spacing:1.5px}
