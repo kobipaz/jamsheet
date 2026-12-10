@@ -2463,13 +2463,13 @@ function tick(){
   while(queue.length&&queue[0].t<now+90){const e=queue.shift();e.run(Math.max(now,e.t))}}
 function setHoldUI(on){if(on)topMsg('WAIT','Fermata  ·  Space / pedal = continue',true);$('goBtn').disabled=!on;$('goBtn').textContent=on?'▶ Continue':'▶ Play';$('goBtn').classList.toggle('pulse',on)}
 function cont(){if(!holding)return;holding=false;const now=performance.now();if(SYN.ctx)BND.releaseAll();for(let n=23;n<=88;n++)send([0x80|bch(),n,0]);genT=Math.max(now+30,holdFrom+60);setHoldUI(false);$('goBtn').disabled=true}
-function start(fromTop){
+function start(fromTop,ciMax){
   if(!out&&SND.mode==='midi'){alert('No MIDI output. Connect the cable and allow MIDI in Chrome, or choose Built-in sounds.');return}
   if(sndOn())SYN.unlock();
-  {const pr=BND.prepare();if(pr){topMsg('LOAD','Loading sounds…');$('goBtn').disabled=true;pr.then(()=>{$('goBtn').disabled=false;start(fromTop)});return}}
+  {const pr=BND.prepare();if(pr){topMsg('LOAD','Loading sounds…');$('goBtn').disabled=true;pr.then(()=>{$('goBtn').disabled=false;start(fromTop,ciMax)});return}}
   if(playing)stop(true);VOX={};
   if(fromTop){cue=nextPlayable(0);markCue()}
-  sendKit();sendTone();queue=[];genBars=[];genPos=nextPlayable(cue);jumpTo=null;ending=false;countLeft=ST.countIn;genT=performance.now()+150;playing=true;
+  sendKit();sendTone();queue=[];genBars=[];genPos=nextPlayable(cue);jumpTo=null;ending=false;countLeft=ciMax!=null?Math.min(ST.countIn,ciMax):ST.countIn;genT=performance.now()+150;playing=true;
   $('goBtn').disabled=true;$('stopBtn').disabled=false;$('nowBtn').disabled=false;timer=setInterval(tick,20)}
 function stop(final){
   if(!playing)return;
@@ -2640,6 +2640,8 @@ $('goBtn').onclick=()=>holding?cont():start(false);$('stopBtn').onclick=()=>stop
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
   if(e.code==='Space'){e.preventDefault();holding?cont():playing?stop():start(false)}
   if(e.code==='Escape'&&playing)stop(true);
+  // P = play from the start marker / stop at once (count-in: at most 1 bar when starting mid-song)
+  if(e.code==='KeyP'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&tg!=='TEXTAREA'&&!e.target.isContentEditable){e.preventDefault();if(e.repeat)return;if(playing)stop(true);else start(false,cue>nextPlayable(0)?1:null)}
   if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();const vis=filteredShow();let i=vis.indexOf(showSel);i=Math.max(0,Math.min(vis.length-1,i+(e.code==='ArrowDown'?1:-1)));if(vis.length){showSel=vis[i];LS.set('showSel',showSel);renderShow()}}
   if(e.code==='Enter'&&!playing){loadSong(show[showSel])}});
 
@@ -2772,7 +2774,7 @@ function passOf(p){const bar=song.order[p];let k=0,n=0;song.order.forEach((x,i)=
 function pickBar(n){let i;if(playing){i=song.order.indexOf(n,genPos);if(i<0)i=song.order.indexOf(n);jumpTo=i;markCue();return}
   cue=song.order.indexOf(n);markCue()}
 function markCue(){if(!song)return;Object.entries(barEls).forEach(([n,d])=>{d.classList.toggle('cue',+n===song.order[cue]);d.classList.toggle('jump',jumpTo!=null&&+n===song.order[jumpTo])});
-  const b=song.order[cue];$('cueView').textContent='Start marker: bar '+b+' ('+secOf(b).n+'). Click a bar or a section name to move it; while playing, a click jumps there at the next bar. Space = play / stop, Esc = stop now.'}
+  const b=song.order[cue];$('cueView').textContent='Start marker: bar '+b+' ('+secOf(b).n+'). Click a bar or a section name to move it; while playing, a click jumps there at the next bar. Space = play / stop, P = play from here / stop now, Esc = stop now.'}
 function topMsg(k,t,warn){const e=$('topMsg');if(!e)return;$('tmK').textContent=k;$('tmText').textContent=t;e.classList.toggle('warn',!!warn);
   if(song){const st=styleOf();$('tmInfo').innerHTML=[['Style',st.name],['Meter',(song.meter||st.meter||'')+(st.group?' ('+st.group+')':'')],['Tempo',ST.bpm+({half:' · half time',alla:' · alla breve',double:' · double time'}[FEELX()]||'')],['Bar',(curBarNo||'–')+' / '+Object.keys(song.bars).length]].map(([a,b])=>'<span class="tmi">'+a+'</span> <span class="tmv">'+b+'</span>').join(' <span class="sep">|</span> ')}}
 let curBarNo=0;
