@@ -368,6 +368,7 @@ body:not(.th-console) #topMsg{font-size:14px}
 .bandrows{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px 10px;align-items:center}.bandrows .tn{display:flex;align-items:center;gap:8px;font-weight:700}.bandrows .dot{width:10px;height:14px;border-radius:3px}
 .bandrows .opt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bandrows select{max-width:200px}#arrTbl.v-rs tr>*:nth-child(n+11){display:none}#arrTbl.v-band tr>*:nth-child(n+2):nth-child(-n+10){display:none}#arrTbl.v-band select{min-width:150px}
 .comprow{margin:8px 0}.compctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.c.cp{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.mixsnd{font-size:10.5px;padding:2px 3px;max-width:96px;margin:2px auto}
 .routerows{display:flex;gap:8px;flex-wrap:wrap}.routerows label{display:flex;gap:6px;align-items:center;font-size:12.5px}
 </style>
 </head>
@@ -377,7 +378,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.3</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.4</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -500,9 +501,9 @@ body:not(.th-console) #topMsg{font-size:14px}
     </details>
 
     <details class="card" id="mixBox" open>
-      <summary><span class="chev">▶</span><b class="mname">Mixer</b><span class="lbl">levels are sent as velocity (the DR-670 has no volume CC)</span></summary>
+      <summary><span class="chev">▶</span><b class="mname">Mixer</b><span class="lbl">level of each track · choose the sound of Piano, Keys, Melodic and Guide under its name</span></summary>
       <div id="mixer" class="mixer"></div>
-      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span class="hint">Pan and Decay per instrument are set on the DR-670 (Kit edit). It has no reverb.</span><button id="mixReset">Reset mixer</button></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span class="hint">With the DR-670 (MIDI), levels are sent as velocity.</span><button id="mixReset">Reset mixer</button></div>
     </details>
 
     <details class="card" id="soundBox">
@@ -1807,12 +1808,15 @@ $('testBtn').onclick=()=>{const t=performance.now();note(dch(),38,110,t,100);not
 ['chartBox','arrBox','tmBox','lyrBox','kitBox','mixBox','soundBox','midiBox'].forEach(id=>{const el=$(id),v=LS.get('open_'+id,null);if(v!=null)el.open=v;el.addEventListener('toggle',()=>LS.set('open_'+id,el.open))});
 
 // ================= mixer =================
+const SNDPICK={piano:['pianoSnd',()=>PIANO_SNDS],keys:['keys',()=>KEYS_SNDS],lead:['lead',()=>LEAD_SNDS],guide:['guide',()=>GUIDE_SNDS]};
 function buildMixer(){const box=$('mixer');box.innerHTML='';
   GROUPS.forEach(([g,l,c,bus])=>{if(typeof bus==='string'&&MIXF[bus])return;
     if(['congas','bass','piano','click','master'].includes(g)||(g==='percbus'&&MIXF.percbus)||((g==='drums'||g==='percbus')&&!MIXF[g])){const sp=document.createElement('div');sp.className='mixsep';box.appendChild(sp)}
     bus=bus===1;const col=c||'var(--text)';const d=document.createElement('div');d.className='strip'+(bus?' bus':'');if(bus)d.style.borderColor=col;
     const foldable=g==='drums'||g==='percbus';
     d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="val">'+MIX[g].lvl+'%</div><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div>';
+    if(SNDPICK[g]&&ST&&ST.band){const[key,list]=SNDPICK[g];const se=document.createElement('select');se.className='mixsnd';se.title='Sound of this track';se.innerHTML=list().map(k=>'<option value="'+k+'">'+INSTS[k].name+'</option>').join('');se.value=ST.band[key]||{pianoSnd:'piano',keys:'organ',lead:'flute',guide:'flute'}[key];
+      se.onchange=()=>{ST.band[key]=se.value;saveSong();BND.prepare();buildBand()};d.querySelector('.nm').after(se)}
     const sl=d.querySelector('input');sl.style.accentColor=c||'#888';
     sl.oninput=()=>{MIX[g].lvl=+sl.value;d.querySelector('.val').textContent=sl.value+'%';saveMix()};sl.ondblclick=()=>{sl.value=100;sl.oninput()};
     d.querySelector('.mute').onclick=e=>{MIX[g].mute=!MIX[g].mute;e.target.classList.toggle('on',MIX[g].mute);saveMix()};
@@ -1919,16 +1923,17 @@ function buildBand(){const box=$('bandRows');if(!box||!ST)return;const B=ST.band
   const inst=a=>a.map(k=>[k,INSTS[k].name]);
   row('drums','Drums','#C9CFD6',()=>!MIX.drums.mute,v=>{MIX.drums.mute=!v;MIX.percbus.mute=!v;saveMix();buildMixer()},'<span class="hint">Kit, groove and fills: Sound module and Arrangement table</span>');
   row('bass','Bass','#3FB8AF',()=>!MIX.bass.mute,v=>{MIX.bass.mute=!v;saveMix();buildMixer()},'<span class="hint">Tone and octave: Sound module</span>');
-  row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,'<span class="hint">Grand piano · comping follows the style (Auto) or the Piano column</span>',()=>hearBand('piano'));
+  row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,sel('bPiano',inst(PIANO_SNDS),B.pianoSnd||'piano')+'<span class="hint">what it plays: the style pattern or the Piano column</span>',()=>hearBand('piano'));
   const ko=row('keys','Keys','#D08A4A',()=>B.keysOn!==0,v=>B.keysOn=v?1:0,sel('bKeys',inst(KEYS_SNDS),B.keys)+(B.keys==='organ'?sel('bReg',Object.entries(ORG_REG).map(([k,v])=>[k,v[0]]),B.reg)+sel('bLes',[['auto','Leslie: auto (fast in Full)'],['slow','Leslie: slow'],['fast','Leslie: fast']],B.leslie):''),()=>hearBand('keys'));
   const lo=row('lead','Melodic','#6FC3E0',()=>B.leadOn!==0,v=>B.leadOn=v?1:0,sel('bLead',inst(LEAD_SNDS),B.lead)+'<span class="hint">intros and fills, per section in the Melodic column</span>',()=>hearBand('lead'));
   const go=row('guide','Guide','#B5D86A',()=>!!B.guideOn&&!!ST.mel,v=>B.guideOn=v?1:0,sel('bGuide',inst(GUIDE_SNDS),B.guide)+'<button id="bMelImp">♫ Import melody (MusicXML)</button>'+(ST.mel?'<span class="hint">'+ST.mel.n+' notes · '+(ST.mel.file||'')+'</span><button id="bMelClr" title="Remove the melody">✕</button>':'<span class="hint">No melody yet</span>'),ST.mel?()=>hearBand('guide'):null);
   const on=(id,f)=>{const e=$(id);if(e)e.onchange=()=>{f(e.value);saveSong();BND.prepare();buildBand()}};
-  on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGuide',v=>B.guide=v);
+  on('bPiano',v=>B.pianoSnd=v);on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGuide',v=>B.guide=v);
+  if(typeof buildMixer==='function'&&$('mixer').children.length)buildMixer();
   $('bMelImp').onclick=()=>$('melFile').click();if($('bMelClr'))$('bMelClr').onclick=()=>{if(!confirm('Remove the imported melody from this song?'))return;snap('Remove melody');delete ST.mel;saveSong();buildBand()};
   buildRoutes()}
 $('melFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importMelody(f)};
-function hearBand(tr){SYN.unlock();const B=ST.band,k=tr==='piano'?'piano':tr==='keys'?B.keys:tr==='lead'?B.lead:B.guide;
+function hearBand(tr){SYN.unlock();const B=ST.band,k=tr==='piano'?(B.pianoSnd||'piano'):tr==='keys'?B.keys:tr==='lead'?B.lead:B.guide;
   BND.load(k).then(()=>{const t=performance.now()+120,q=60000/Math.max(70,ST.bpm||100),ch=BAND_CH[tr],ton=((song.ton||0)+120)%12,mi=song.minor;
     const chs=mi?[[0,3,7],[5,8,0],[7,11,2],[0,3,7]]:[[0,4,7],[5,9,0],[7,11,2],[0,4,7]];
     if(tr==='piano'||tr==='keys'){let prev=null;chs.forEach((c,i)=>{const v=voicing(NOTES[(ton+c[0])%12]+(c[1]-c[0]===3||c[1]-c[0]===-9?'m':''),prev,tr==='keys'?62:64);prev=v;v.forEach(n=>note(ch,n,tr==='keys'?84:72,t+i*q*2,q*1.9,tr))})}

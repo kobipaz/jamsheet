@@ -368,6 +368,7 @@ body:not(.th-console) #topMsg{font-size:14px}
 .bandrows{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px 10px;align-items:center}.bandrows .tn{display:flex;align-items:center;gap:8px;font-weight:700}.bandrows .dot{width:10px;height:14px;border-radius:3px}
 .bandrows .opt{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bandrows select{max-width:200px}#arrTbl.v-rs tr>*:nth-child(n+11){display:none}#arrTbl.v-band tr>*:nth-child(n+2):nth-child(-n+10){display:none}#arrTbl.v-band select{min-width:150px}
 .comprow{margin:8px 0}.compctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.c.cp{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.mixsnd{font-size:10.5px;padding:2px 3px;max-width:96px;margin:2px auto}
 .routerows{display:flex;gap:8px;flex-wrap:wrap}.routerows label{display:flex;gap:6px;align-items:center;font-size:12.5px}
 </style>
 </head>
@@ -377,7 +378,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.3</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.4</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -500,9 +501,9 @@ body:not(.th-console) #topMsg{font-size:14px}
     </details>
 
     <details class="card" id="mixBox" open>
-      <summary><span class="chev">▶</span><b class="mname">Mixer</b><span class="lbl">levels are sent as velocity (the DR-670 has no volume CC)</span></summary>
+      <summary><span class="chev">▶</span><b class="mname">Mixer</b><span class="lbl">level of each track · choose the sound of Piano, Keys, Melodic and Guide under its name</span></summary>
       <div id="mixer" class="mixer"></div>
-      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span class="hint">Pan and Decay per instrument are set on the DR-670 (Kit edit). It has no reverb.</span><button id="mixReset">Reset mixer</button></div>
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center"><span class="hint">With the DR-670 (MIDI), levels are sent as velocity.</span><button id="mixReset">Reset mixer</button></div>
     </details>
 
     <details class="card" id="soundBox">
@@ -1073,10 +1074,19 @@ const INSTS={
   trumpet:{name:'Trumpet',file:'trumpet',rel:.12,att:.025,wet:.4,gain:.95,pan:.22},
   clarinet:{name:'Clarinet',file:'clarinet',rel:.12,att:.03,wet:.4,gain:1.05,pan:.22},
   violin:{name:'Violin',file:'violin',rel:.2,att:.06,wet:.48,gain:1,pan:.22},
-  sax:{name:'Tenor sax',file:'sax',rel:.12,att:.03,wet:.38,gain:1,pan:.22}};
-const KEYS_SNDS=['organ','strings'],LEAD_SNDS=['flute','trumpet','clarinet','violin','sax'],GUIDE_SNDS=['flute','trumpet','clarinet','violin','sax','piano','organ'];
+  sax:{name:'Tenor sax',file:'sax',rel:.12,att:.03,wet:.38,gain:1,pan:.22},
+  upright:{name:'Upright piano',file:'upright',layers:1,rel:.28,att:0,wet:.3,gain:1.7,pan:.05},
+  rhodes:{name:'Electric piano (Rhodes)',synth:'rhodes'},
+  wurli:{name:'Electric piano (Wurli)',synth:'wurli'},
+  epfm:{name:'FM electric piano',file:'epfm',layers:1,rel:.3,att:0,wet:.3,gain:.92,pan:.05},
+  clav:{name:'Clavinet',file:'clav',rel:.08,att:0,wet:.2,gain:.72,pan:.08},
+  vibes:{name:'Vibraphone',file:'vibes',rel:.5,att:0,wet:.45,gain:.68,pan:.15},
+  pipe:{name:'Church organ',file:'pipe',rel:.35,att:.06,wet:.6,gain:.72,pan:-.05},
+  pad:{name:'Synth pad',synth:'pad'},
+  harmonica:{name:'Harmonica',file:'harmonica',rel:.12,att:.03,wet:.35,gain:1.3,pan:.22}};
+const PIANO_SNDS=['piano','upright','rhodes','wurli','epfm','clav','vibes'],KEYS_SNDS=['organ','strings','pad','pipe','rhodes'],LEAD_SNDS=['flute','trumpet','clarinet','violin','sax','harmonica','vibes'],GUIDE_SNDS=['flute','trumpet','clarinet','violin','sax','harmonica','vibes','piano','rhodes','organ'];
 // melodic range centre per instrument (MIDI)
-const LEAD_C={flute:79,trumpet:70,clarinet:70,violin:76,sax:63,piano:72,organ:72};
+const LEAD_C={flute:79,trumpet:70,clarinet:70,violin:76,sax:63,piano:72,organ:72,harmonica:72,vibes:74,rhodes:72};
 const ORG_REG={jazz:['Jazz  88 8000 000',[8,8,8,0,0,0,0,0,0],1],soft:['Soft  80 8000 000',[8,0,8,0,0,0,0,0,0],0],ballad:['Ballad  80 6400 000',[8,0,6,4,0,0,0,0,0],0],
   gospel:['Gospel  88 8800 000',[8,8,8,8,0,0,0,0,0],1],rock:['Rock  88 8800 008',[8,8,8,8,0,0,0,0,8],0],full:['Full  88 8888 888',[8,8,8,8,8,8,8,8,8],0]};
 const BND=(()=>{
@@ -1128,15 +1138,33 @@ const BND=(()=>{
     let node=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=track==='guide'?-.12:I.pan;g.connect(p);node=p}
     s.connect(g);node.connect(SYN.bus[track]);if(I.wet){const w=c.createGain();w.gain.value=I.wet;node.connect(w);w.connect(SYN.rev)}
     s.start(T,x.off);const z={s,g,T,ch,n,rel:I.rel,extra:[]};s.onended=()=>{const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)};return z}
-  const sndOf=tr=>{const B=ST.band||{};return tr==='piano'?'piano':tr==='keys'?(B.keys||'organ'):tr==='lead'?(B.lead||'flute'):(B.guide||'flute')};
-  function on(ch,n,v,T){const tr=CH_TRACK[ch],k=sndOf(tr);const z=k==='organ'?(tr==='keys'||!org?orgNote(n,v,T,ch):orgNote(n,v,T,ch)):smp(k,n,v,T,ch,tr);if(z)vo.push(z)}
+  const sndOf=tr=>{const B=ST.band||{};return tr==='piano'?(B.pianoSnd||'piano'):tr==='keys'?(B.keys||'organ'):tr==='lead'?(B.lead||'flute'):(B.guide||'flute')};
+  function on(ch,n,v,T){const tr=CH_TRACK[ch],k=sndOf(tr),I=INSTS[k]||{};const z=k==='organ'?orgNote(n,v,T,ch):I.synth?synth(I.synth,n,v,T,ch,tr):smp(k,n,v,T,ch,tr);if(z)vo.push(z)}
+  // ---------- synthesized electric pianos and pad ----------
+  let epBus=null;
+  function ep(){if(epBus)return epBus;const c=ctx(),inp=c.createGain(),trem=c.createGain(),lfo=c.createOscillator(),ld=c.createGain();lfo.frequency.value=4.6;ld.gain.value=.18;trem.gain.value=.82;lfo.connect(ld);ld.connect(trem.gain);lfo.start();
+    inp.connect(trem);let node=trem;if(c.createStereoPanner){const p=c.createStereoPanner(),lp=c.createGain();lp.gain.value=.45;lfo.connect(lp);lp.connect(p.pan);trem.connect(p);node=p}
+    epBus={inp,node,dest:{}};return epBus}
+  function synth(kind,n,v,T,ch,tr){const c=ctx(),f=440*Math.pow(2,(n-69)/12),vv=Math.max(1,v)/127,out=c.createGain(),x={s:null,g:out,T,ch,n,rel:.18,extra:[]};
+    let dest=SYN.bus[tr];if(kind!=='pad'){const b=ep();if(!b.dest[tr]){b.node.connect(SYN.bus[tr]);const w=c.createGain();w.gain.value=.28;b.node.connect(w);w.connect(SYN.rev);b.dest[tr]=1}dest=b.inp}
+    if(kind==='pad'){x.rel=.9;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400+f*.6;lp.Q.value=.6;
+      [-7,7,0].forEach((d,i)=>{const o=c.createOscillator();o.type=i<2?'sawtooth':'triangle';o.frequency.value=f*(i===2?.5:1);o.detune.value=d;o.connect(lp);o.start(T);if(!x.s)x.s=o;else x.extra.push(o)});
+      lp.connect(out);out.gain.setValueAtTime(0,T);out.gain.linearRampToValueAtTime(.07*vv,T+.45);out.connect(dest);const w=c.createGain();w.gain.value=.6;out.connect(w);w.connect(SYN.rev);return x}
+    // FM electric piano: sine carrier, sine modulator (ratio 1) whose depth falls quickly = the "bark"; a faint high tine on top
+    const car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain();car.frequency.value=f;mod.frequency.value=f*(kind==='wurli'?1:1);
+    const I0=(kind==='wurli'?2.6:1.6+1.8*vv)*f,I1=(kind==='wurli'?.9:.25)*f;mg.gain.setValueAtTime(I0,T);mg.gain.setTargetAtTime(I1,T,kind==='wurli'?.25:.12);mod.connect(mg);mg.connect(car.frequency);
+    const amp=(kind==='wurli'?.19:.23)*Math.pow(vv,1.2);out.gain.setValueAtTime(0,T);out.gain.linearRampToValueAtTime(amp,T+.003);out.gain.setTargetAtTime(amp*.45,T+.003,kind==='wurli'?.6:1.1);
+    car.connect(out);car.start(T);mod.start(T);x.s=car;x.extra.push(mod);
+    if(kind==='rhodes'){const t=c.createOscillator(),tg=c.createGain();t.frequency.value=f*7.1;tg.gain.setValueAtTime(amp*.12*vv,T);tg.gain.setTargetAtTime(0,T,.05);t.connect(tg);tg.connect(out);t.start(T);t.stop(T+.5)}
+    if(kind==='wurli'){const ws=c.createWaveShaper(),cu=new Float32Array(256);for(let i=0;i<256;i++){const a=i/127.5-1;cu[i]=Math.tanh(2.2*a)/Math.tanh(2.2)}ws.curve=cu;car.disconnect();car.connect(ws);ws.connect(out)}
+    out.connect(dest);return x}
   function rel(z,T){if(z.off)return;z.off=T;const t=Math.max(T,z.T+.01);try{z.g.gain.cancelScheduledValues(t);z.g.gain.setTargetAtTime(0,t,z.rel/3);z.s.stop(t+z.rel*3+.05);z.extra.forEach(e=>{try{e.stop(t+z.rel*3)}catch(_){}})}catch(e){}
     if(!z.s.onended){const s=z.s;s.onended=()=>{const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)}}}
   function off(ch,n,T){let best=null;for(const z of vo)if(z.ch===ch&&z.n===n&&!z.off&&z.T<=T+.001&&(!best||z.T>best.T))best=z;if(best)rel(best,T)}
   function midi(ch,isOn,n,v,T){if(isOn)on(ch,n,v,T);else off(ch,n,T)}
   function clear(now){vo.slice().forEach(z=>{if(z.T>now+.002){try{z.s.stop()}catch(e){}z.extra.forEach(e=>{try{e.stop()}catch(_){}});const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)}else{z.off=null;z.rel=Math.min(z.rel,.25);rel(z,now)}})}
   function releaseAll(T){vo.slice().forEach(z=>rel(z,T||ctx().currentTime))}
-  function needed(){const B=ST.band||{},L=[];if(B.piano!==0)L.push('piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
+  function needed(){const B=ST.band||{},L=[];if(B.piano!==0)L.push(B.pianoSnd||'piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
   function prepare(){if(SND.mode==='midi'||!ST)return null;const L=needed().filter(k=>!ready(k));if(!L.length)return null;return Promise.all(L.map(load))}
   return{load,ready,midi,clear,releaseAll,leslie,prepare,needed,get org(){return org},organ}})();
 
@@ -2097,12 +2125,15 @@ $('testBtn').onclick=()=>{const t=performance.now();note(dch(),38,110,t,100);not
 ['chartBox','arrBox','tmBox','lyrBox','kitBox','mixBox','soundBox','midiBox'].forEach(id=>{const el=$(id),v=LS.get('open_'+id,null);if(v!=null)el.open=v;el.addEventListener('toggle',()=>LS.set('open_'+id,el.open))});
 
 // ================= mixer =================
+const SNDPICK={piano:['pianoSnd',()=>PIANO_SNDS],keys:['keys',()=>KEYS_SNDS],lead:['lead',()=>LEAD_SNDS],guide:['guide',()=>GUIDE_SNDS]};
 function buildMixer(){const box=$('mixer');box.innerHTML='';
   GROUPS.forEach(([g,l,c,bus])=>{if(typeof bus==='string'&&MIXF[bus])return;
     if(['congas','bass','piano','click','master'].includes(g)||(g==='percbus'&&MIXF.percbus)||((g==='drums'||g==='percbus')&&!MIXF[g])){const sp=document.createElement('div');sp.className='mixsep';box.appendChild(sp)}
     bus=bus===1;const col=c||'var(--text)';const d=document.createElement('div');d.className='strip'+(bus?' bus':'');if(bus)d.style.borderColor=col;
     const foldable=g==='drums'||g==='percbus';
     d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="val">'+MIX[g].lvl+'%</div><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div>';
+    if(SNDPICK[g]&&ST&&ST.band){const[key,list]=SNDPICK[g];const se=document.createElement('select');se.className='mixsnd';se.title='Sound of this track';se.innerHTML=list().map(k=>'<option value="'+k+'">'+INSTS[k].name+'</option>').join('');se.value=ST.band[key]||{pianoSnd:'piano',keys:'organ',lead:'flute',guide:'flute'}[key];
+      se.onchange=()=>{ST.band[key]=se.value;saveSong();BND.prepare();buildBand()};d.querySelector('.nm').after(se)}
     const sl=d.querySelector('input');sl.style.accentColor=c||'#888';
     sl.oninput=()=>{MIX[g].lvl=+sl.value;d.querySelector('.val').textContent=sl.value+'%';saveMix()};sl.ondblclick=()=>{sl.value=100;sl.oninput()};
     d.querySelector('.mute').onclick=e=>{MIX[g].mute=!MIX[g].mute;e.target.classList.toggle('on',MIX[g].mute);saveMix()};
@@ -2209,16 +2240,17 @@ function buildBand(){const box=$('bandRows');if(!box||!ST)return;const B=ST.band
   const inst=a=>a.map(k=>[k,INSTS[k].name]);
   row('drums','Drums','#C9CFD6',()=>!MIX.drums.mute,v=>{MIX.drums.mute=!v;MIX.percbus.mute=!v;saveMix();buildMixer()},'<span class="hint">Kit, groove and fills: Sound module and Arrangement table</span>');
   row('bass','Bass','#3FB8AF',()=>!MIX.bass.mute,v=>{MIX.bass.mute=!v;saveMix();buildMixer()},'<span class="hint">Tone and octave: Sound module</span>');
-  row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,'<span class="hint">Grand piano · comping follows the style (Auto) or the Piano column</span>',()=>hearBand('piano'));
+  row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,sel('bPiano',inst(PIANO_SNDS),B.pianoSnd||'piano')+'<span class="hint">what it plays: the style pattern or the Piano column</span>',()=>hearBand('piano'));
   const ko=row('keys','Keys','#D08A4A',()=>B.keysOn!==0,v=>B.keysOn=v?1:0,sel('bKeys',inst(KEYS_SNDS),B.keys)+(B.keys==='organ'?sel('bReg',Object.entries(ORG_REG).map(([k,v])=>[k,v[0]]),B.reg)+sel('bLes',[['auto','Leslie: auto (fast in Full)'],['slow','Leslie: slow'],['fast','Leslie: fast']],B.leslie):''),()=>hearBand('keys'));
   const lo=row('lead','Melodic','#6FC3E0',()=>B.leadOn!==0,v=>B.leadOn=v?1:0,sel('bLead',inst(LEAD_SNDS),B.lead)+'<span class="hint">intros and fills, per section in the Melodic column</span>',()=>hearBand('lead'));
   const go=row('guide','Guide','#B5D86A',()=>!!B.guideOn&&!!ST.mel,v=>B.guideOn=v?1:0,sel('bGuide',inst(GUIDE_SNDS),B.guide)+'<button id="bMelImp">♫ Import melody (MusicXML)</button>'+(ST.mel?'<span class="hint">'+ST.mel.n+' notes · '+(ST.mel.file||'')+'</span><button id="bMelClr" title="Remove the melody">✕</button>':'<span class="hint">No melody yet</span>'),ST.mel?()=>hearBand('guide'):null);
   const on=(id,f)=>{const e=$(id);if(e)e.onchange=()=>{f(e.value);saveSong();BND.prepare();buildBand()}};
-  on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGuide',v=>B.guide=v);
+  on('bPiano',v=>B.pianoSnd=v);on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGuide',v=>B.guide=v);
+  if(typeof buildMixer==='function'&&$('mixer').children.length)buildMixer();
   $('bMelImp').onclick=()=>$('melFile').click();if($('bMelClr'))$('bMelClr').onclick=()=>{if(!confirm('Remove the imported melody from this song?'))return;snap('Remove melody');delete ST.mel;saveSong();buildBand()};
   buildRoutes()}
 $('melFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importMelody(f)};
-function hearBand(tr){SYN.unlock();const B=ST.band,k=tr==='piano'?'piano':tr==='keys'?B.keys:tr==='lead'?B.lead:B.guide;
+function hearBand(tr){SYN.unlock();const B=ST.band,k=tr==='piano'?(B.pianoSnd||'piano'):tr==='keys'?B.keys:tr==='lead'?B.lead:B.guide;
   BND.load(k).then(()=>{const t=performance.now()+120,q=60000/Math.max(70,ST.bpm||100),ch=BAND_CH[tr],ton=((song.ton||0)+120)%12,mi=song.minor;
     const chs=mi?[[0,3,7],[5,8,0],[7,11,2],[0,3,7]]:[[0,4,7],[5,9,0],[7,11,2],[0,4,7]];
     if(tr==='piano'||tr==='keys'){let prev=null;chs.forEach((c,i)=>{const v=voicing(NOTES[(ton+c[0])%12]+(c[1]-c[0]===3||c[1]-c[0]===-9?'m':''),prev,tr==='keys'?62:64);prev=v;v.forEach(n=>note(ch,n,tr==='keys'?84:72,t+i*q*2,q*1.9,tr))})}
