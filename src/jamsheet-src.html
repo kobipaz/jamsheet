@@ -95,6 +95,11 @@ details[open]>summary .chev{transform:rotate(90deg)}.chev{transition:transform .
 .float iframe{flex:1;border:0;width:100%;background:#fff}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
+.cirow{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(255,255,255,.02)}
+.cirow .cibody{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.cirow .cichk{padding-top:6px}
+.cirow .cititle{font-size:16px;font-weight:600;width:100%}.cirow .cimeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cirow .cibpm{width:64px}
+.cirow .cisty{max-width:240px}.cifiles{font-size:11px;opacity:.6;word-break:break-all}.ciwarn{font-size:12px;color:#f5b942}.cierr{color:#ff6b6b;font-size:13px}
+body.cidrop::after{content:'Drop PDF or MusicXML charts to import';position:fixed;inset:12px;border:3px dashed var(--accent,#4aa3ff);border-radius:18px;background:rgba(0,0,0,.55);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;z-index:200;pointer-events:none}
 .modal .box{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:20px;width:min(640px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
 .mname{font-size:14px;letter-spacing:.3px}
@@ -406,10 +411,12 @@ body:not(.th-console) #topMsg{font-size:14px}
     <div class="sidecard">
       <div class="sidehead"><button id="libFold" class="foldbtn" title="Fold">◀</button><b>Song library</b></div>
       <div class="sidebody">
+        <button id="ciBtn" class="go" title="Turn PDF or MusicXML charts into songs. You can pick several files at once, or drop them on the window.">⤒ Import charts</button>
+        <input type="file" id="ciFile" accept=".pdf,.xml,.musicxml,.mxl,application/pdf,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" multiple hidden>
         <input id="libSearch" placeholder="Search songs">
         <div id="libList" style="display:flex;flex-direction:column;gap:6px"></div>
         <button id="libRestore" title="Trash: see what you deleted and bring it back">🗑 Trash</button>
-        <div class="hint">＋ adds a song to the show. New charts: send me the PDF or MusicXML for now; import inside the app comes next.</div>
+        <div class="hint">＋ adds a song to the show. ⤒ Import charts makes new songs from PDF or MusicXML files (best: MusicXML from Dorico, File ▸ Export ▸ MusicXML). You can also drop files on the window.</div>
       </div>
     </div>
   </aside>
@@ -574,6 +581,12 @@ body:not(.th-console) #topMsg{font-size:14px}
   <div class="lyr he" id="lyrView" dir="auto"></div>
 </div>
 
+<div class="modal" id="ciModal"><div class="box" style="width:min(820px,100%)">
+  <div style="display:flex;align-items:center;gap:10px"><b style="font-size:20px;flex:1">⤒ Import charts</b><button id="ciMore" title="Add more files">＋ Add files</button></div>
+  <div class="hint">Check each song, fix the title, tempo or style if needed, then add. Repeats, 1st/2nd endings, D.S. / D.C. / Coda and fermatas are already turned into the play order. A PDF and a MusicXML with the same name become one song (music from the MusicXML, pages from the PDF).</div>
+  <div id="ciList" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><label style="flex:1;display:flex;flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="ciToShow" checked><span>Add to the show “<span id="ciShowName"></span>”</span></label><button id="ciCancel">Cancel</button><button class="go" id="ciAdd">Add</button></div>
+</div></div>
 <div class="modal" id="setupModal"><div class="box">
   <div style="display:flex;align-items:baseline;gap:10px"><span class="lbl">Song setup</span><input class="he" id="stTitle" dir="auto" title="Song name: click to rename" style="font-size:20px;font-weight:800;flex:1;min-width:200px"></div>
   <div class="hint" id="stNote"></div>
@@ -666,6 +679,7 @@ const SONGS=[
   order:[...R(1,26),...R(11,23),...R(27,45),...R(30,41),46,47,...R(48,53),...R(11,23),...R(27,41),46,47,...R(54,63)],ferm:[63],
   def:{Intro:{back:'rim',cym:'hh',feel:'light',fill:'pickup'},A:{back:'rim',cym:'hh'},B:{back:'rim',cym:'hh'},C:{back:'snare',cym:'ride'},D:{back:'snare',cym:'ride',feel:'full'},Interlude:{back:'rim',cym:'hh',feel:'light'},Coda:{back:'rim',cym:'hh',feel:'light'},Outro:{back:'snare',cym:'ride',fill:'none'}}},
 ];
+try{(JSON.parse(localStorage.getItem('gd6_userSongs')||'[]')).forEach(u=>{if(u&&u.id&&!SONGS.some(s=>s.id===u.id))SONGS.push(u)})}catch(e){console.warn('user songs',e)}
 {let TT={};try{TT=JSON.parse(localStorage.getItem('gd6_titles'))||{}}catch(e){}SONGS.forEach(s=>{s.origTitle=s.title;if(TT[s.id])s.title=TT[s.id]})}
 // ================= rhythm library (data) =================
 const V=(n,o)=>{const a=Array(n).fill(0);for(const k in o)a[k]=o[k];return a};
@@ -1060,6 +1074,7 @@ function refreshSndStat(){const s=$('midiStat');if(!s)return;if(SND.mode==='buil
 ['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn())SYN.unlock()},{capture:true,passive:true}));
 
 /*BAND_ENGINE*/
+/*CHART_IMPORT*/
 // mixer
 const GROUPS=[['kick','Kick','#E0505E','drums'],['snare','Snare / rim','#F2A33A','drums'],['hihat','Hi-hat','#E2C044','drums'],['cym','Cymbals','#5FB0E8','drums'],['toms','Toms','#9B7BE0','drums'],['drums','DRUMS','#C9CFD6',1],
  ['congas','Congas','#E07BB5','percbus'],['bongos','Bongos','#D0679B','percbus'],['timbales','Timbales','#D08A5A','percbus'],['bells','Cowbell / agogo','#D9B84A','percbus'],['shakers','Shakers / tamb.','#86BF63','percbus'],['wood','Claves / guiro / clap','#B39A78','percbus'],['percbus','PERC','#E07BB5',1],
@@ -1749,9 +1764,10 @@ $('shNew').onclick=()=>{const n=askName('Name of the new show:','New show');if(!
 $('shDup').onclick=()=>{const n=askName('Save this show as:',showName+' copy');if(!n)return;snap('Save show as');const k=uniq(n);SHOWS[k]={ids:[...show],segues:{...SEG}};loadShowNamed(k)};
 $('shRen').onclick=()=>{const n=askName('New name for this show:',showName);if(!n||n===showName)return;snap('Rename show');const k=uniq(n);SHOWS[k]=SHOWS[showName];delete SHOWS[showName];showName=k;persistShow();renderShowSel()};
 $('shDel').onclick=()=>{if(Object.keys(SHOWS).length<2){alert('This is your only show. Make a new one first.');return}if(!confirm('Delete the show “'+showName+'”?\nThe songs stay in the library. You can undo with ⌘Z.'))return;snap('Delete show');{const T=LS.get('showTrash',[]);T.unshift({name:showName,ids:[...show],segues:{...SEG},at:Date.now()});LS.set('showTrash',T)}delete SHOWS[showName];LS.set('shows',SHOWS);loadShowNamed(Object.keys(SHOWS).sort()[0])};
-$('shExp').onclick=()=>{const songs={};show.forEach(id=>{const sg=songById(id);songs[id]={title:sg.title,state:LS.get('song_'+id,null)}});download(showName.replace(/[^\w֐-׿ -]+/g,'')+'.show.json',JSON.stringify({groovedesk:'show',v:1,name:showName,ids:show,segues:SEG,songs},null,1))};
+$('shExp').onclick=()=>{const songs={};show.forEach(id=>{const sg=songById(id);songs[id]={title:sg.title,state:LS.get('song_'+id,null)};if(sg.user){const d=Object.assign({},sg);delete d.origBars;delete d.origTitle;songs[id].def=d}});download(showName.replace(/[^\w֐-׿ -]+/g,'')+'.show.json',JSON.stringify({groovedesk:'show',v:1,name:showName,ids:show,segues:SEG,songs},null,1))};
 $('shImp').onclick=()=>$('shFile').click();
 $('shFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(x){alert('This file is not a Groove Desk show.');return}if(j.groovedesk!=='show'){alert('This file is not a Groove Desk show.');return}
+  {const US=LS.get('userSongs',[]);Object.entries(j.songs||{}).forEach(([id,x])=>{if(x&&x.def&&!songById(id)){SONGS.push(x.def);US.push(x.def)}});LS.set('userSongs',US)}
   const miss=[];const ids=(j.ids||[]).filter(id=>{if(songById(id)){const k=HID.indexOf(id);if(k>=0){HID.splice(k,1);LS.set('hiddenSongs',HID)}return true}miss.push((j.songs&&j.songs[id]&&j.songs[id].title)||id);return false});
   Object.entries(j.songs||{}).forEach(([id,x])=>{if(songById(id)&&x.state&&localStorage.getItem('gd6_song_'+id)==null)LS.set('song_'+id,x.state)});
   snap('Import show');const k=uniq(j.name||'Imported show');SHOWS[k]={ids,segues:j.segues||{}};loadShowNamed(k);renderLib();
@@ -2202,6 +2218,7 @@ setTheme(LS.get('theme3','th-console'));$('themeSel').onchange=()=>setTheme($('t
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 buildViews();buildMixer();$('sndMode').value=SND.mode;$('sndMode').onchange=()=>{SND.mode=$('sndMode').value;LS.set('sndMode',SND.mode);if(SND.mode!=='builtin'&&!midi)initMidi();else{refreshSndStat();if(SND.mode==='builtin')$('midiStat').className='pill ok'}if(SND.mode!=='builtin'&&out)pickOut()};if(SND.mode!=='builtin')initMidi();refreshSndStat();
 loadSong(LS.get('lastSong',show[showSel]||SONGS[0].id),true);
+ciInit();ciLoadUserPages();
 if(LS.get('page','player')==='rhythms')setView('rhythms');
 </script>
 <div class="modal" id="trashModal"><div class="box" style="max-width:620px;width:92vw"><div style="display:flex;align-items:center;gap:10px"><b style="font-size:20px;flex:1">🗑 Trash</b><button id="trEmpty" title="Delete everything in the trash for good">Empty trash</button><button id="trClose">✕</button></div><div class="hint">Everything you delete or remove from a show lands here. Press ↺ to bring it back. (Things deleted before version 17 were not kept here; ⌘Z works only in the same session.)</div><div id="trashBody" style="max-height:60vh;overflow:auto"></div></div></div>
