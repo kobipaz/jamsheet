@@ -76,7 +76,9 @@ const BND=(()=>{
   function releaseAll(T){vo.slice().forEach(z=>rel(z,T||ctx().currentTime))}
   function needed(){const B=ST.band||{},L=[];if(B.piano!==0)L.push('piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
   function prepare(){if(SND.mode==='midi'||!ST)return null;const L=needed().filter(k=>!ready(k));if(!L.length)return null;return Promise.all(L.map(load))}
-  return{load,ready,midi,clear,releaseAll,leslie,prepare,needed,get org(){return org},organ}})();
+  // Export: keep the live organ and voices aside while rendering offline
+  let kept=null;function swap(on){if(on){if(kept)return;kept={org,wave,vo:vo.splice(0)};org=null;wave={}}else if(kept){org=kept.org;wave=kept.wave;vo.length=0;vo.push(...kept.vo);kept=null}}
+  return{load,ready,midi,clear,releaseAll,leslie,prepare,needed,swap,get org(){return org},organ}})();
 
 // ---------- arrangement: comping, pads, melodic lines, guide melody ----------
 Object.assign(OPTS,{piano:null,keys:[['on','On'],['off','Off']],lead:[['off','Off'],['fills','Fills into next part'],['melody','Melody + fills']],guide:[['on','On'],['off','Off']]});
