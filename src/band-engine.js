@@ -338,6 +338,8 @@ const COMP_LIB=[
   {id:'zhok',name:'Hora / zhok (limping)',genre:'Klezmer & European',slots:12,p:'L.....c.c...',len:'short'},
   {id:'tsamiko',name:'Tsamiko (long-short)',genre:'Greek',slots:12,p:'L.......c...',len:'short'},
   {id:'waltz2',name:'Waltz oom-pah-pah (alternating bass, 2 bars)',genre:'Waltz',slots:12,p:'L...c...c...|5...c...c...',len:'short'},
+  {id:'bolero',name:'Bolero',genre:'Latin',slots:16,p:'L.....c.c...5.c.',len:'short'},
+  {id:'merengue',name:'Merengue',genre:'Latin',slots:8,p:'c.c.cc.c',len:'short'},
   // Israeli and Middle Eastern (v24.2)
   {id:'wahda',name:'Wahda (chords on 1, 3, 4)',genre:'Middle Eastern',slots:16,p:'C.......c...c...',len:'short'},
   {id:'masmoudi',name:'Masmoudi (2 bars)',genre:'Middle Eastern',slots:16,p:'C...C.......c...|C.......c...c...',len:'short'},
@@ -355,6 +357,7 @@ const GTR_LIB=[
   {id:'gt_bossa',name:'Bossa nova (thumb + pinch, as the piano)',slots:16,p:'X...c.L.5.c...Y.|L.c...X.5...c.5.',len:'short'},
   {id:'gt_freddie',name:'Four to the bar (jazz)',slots:16,p:'d...D...d...D...',len:'short'},
   {id:'gt_skank',name:'Reggae chop on 2 and 4',slots:16,p:'....x.......x...',len:'short'},
+  {id:'gt_bolero',name:'Bolero (thumb + pinch)',slots:16,p:'L.....c.c...5.c.',len:'short'},
   {id:'gt_oompah',name:'Oom-pah: thumb + off-beat strums',slots:16,p:'L...d...5...d...',len:'short'},
   {id:'gt_waltz',name:'Waltz: thumb + 2 strums',slots:12,p:'L...d...d...',len:'short'},
   {id:'gt_arp68',name:'6/8 fingerpicking',slots:12,meter:'6/8',p:'L.c.c.5.c.c.',play:'arp',len:'ring'},
@@ -493,7 +496,7 @@ function buildCompCard(r,save){const box=$('compCard');if(!box)return;const nS=r
 
 // ---------- Instruments module: Piano and Bass panels ----------
 const PIANO_CARDS={piano:['Grand','Concert grand (Steinway B)'],upright:['Upright','Home upright, warmer and softer'],rhodes:['Rhodes','Electric piano, bell tone + tremolo'],wurli:['Wurlitzer','Electric piano, reedy bark'],epfm:['FM piano','80s digital electric piano'],clav:['Clavinet','Funky and percussive'],vibes:['Vibraphone','Mallets, soft bell']};
-const BASS_CARDS=[[0,'Fingered','Round, warm electric bass'],[4,'Picked','Played with a pick, punchy'],[3,'Fretless','Smooth and singing'],[2,'Muted','Short, palm-muted notes'],[6,'Upright','Acoustic double bass'],[8,'Slap','Funky slap bass'],[11,'Synth','Analog synth bass'],[15,'Sub','Pure deep sine']];
+const BASS_CARDS=[[16,'Tuba','Brass-band tuba (Balkan, oom-pah)'],[0,'Fingered','Round, warm electric bass'],[4,'Picked','Played with a pick, punchy'],[3,'Fretless','Smooth and singing'],[2,'Muted','Short, palm-muted notes'],[6,'Upright','Acoustic double bass'],[8,'Slap','Funky slap bass'],[11,'Synth','Analog synth bass'],[15,'Sub','Pure deep sine']];
 const BASS_STR=[43,38,33,28],BASS_FRETS=15;let IPV={key:{},dot:{},hand:5};
 function knob(label,val,min,max,def,fmt,onch){const w=document.createElement('div');w.className='knob';w.title=label+' · drag up/down · double-click = default';
   w.innerHTML='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" class="kr"/><path class="ka"/><circle cx="32" cy="32" r="21" class="kb"/><line class="kp" x1="32" y1="32" x2="32" y2="14"/></svg><div class="kv"></div><div class="kl">'+label+'</div>';
