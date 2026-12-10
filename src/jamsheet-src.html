@@ -376,7 +376,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.0</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.1</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -652,6 +652,18 @@ const SONGS=[
   marks:{2:'𝄋',26:'‖:',30:'1.',33:':‖',34:'2.',36:'⊕',37:'D.S.-al-Coda',38:'⊕',41:'(Vocalisa)',91:'‖:',94:':‖',97:'(Drums)'},
   order:[1,...R(2,33),...R(26,29),...R(34,37),...R(2,29),...R(34,36),...R(38,94),...R(91,100)],ferm:[78,100],
   def:{Pickup:{drums:'off',perc:'off',bass:'off'},A:{back:'rim',cym:'hh'},B:{back:'rim',cym:'hh'},C:{back:'snare',cym:'hh',feel:'full'},Coda:{back:'snare'},'Interlude 1':{back:'rim',feel:'light'},'Interlude 2':{back:'rim',feel:'light'},D:{back:'rim'},E:{back:'snare',feel:'full'},Outro:{back:'snare',fill:'none'}}},
+ {id:'tsel',title:'צל ומי באר',style:'maqsum',bpm:123,meter:'4/4',key:'Dm',ton:2,minor:true,transpose:0,pdf:'tsel',countIn:1,
+  bars:{1:'Dm',2:'Gm/D',3:'Dm',4:'Gm/D',5:'Dm',6:'Gm',7:'Dm',8:'E7(b9) A7@3',9:'Dm',10:'Em7b5 A7@3',
+   11:'Dm',12:'Gm Em7b5@3',13:'Dm',14:'Gm Em7b5@3',15:'Dm',16:'C Bb@3',17:'E7',18:'A',
+   19:'Dm',20:'Gm Gm/F@4',21:'Em7b5',22:'Bb7(#11) Bb@3 Bb/A@4',23:'Gm',24:'Dm/A A@3',25:'Dm',26:'Em7b5 A7@3',27:'Bb7 A7@3',28:'Dm',29:'D7',
+   30:'Gm',31:'C7',32:'F',33:'F',34:'Gm',35:'C7',36:'Am7b5',37:'D7',
+   38:'Gm',39:'Em7b5 Dm@3',40:'D7',41:'Gm',42:'Dm',43:'C',44:'F Bb@3',45:'E7 A@3',46:'Dm/A',47:'E7(b9) A7@3',
+   48:'Dm',49:'Gm',50:'Bb7',51:'Bb7 A@3',52:'Dm6',53:'Em7b5 A@3',
+   54:'Dm',55:'Gm/D',56:'Dm',57:'Gm Gm/F@4',58:'Em7b5',59:'Bb7 A@3',60:'Dm',61:'Dm/C',62:'Dm/B Dm/Bb@3',63:'Dm'},
+  secs:[{n:'Intro',a:1,b:10},{n:'A',a:11,b:18},{n:'B',a:19,b:29},{n:'C',a:30,b:37},{n:'D',a:38,b:47},{n:'Interlude',a:48,b:53},{n:'Coda',a:54,b:59},{n:'Outro',a:60,b:63}],
+  marks:{11:'𝄋 ‖:',24:'1.',26:':‖',27:'2.',30:'‖:',42:'1.',45:':‖',46:'2.',47:'⊕',53:'D.S. al Coda',54:'⊕'},
+  order:[...R(1,26),...R(11,23),...R(27,45),...R(30,41),46,47,...R(48,53),...R(11,23),...R(27,41),46,47,...R(54,63)],ferm:[63],
+  def:{Intro:{back:'rim',cym:'hh',feel:'light',fill:'pickup'},A:{back:'rim',cym:'hh'},B:{back:'rim',cym:'hh'},C:{back:'snare',cym:'ride'},D:{back:'snare',cym:'ride',feel:'full'},Interlude:{back:'rim',cym:'hh',feel:'light'},Coda:{back:'rim',cym:'hh',feel:'light'},Outro:{back:'snare',cym:'ride',fill:'none'}}},
 ];
 {let TT={};try{TT=JSON.parse(localStorage.getItem('gd6_titles'))||{}}catch(e){}SONGS.forEach(s=>{s.origTitle=s.title;if(TT[s.id])s.title=TT[s.id]})}
 // ================= rhythm library (data) =================
