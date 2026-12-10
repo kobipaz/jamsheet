@@ -236,6 +236,8 @@ body.th-paper .tag{border-radius:2px}
 
 .bmenu{position:fixed;z-index:70;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:12px;width:300px;display:flex;flex-direction:column;gap:9px}
 .bmenu .r{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.bmenu .r b{font-size:12px;min-width:64px}
+.bar,.lbar{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.flen{position:absolute;left:3px;bottom:5px;white-space:nowrap;line-height:12px;font:700 9px -apple-system,Arial,sans-serif;padding:0 4px;border-radius:6px;background:var(--amber);color:var(--onacc);pointer-events:none;z-index:2}
 .bmenu button{padding:4px 8px;font-size:12px}.bmenu button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
 .bar .more{position:absolute;right:3px;top:1px;padding:0 5px;font-size:12px;line-height:14px;border-radius:5px;opacity:0;background:var(--line2);border:0;z-index:2}
 .bar:hover .more{opacity:.9}
@@ -416,7 +418,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.13</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.14</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -2468,8 +2470,9 @@ function barEvents(p,t0,opt={}){SECP=p;
     return ev}}
   const fr=opt.noEnd?null:tm.ferm;
   let fill='none';if(trans&&!opt.noFill&&!fr){fill=S.fill==='auto'?sty.auto[S.feel][(p*7+bar)%4]:S.fill}
-  const phr=ST.phr,small=!fr&&!trans&&phr&&((bar-sec.a+1)%phr===0)&&!opt.noFill;
-  const fillFrom={pickup:nS-3,drag:lastB,accents:prevB,corte:prevB,toms:lastB,build:prevB,none:nS}[fill];
+  const FL=!opt.noFill&&!fr&&!opt.seg&&(ST.fillLen||{})[bar],flFrom=FL?fillLenFrom(FL,nS):nS;if(FL)fill='len'; // per-bar fill length (long-press a bar)
+  const phr=ST.phr,small=!FL&&!fr&&!trans&&phr&&((bar-sec.a+1)%phr===0)&&!opt.noFill;
+  const fillFrom={pickup:nS-3,drag:lastB,accents:prevB,corte:prevB,toms:lastB,build:prevB,none:nS,len:flFrom}[fill];
   const cut=opt.cutAt!=null?opt.cutAt:SHB?SHB:fr?lastB:nS;
   const BB=S.back==='snare'?38:37;
   const back=(i)=>S.back==='mix'?(i===lastB?38:37):BB;
@@ -2488,7 +2491,7 @@ function barEvents(p,t0,opt={}){SECP=p;
           else if(S.cym==='bell'){if(onB)add(i,D(53),v*fv);else add(i,D(51),v*fv*.72)}}
         else add(i,D(L.note),v*fv)}});
     if(small){add(nS-3,D(37),38);add(nS-1,D(37),52)}
-    if(cut===nS)drumFill(fill,add,nS,lastB,prevB,fv,BB);
+    if(cut===nS)fill==='len'?lenFill(flFrom,nS,bt,(i,n,v)=>add(i,D(n),v*fv),[38,38,50,48,45,41]):drumFill(fill,add,nS,lastB,prevB,fv,BB);
   }
   if(inst==='perc'||inst==='both'){
     const meP=RD.percL.some(L=>/doum|tek|darbuka|riq/i.test(L.n)),pf=(S.perc==='light'?(inst==='both'?.85:.95):(inst==='both'?1.05:1.1))*fv,P=(i,n,v,len)=>{if(i<Math.min(cut,nS))add(i,meP?DM(n):D(n),v*pf,len)};
@@ -2500,6 +2503,7 @@ function barEvents(p,t0,opt={}){SECP=p;
       if(fill==='corte'){P(prevB,64,90);P(nS-2,64,104);P(nS-2,75,80)}
       if(fill==='toms'){P(lastB,63,70);P(lastB+1,62,60);P(nS-2,64,82);P(nS-1,64,92)}
       if(fill==='build'){for(let i=prevB;i<nS;i+=2)P(i,63,50+(i-prevB)*4)}
+      if(fill==='len'&&inst==='perc')lenFill(flFrom,nS,bt,(i,n,v)=>P(i,n,v),[62,62,63,63,64,64],true);
       if(small){P(nS-2,60,48);P(nS-1,61,58)}}
   }
   // bass
@@ -2531,6 +2535,11 @@ function barEvents(p,t0,opt={}){SECP=p;
     if(S.bass!=='off'&&c)add(lastB,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,hold*.97),100);
   }
   return ev}
+// fill of a chosen length: 'bar' whole bar, 'half' last half, 'q' last quarter of the bar
+function fillLenFrom(L,nS){return L==='bar'?0:nS-Math.max(2,Math.round(nS/(L==='half'?2:4)/2)*2)}
+function lenFill(from,nS,bt,hit,V,perc){const L=nS-from;
+  for(let i=from;i<nS;i++){const k=(i-from)/L;if(L>=12&&k<.5&&(i-from)%2)continue; // long fills: 8ths first, 16ths to the end
+    hit(i,V[Math.min(V.length-1,Math.floor(k*V.length))],48+44*k);if(!perc&&(bt.includes(i)||i===from))hit(i,36,72+16*k)}}
 function drumFill(fill,add,nS,lastB,prevB,fv,BB){
   if(fill==='pickup'){add(nS-3,D(37),48);add(nS-2,D(37),60);add(nS-1,D(37),74);add(lastB,D(36),80)}
   if(fill==='drag'){for(let i=lastB;i<nS;i++)add(i,D(38),34+(i-lastB)*12);add(lastB,D(36),78)}
@@ -2829,7 +2838,7 @@ function drawChart(){if(LS.get('chView','grid')==='lead')return drawLead();const
       else if(cd)h+='<div class="jt coda" title="Jump to the Coda, bar '+cd.to+'">To Coda 𝄌 → '+cd.to+'</div>';
       else if(rp)h+='<div class="jt rep" title="Repeat from bar '+rp.to+'">↩ '+rp.to+(rp.n>1?' · ×'+(rp.n+1):'')+'</div>';
       h+='<div class="pr"></div><button class="more" title="Fermata, rit., tempo for this bar">⋯</button>';d.innerHTML=h;
-      d.onclick=()=>pickBar(n);d.querySelector('.more').onclick=e=>{e.stopPropagation();barMenu(n,e)};d.oncontextmenu=e=>{e.preventDefault();barMenu(n,e)};barEls[n]=d;bars.appendChild(d)});
+      bindBar(d,n);barEls[n]=d;bars.appendChild(d)});
     row.appendChild(bars);ch.appendChild(row)});
   drawRoad();markCue()}
 
@@ -2882,7 +2891,7 @@ function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)de
           (k===Math.min(per,bars.length-i)-1)?'<svg width="16" height="56"><line x1="15.4" x2="15.4" y1="10" y2="50" stroke="#111" stroke-width="1.2"/></svg>':'';
         d.appendChild(endL);
         if(sysStart){const nm=document.createElement('div');nm.className='lnum';nm.textContent=n;d.appendChild(nm)}
-        d.onclick=()=>pickBar(n);d.querySelector('.more').onclick=e=>{e.stopPropagation();barMenu(n,e)};d.oncontextmenu=e=>{e.preventDefault();barMenu(n,e)};barEls[n]=d;sys.appendChild(d);first=false});
+        bindBar(d,n);barEls[n]=d;sys.appendChild(d);first=false});
       paper.appendChild(sys)}});
   ch.appendChild(paper);drawRoad();markCue()}
 let ROAD=[];
@@ -2941,6 +2950,27 @@ function buildTable(){const tb=$('secTable');tb.innerHTML='';
     tb.appendChild(tr)})}
 
 // ================= bar menu =================
+let LPT=0;
+function bindBar(d,n){let tmr=null,x0=0,y0=0;const FL=(ST.fillLen||{})[n];
+  if(FL){const b=document.createElement('span');b.className='flen';b.title='Fill length (long-press to change)';b.textContent='fill '+FLEN[FL];d.appendChild(b)}
+  const cancel=()=>{clearTimeout(tmr);tmr=null};
+  d.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('.more'))return;x0=e.clientX;y0=e.clientY;cancel();
+    tmr=setTimeout(()=>{tmr=null;LPT=performance.now();const r=d.getBoundingClientRect();fillMenu(n,{clientX:r.left,clientY:r.bottom+6,above:r.top})},550)});
+  d.addEventListener('pointermove',e=>{if(tmr&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancel()});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>d.addEventListener(t,cancel));
+  d.onclick=()=>{if(performance.now()-LPT<800)return;pickBar(n)};
+  d.querySelector('.more').onclick=e=>{e.stopPropagation();barMenu(n,e)};
+  d.oncontextmenu=e=>{e.preventDefault();if(tmr||performance.now()-LPT<800)return;cancel();barMenu(n,e)}}
+const FLEN={bar:'1 bar',half:'½',q:'¼'};
+function fillMenu(n,e){closeMenu();const sec=secOf(n),cur=(ST.fillLen||{})[n]||'auto';
+  const O=song.order;let into=null;O.forEach((b,i)=>{if(b!==n||into)return;const nb=O[nextPlayable(i+1)];if(nb!=null&&(secOf(nb)!==sec||nb!==b+1))into=secOf(nb).n});
+  const m=document.createElement('div');m.className='bmenu';m.id='bmenu';
+  m.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Bar '+n+' · fill length</b><button id="bmX">✕</button></div>'+
+   '<div class="hint">'+(into?'Fill into '+into+'. Groove plays until the fill starts.':'No part change after this bar: picking a length adds a fill here.')+'</div>'+
+   '<div class="r" id="flR" style="flex-direction:column;align-items:stretch">'+[['auto','Auto (style decides)'],['bar','1. Whole bar'],['half','2. Half bar'],['q','3. Quarter bar']].map(([v,l])=>'<button data-v="'+v+'" class="'+(cur===v?'on':'')+'" style="padding:9px;font-size:14px;text-align:left">'+l+'</button>').join('')+'</div>';
+  document.body.appendChild(m);m.style.left=Math.max(6,Math.min(innerWidth-310,e.clientX))+'px';m.style.top=Math.max(6,e.clientY+m.offsetHeight>innerHeight-10&&e.above!=null?e.above-m.offsetHeight-6:Math.min(innerHeight-m.offsetHeight-10,e.clientY))+'px'; // beside the bar, never under the finger
+  m.querySelector('#flR').onclick=ev=>{const v=ev.target.dataset&&ev.target.dataset.v;if(!v)return;snap('Fill length');ST.fillLen=ST.fillLen||{};if(v==='auto')delete ST.fillLen[n];else ST.fillLen[n]=v;saveSong();closeMenu();drawChart()};
+  m.querySelector('#bmX').onclick=closeMenu}
 function barMenu(n,e){closeMenu();const rows=tmap().slice();ST.tmap=rows;
   const fe=rows.find(r=>r.type==='ferm'&&r.a===n),rt=rows.find(r=>(r.type==='rit'||r.type==='accel')&&r.a===n),tc=rows.find(r=>r.type==='tempo'&&r.a===n);
   const m=document.createElement('div');m.className='bmenu';m.id='bmenu';const sec=secOf(n);
@@ -2972,7 +3002,7 @@ function barMenu(n,e){closeMenu();const rows=tmap().slice();ST.tmap=rows;
    m.querySelector('#bmCo').onclick=()=>setCh('')}
   m.querySelector('#bmX').onclick=closeMenu}
 function closeMenu(){const m=$('bmenu');if(m&&m.isConnected)try{m.remove()}catch(e){}}
-document.addEventListener('mousedown',e=>{const m=$('bmenu');if(m&&!m.contains(e.target)&&!e.target.classList.contains('more'))closeMenu()});
+document.addEventListener('mousedown',e=>{const m=$('bmenu');if(performance.now()-LPT<800&&m&&m.querySelector('#flR'))return;if(m&&!m.contains(e.target)&&!e.target.classList.contains('more'))closeMenu()});
 
 // ================= tempo & fermatas editor =================
 function buildTm(){const tb=$('tmTable');tb.innerHTML='';const rows=tmap();
