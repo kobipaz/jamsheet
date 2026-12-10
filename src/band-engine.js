@@ -11,10 +11,19 @@ const INSTS={
   trumpet:{name:'Trumpet',file:'trumpet',rel:.12,att:.025,wet:.4,gain:.95,pan:.22},
   clarinet:{name:'Clarinet',file:'clarinet',rel:.12,att:.03,wet:.4,gain:1.05,pan:.22},
   violin:{name:'Violin',file:'violin',rel:.2,att:.06,wet:.48,gain:1,pan:.22},
-  sax:{name:'Tenor sax',file:'sax',rel:.12,att:.03,wet:.38,gain:1,pan:.22}};
-const KEYS_SNDS=['organ','strings'],LEAD_SNDS=['flute','trumpet','clarinet','violin','sax'],GUIDE_SNDS=['flute','trumpet','clarinet','violin','sax','piano','organ'];
+  sax:{name:'Tenor sax',file:'sax',rel:.12,att:.03,wet:.38,gain:1,pan:.22},
+  upright:{name:'Upright piano',file:'upright',layers:1,rel:.28,att:0,wet:.3,gain:1.7,pan:.05},
+  rhodes:{name:'Electric piano (Rhodes)',synth:'rhodes'},
+  wurli:{name:'Electric piano (Wurli)',synth:'wurli'},
+  epfm:{name:'FM electric piano',file:'epfm',layers:1,rel:.3,att:0,wet:.3,gain:.92,pan:.05},
+  clav:{name:'Clavinet',file:'clav',rel:.08,att:0,wet:.2,gain:.72,pan:.08},
+  vibes:{name:'Vibraphone',file:'vibes',rel:.5,att:0,wet:.45,gain:.68,pan:.15},
+  pipe:{name:'Church organ',file:'pipe',rel:.35,att:.06,wet:.6,gain:.72,pan:-.05},
+  pad:{name:'Synth pad',synth:'pad'},
+  harmonica:{name:'Harmonica',file:'harmonica',rel:.12,att:.03,wet:.35,gain:1.3,pan:.22}};
+const PIANO_SNDS=['piano','upright','rhodes','wurli','epfm','clav','vibes'],KEYS_SNDS=['organ','strings','pad','pipe','rhodes'],LEAD_SNDS=['flute','trumpet','clarinet','violin','sax','harmonica','vibes'],GUIDE_SNDS=['flute','trumpet','clarinet','violin','sax','harmonica','vibes','piano','rhodes','organ'];
 // melodic range centre per instrument (MIDI)
-const LEAD_C={flute:79,trumpet:70,clarinet:70,violin:76,sax:63,piano:72,organ:72};
+const LEAD_C={flute:79,trumpet:70,clarinet:70,violin:76,sax:63,piano:72,organ:72,harmonica:72,vibes:74,rhodes:72};
 const ORG_REG={jazz:['Jazz  88 8000 000',[8,8,8,0,0,0,0,0,0],1],soft:['Soft  80 8000 000',[8,0,8,0,0,0,0,0,0],0],ballad:['Ballad  80 6400 000',[8,0,6,4,0,0,0,0,0],0],
   gospel:['Gospel  88 8800 000',[8,8,8,8,0,0,0,0,0],1],rock:['Rock  88 8800 008',[8,8,8,8,0,0,0,0,8],0],full:['Full  88 8888 888',[8,8,8,8,8,8,8,8,8],0]};
 const BND=(()=>{
@@ -66,15 +75,33 @@ const BND=(()=>{
     let node=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=track==='guide'?-.12:I.pan;g.connect(p);node=p}
     s.connect(g);node.connect(SYN.bus[track]);if(I.wet){const w=c.createGain();w.gain.value=I.wet;node.connect(w);w.connect(SYN.rev)}
     s.start(T,x.off);const z={s,g,T,ch,n,rel:I.rel,extra:[]};s.onended=()=>{const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)};return z}
-  const sndOf=tr=>{const B=ST.band||{};return tr==='piano'?'piano':tr==='keys'?(B.keys||'organ'):tr==='lead'?(B.lead||'flute'):(B.guide||'flute')};
-  function on(ch,n,v,T){const tr=CH_TRACK[ch],k=sndOf(tr);const z=k==='organ'?(tr==='keys'||!org?orgNote(n,v,T,ch):orgNote(n,v,T,ch)):smp(k,n,v,T,ch,tr);if(z)vo.push(z)}
+  const sndOf=tr=>{const B=ST.band||{};return tr==='piano'?(B.pianoSnd||'piano'):tr==='keys'?(B.keys||'organ'):tr==='lead'?(B.lead||'flute'):(B.guide||'flute')};
+  function on(ch,n,v,T){const tr=CH_TRACK[ch],k=sndOf(tr),I=INSTS[k]||{};const z=k==='organ'?orgNote(n,v,T,ch):I.synth?synth(I.synth,n,v,T,ch,tr):smp(k,n,v,T,ch,tr);if(z)vo.push(z)}
+  // ---------- synthesized electric pianos and pad ----------
+  let epBus=null;
+  function ep(){if(epBus)return epBus;const c=ctx(),inp=c.createGain(),trem=c.createGain(),lfo=c.createOscillator(),ld=c.createGain();lfo.frequency.value=4.6;ld.gain.value=.18;trem.gain.value=.82;lfo.connect(ld);ld.connect(trem.gain);lfo.start();
+    inp.connect(trem);let node=trem;if(c.createStereoPanner){const p=c.createStereoPanner(),lp=c.createGain();lp.gain.value=.45;lfo.connect(lp);lp.connect(p.pan);trem.connect(p);node=p}
+    epBus={inp,node,dest:{}};return epBus}
+  function synth(kind,n,v,T,ch,tr){const c=ctx(),f=440*Math.pow(2,(n-69)/12),vv=Math.max(1,v)/127,out=c.createGain(),x={s:null,g:out,T,ch,n,rel:.18,extra:[]};
+    let dest=SYN.bus[tr];if(kind!=='pad'){const b=ep();if(!b.dest[tr]){b.node.connect(SYN.bus[tr]);const w=c.createGain();w.gain.value=.28;b.node.connect(w);w.connect(SYN.rev);b.dest[tr]=1}dest=b.inp}
+    if(kind==='pad'){x.rel=.9;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400+f*.6;lp.Q.value=.6;
+      [-7,7,0].forEach((d,i)=>{const o=c.createOscillator();o.type=i<2?'sawtooth':'triangle';o.frequency.value=f*(i===2?.5:1);o.detune.value=d;o.connect(lp);o.start(T);if(!x.s)x.s=o;else x.extra.push(o)});
+      lp.connect(out);out.gain.setValueAtTime(0,T);out.gain.linearRampToValueAtTime(.07*vv,T+.45);out.connect(dest);const w=c.createGain();w.gain.value=.6;out.connect(w);w.connect(SYN.rev);return x}
+    // FM electric piano: sine carrier, sine modulator (ratio 1) whose depth falls quickly = the "bark"; a faint high tine on top
+    const car=c.createOscillator(),mod=c.createOscillator(),mg=c.createGain();car.frequency.value=f;mod.frequency.value=f*(kind==='wurli'?1:1);
+    const I0=(kind==='wurli'?2.6:1.6+1.8*vv)*f,I1=(kind==='wurli'?.9:.25)*f;mg.gain.setValueAtTime(I0,T);mg.gain.setTargetAtTime(I1,T,kind==='wurli'?.25:.12);mod.connect(mg);mg.connect(car.frequency);
+    const amp=(kind==='wurli'?.19:.23)*Math.pow(vv,1.2);out.gain.setValueAtTime(0,T);out.gain.linearRampToValueAtTime(amp,T+.003);out.gain.setTargetAtTime(amp*.45,T+.003,kind==='wurli'?.6:1.1);
+    car.connect(out);car.start(T);mod.start(T);x.s=car;x.extra.push(mod);
+    if(kind==='rhodes'){const t=c.createOscillator(),tg=c.createGain();t.frequency.value=f*7.1;tg.gain.setValueAtTime(amp*.12*vv,T);tg.gain.setTargetAtTime(0,T,.05);t.connect(tg);tg.connect(out);t.start(T);t.stop(T+.5)}
+    if(kind==='wurli'){const ws=c.createWaveShaper(),cu=new Float32Array(256);for(let i=0;i<256;i++){const a=i/127.5-1;cu[i]=Math.tanh(2.2*a)/Math.tanh(2.2)}ws.curve=cu;car.disconnect();car.connect(ws);ws.connect(out)}
+    out.connect(dest);return x}
   function rel(z,T){if(z.off)return;z.off=T;const t=Math.max(T,z.T+.01);try{z.g.gain.cancelScheduledValues(t);z.g.gain.setTargetAtTime(0,t,z.rel/3);z.s.stop(t+z.rel*3+.05);z.extra.forEach(e=>{try{e.stop(t+z.rel*3)}catch(_){}})}catch(e){}
     if(!z.s.onended){const s=z.s;s.onended=()=>{const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)}}}
   function off(ch,n,T){let best=null;for(const z of vo)if(z.ch===ch&&z.n===n&&!z.off&&z.T<=T+.001&&(!best||z.T>best.T))best=z;if(best)rel(best,T)}
   function midi(ch,isOn,n,v,T){if(isOn)on(ch,n,v,T);else off(ch,n,T)}
   function clear(now){vo.slice().forEach(z=>{if(z.T>now+.002){try{z.s.stop()}catch(e){}z.extra.forEach(e=>{try{e.stop()}catch(_){}});const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)}else{z.off=null;z.rel=Math.min(z.rel,.25);rel(z,now)}})}
   function releaseAll(T){vo.slice().forEach(z=>rel(z,T||ctx().currentTime))}
-  function needed(){const B=ST.band||{},L=[];if(B.piano!==0)L.push('piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
+  function needed(){const B=ST.band||{},L=[];if(B.piano!==0)L.push(B.pianoSnd||'piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
   function prepare(){if(SND.mode==='midi'||!ST)return null;const L=needed().filter(k=>!ready(k));if(!L.length)return null;return Promise.all(L.map(load))}
   return{load,ready,midi,clear,releaseAll,leslie,prepare,needed,get org(){return org},organ}})();
 
