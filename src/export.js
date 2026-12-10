@@ -12,8 +12,8 @@ const EXP=(()=>{
     const sv={queue,genPos,genT,genBars,countLeft,jumpTo,ending,holding,holdFrom,segSwitch,SECP,VOX,ui,segNextIdx};
     const bars=[],extra=[];
     try{ui=()=>{};segNextIdx=()=>-1;
-      queue=[];genBars=[];genPos=nextPlayable(0);jumpTo=null;ending=false;holding=false;segSwitch=null;countLeft=opt.count?ST.countIn:0;genT=0;VOX={};
-      for(let guard=0;guard<4000;guard++){const t0=genT,isCount=countLeft>0,nb=genBars.length;
+      queue=[];genBars=[];genPos=nextPlayable(0);jumpTo=null;ending=false;holding=false;segSwitch=null;countLeft=opt.count?ST.countIn:0;introLeft=0;if(ST.intro>0){setupIntro();if(introLeft)countLeft=0}genT=0;VOX={};
+      for(let guard=0;guard<4000;guard++){const t0=genT,isCount=countLeft>0||introLeft>0,nb=genBars.length;
         if(!genNext())break;
         if(isCount)bars.push({t0,len:genT-t0,count:true});
         else if(genBars.length>nb){const b=genBars[genBars.length-1];bars.push({t0:b.t0,len:genT-b.t0,p:b.p})}

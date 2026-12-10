@@ -124,13 +124,14 @@ function voicing(c,prev,center,n4){let pcs=chordTones(c);if(!n4&&pcs.length>3&&/
   return best.v}
 function scaleNotes(sec,c,lo,hi){const sc=keyScale(sec,c),o=[];for(let n=lo;n<=hi;n++)if(sc.includes(((n%12)+12)%12))o.push(n);return o}
 const nearPc=(pc,center)=>{let n=center-6+((pc-(center-6))%12+12)%12;return n};
-function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||barTiming(p),bar=song.order[p],sec=secOf(bar),S=ST.secs[sec.n],B=ST.band;if(!S||S.drums==='skip')return[];
+function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||barTiming(p),bar=song.order[p],sec=secOf(bar),S=sec&&secS(sec,opt),B=ST.band,IN=opt.intro;if(!S||S.drums==='skip')return[];
   const sty=styleOf(),nS=sty.slots,bt=sty.beats,FX=FEELX(),kx={double:2,half:.5}[FX]||1,SH=song.short&&song.short[bar],nW=SH||nS;
   const W=i=>{const x=i*kx,a=Math.floor(x),f=x-a;return tm.T(a)+(f?f*(tm.T(a+1)-tm.T(a)):0)};
-  const nbP=nextPlayable(p+1),last=nbP>=song.order.length&&!opt.noEnd,nb=song.order[nbP];
-  const trans=(opt.seg?opt.seg==='fill':nbP<song.order.length)&&nb!=null&&secOf(nb)!==sec;
-  const span=sec.b-sec.a+1,kk=(bar-sec.a)/Math.max(1,span-1),dl=S.dyn==='cresc'?.78+kk*.22:S.dyn==='dim'?1-kk*.22:(DYN[S.dyn]||.9),fv={light:.88,normal:1,full:1.08}[S.feel]||1;
-  const ev=[],fr=opt.noEnd?null:tm.ferm,lastB=bt.filter(b=>b<nW).slice(-1)[0],cut=opt.cutAt!=null?opt.cutAt:fr?lastB:nW;
+  const nbP=IN?IN.to:nextPlayable(p+1),last=!IN&&nbP>=song.order.length&&!opt.noEnd,nb=song.order[nbP],lvl=vlv(S.feel);
+  const trans=IN?IN.last:(opt.seg?opt.seg==='fill':nbP<song.order.length)&&nb!=null&&secOf(nb)!==sec;
+  const EF=ENDON()&&!opt.noEnd&&!IN&&!opt.seg&&jumpTo==null?endFig(sty):null,preCut=EF&&!last&&/[xVH]/.test(EF.pre)&&nextPlayable(nbP+1)>=song.order.length?[...EF.pre].findIndex(c=>c!=='.'):-1;
+  const span=sec.b-sec.a+1,kk=(bar-sec.a)/Math.max(1,span-1),dl=S.dyn==='cresc'?.78+kk*.22:S.dyn==='dim'?1-kk*.22:(DYN[S.dyn]||.9),fv={light:.88,normal:1,full:1.08,max:1.12}[S.feel]||1;
+  const ev=[],fr=opt.noEnd?null:tm.ferm,lastB=bt.filter(b=>b<nW).slice(-1)[0],cut=opt.cutAt!=null?opt.cutAt:preCut>=0?preCut:fr?lastB:nW;
   const N=(tr,n,v,i,l)=>{const t=t0+W(i),len=Math.max(40,W(i+l)-W(i)-8);ev.push({t,v:v*dl*fv,len,slot:i,fn:(tt,vv,ll)=>note(BAND_CH[tr],Math.round(n),vv,tt,ll,tr)})};
   const NT=(tr,n,v,t,len)=>ev.push({t,v:v*dl*fv,len,fn:(tt,vv,ll)=>note(BAND_CH[tr],Math.round(n),vv,tt,ll,tr)});
   const cl=chordList0(bar),chAt=i=>{let c=cl.length?cl[0].c:null;cl.forEach(x=>{if(x.slot<=i)c=x.c});return c};
@@ -138,8 +139,17 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   const holdLen=fr?(fr.hold>0?(tm.T(nS)-tm.T(lastB))+fr.hold*tm.beat:60000):0;
   const RD=rdPhase(sty,(sty.bars||1)>1?(((bar-sec.a)%sty.bars)+sty.bars)%sty.bars:0);
   // Leslie: fast in full sections when on Auto
-  if(B.keys==='organ'&&S.keys==='on'&&B.keysOn!==0&&sndOn()){const fast=B.leslie==='fast'||(B.leslie==='auto'&&S.feel==='full');ev.push({t:t0,v:1,fn:tt=>{BND.organ();if(BND.org&&BND.org.fast!==fast)BND.leslie(fast,SYN.at(tt))}})}
+  if(B.keys==='organ'&&S.keys==='on'&&B.keysOn!==0&&sndOn()){const fast=B.leslie==='fast'||(B.leslie==='auto'&&lvl>=2);ev.push({t:t0,v:1,fn:tt=>{BND.organ();if(BND.org&&BND.org.fast!==fast)BND.leslie(fast,SYN.at(tt))}})}
   // ---- final bar of the song: one long chord ----
+  // ---- style ending: short hits, then the held last chord ----
+  const stabs=(fig,fc)=>{[...fig].forEach((ch,i)=>{if(ch==='.'||i>=nW)return;let c=chAt(i);if(!c)return;const H=ch==='H',len=H?Math.max(2400,tm.T(nS)-tm.T(i)+1200):Math.max(90,tm.s16*1.5);
+      if(ch==='V'){const f=fc||c,d=NOTES[(rootPc(f)-(ST.transpose||0)+7+120)%12];c=d+'7'}
+      const T=t0+tm.T(i);
+      if(B.piano!==0&&S.piano!=='off'){voicing(c,VOX.piano,64).forEach(n=>NT('piano',n,H?78:86,T,len));NT('piano',nearPc(bassPcOf(c),46),H?72:80,T,len)}
+      if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?69:66).forEach(n=>NT('keys',n,H?72:80,T,len));
+      if(H&&B.leadOn!==0&&S.lead!=='off')NT('lead',nearPc(rootPc(c),LEAD_C[B.lead]||76),72,T,len)})};
+  if(last&&EF){stabs(EF.fin,null);guide();return ev}
+  if(preCut>=0)stabs(EF.pre,(chordList0(nb)[0]||{}).c);
   if(last){const c=cl.length?cl[0].c:null;if(!c)return ev;const L=Math.max(2500,tm.T(nS)*1.3);
     if(B.piano!==0&&S.piano!=='off'){const v=voicing(c,VOX.piano,64);v.forEach(n=>NT('piano',n,74,t0,L));NT('piano',nearPc(rootPc(c),46),70,t0,L)}
     if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?69:66).forEach(n=>NT('keys',n,70,t0,L));
@@ -147,7 +157,8 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
     guide();return ev}
   // ---- piano and keys: patterns from the comping library (style) or the section override ----
   const ORGC=69;
-  const comp=(tr,over,ctr,baseV)=>{const P=compPat(sty,tr,over),nb=P.bars.length,str0=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'',pb=p>0?song.order[p-1]:null,pl=pb!=null?chordList0(pb):[],str=str0[0]==='5'&&(!pl.length||!cl.length||pl[pl.length-1].c!==cl[0].c)?'L'+str0.slice(1):str0;const k2=nW/nS; // alternating bass: a fifth on beat 1 plays the root when the chord just changed
+  const VS=sty.vars&&sty.vars[S.feel],styC=VS&&VS.dcomp?Object.assign({},sty,{dcomp:Object.assign({},sty.dcomp,VS.dcomp),comp:null}):sty;
+  const comp=(tr,over,ctr,baseV)=>{const P=compPat(styC,tr,over),nb=P.bars.length,str0=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'',pb=p>0?song.order[p-1]:null,pl=pb!=null?chordList0(pb):[],str=str0[0]==='5'&&(!pl.length||!cl.length||pl[pl.length-1].c!==cl[0].c)?'L'+str0.slice(1):str0;const k2=nW/nS; // alternating bass: a fifth on beat 1 plays the root when the chord just changed
     let H=[];for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;const s2=Math.round(i*k2);if(s2>=nW)continue;H.push({s:s2,ch})}
     if(P.play!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5')&&!H.some(h=>h.ch==='A'&&h.s<c&&c-h.s<=2))H.push({s:c,ch:'c'})});
     H.sort((x,y)=>x.s-y.s);const nextAfter=j=>{for(let q=j+1;q<H.length;q++)if(H[q].s>H[j].s)return H[q].s;return nW};let k=0;
@@ -157,7 +168,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
       if(h.ch==='L'||h.ch==='5'||h.ch==='X'||h.ch==='Y'){const rn=nearPc(bassPcOf(c),tr==='piano'?41:48),n5=(h.ch==='L'||h.ch==='X')?rn:rn+((chordTones(c)[2]-bassPcOf(c)+12)%12);N(tr,n5,baseV,h.s,Math.max(l,1.6));if(h.ch==='L'||h.ch==='5')return}
       const vc=voicing(c,VOX[tr],ctr);VOX[tr]=vc;
       if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];N(tr,seq[k%seq.length],v-4,h.s,Math.max(l,2));k++;return}
-      vc.forEach(n=>N(tr,n,v,h.s,l))});
+      vc.forEach(n=>N(tr,n,v,h.s,l));if(lvl>=3&&tr==='piano')N(tr,vc[vc.length-1]+12,v-8,h.s,l)});
     if(fr){const c=chAt(lastB);if(c)voicing(c,VOX[tr],ctr).forEach(n=>NT(tr,n,baseV,t0+W(lastB),holdLen))}};
   if(B.piano!==0&&S.piano&&S.piano!=='off'&&cl.length)comp('piano',S.piano==='auto'?null:S.piano,64,64);
   const keysOn=sty.keys==='on'?true:sty.keys==='off'?false:S.keys==='on';
