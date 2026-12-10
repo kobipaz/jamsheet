@@ -1258,7 +1258,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
     H.forEach((h,j)=>{if(h.s>=cut)return;let c=chAt(h.s);if(!c)return;const gap=Math.min(nextAfter(j),cut)-h.s;let l=P.len==='legato'?gap:Math.min(gap,1.6);
       const v=(h.ch==='C'||h.ch==='A'?baseV+8:h.ch==='c'?baseV-6:baseV);
       if(h.ch==='A'){const nx=cl.find(x=>x.slot>h.s&&x.slot<nW);const nc=nx?nx.c:(nbP<song.order.length&&song.order[nbP]!=null?((chordList0(song.order[nbP])[0]||{}).c):null);if(nc)c=nc;l=Math.max(l,gap+2)}
-      if(h.ch==='L'||h.ch==='5'||h.ch==='X'||h.ch==='Y'){const pc=(h.ch==='L'||h.ch==='X')?bassPcOf(c):chordTones(c)[2];N(tr,nearPc(pc,tr==='piano'?45:48),baseV,h.s,Math.max(l,1.6));if(h.ch==='L'||h.ch==='5')return}
+      if(h.ch==='L'||h.ch==='5'||h.ch==='X'||h.ch==='Y'){const rn=nearPc(bassPcOf(c),tr==='piano'?41:48),n5=(h.ch==='L'||h.ch==='X')?rn:rn+((chordTones(c)[2]-bassPcOf(c)+12)%12);N(tr,n5,baseV,h.s,Math.max(l,1.6));if(h.ch==='L'||h.ch==='5')return}
       const vc=voicing(c,VOX[tr],ctr);VOX[tr]=vc;
       if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];N(tr,seq[k%seq.length],v-4,h.s,Math.max(l,2));k++;return}
       vc.forEach(n=>N(tr,n,v,h.s,l))});
@@ -1357,8 +1357,8 @@ const COMP_LIB=[
   {id:'charleston',name:'Charleston',genre:'Jazz',slots:16,p:'C.....c.........',len:'short'},
   {id:'jazz2',name:'Jazz comp (2 bars)',genre:'Jazz',slots:16,p:'C.....c.........|....c.......c...',len:'short'},
   {id:'jazzballad',name:'Jazz ballad',genre:'Jazz',slots:16,p:'C.......c.......',len:'legato'},
-  {id:'bossa',name:'Bossa nova (guitar style: thumb on 1 and 3)',genre:'Latin',slots:16,p:'X...c...5.c...A.|L.c.....Y...c...',len:'short'},
-  {id:'bossa2',name:'Bossa nova (chords only)',genre:'Latin',slots:16,p:'c...c.....c...A.|..c.....c...c...',len:'short'},
+  {id:'bossa',name:'Bossa nova (bass 1, 2&, 3, 4&)',genre:'Latin',slots:16,p:'X...c.L.5.c...Y.|L.c...X.5...c.5.',len:'short'},
+  {id:'bossa2',name:'Bossa nova (chords only)',genre:'Latin',slots:16,p:'c...c.....c...c.|..c...c.....c...',len:'short'},
   {id:'bossaold',name:'Bossa – busy 16ths',genre:'Latin',slots:16,p:'C..c..c...c..c..|..c..c..c..c....',len:'short'},
   {id:'samba',name:'Samba (2 bars)',genre:'Latin',slots:16,p:'C.c..c.c.c..c.c.|.c.c..c.c.c..c.c',len:'short'},
   {id:'montuno',name:'Salsa montuno (2 bars)',genre:'Latin',slots:16,p:'C.c.c.c.c.c.c.c.|c.c.c.c.c.c.c.c.',play:'arp',len:'short'},
@@ -1407,7 +1407,7 @@ function pianoLine(r,chs){const tr=(ST&&ST.transpose)||0,P=compPat(r,'piano'),nS
     for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;H.push({s:i,ch})}
     H.forEach((h,j)=>{const nx=j+1<H.length?H[j+1].s:nS,gap=nx-h.s,shortL=nS>=12?2:1,d=P.len==='legato'||P.play==='arp'?gap:Math.min(gap,shortL);let ms,staff;
       const cc=h.ch==='A'?chs[(b+1)%chs.length]:c;
-      if('L5XY'.includes(h.ch)){let pc;try{pc=(h.ch==='L'||h.ch==='X')?bassPcOf(c):chordTones(c)[2]}catch(e){return}out.push({s:b*nS+h.s,d:Math.min(4,(H.slice(j+1).find(q=>'L5XY'.includes(q.ch))||{s:nS}).s-h.s),staff:'b',kind:h.ch,chord:c,notes:[nearPc(pc,45)-tr].map(m=>({midi:m,sp:sp(m,c)}))});if(h.ch==='L'||h.ch==='5')return}
+      if('L5XY'.includes(h.ch)){let m;try{const rn=nearPc(bassPcOf(c),41);m=(h.ch==='L'||h.ch==='X')?rn:rn+((chordTones(c)[2]-bassPcOf(c)+12)%12)}catch(e){return}out.push({s:b*nS+h.s,d:Math.min(6,(H.slice(j+1).find(q=>'L5XY'.includes(q.ch))||{s:nS}).s-h.s),staff:'b',kind:h.ch,chord:c,notes:[m-tr].map(m=>({midi:m,sp:sp(m,c)}))});if(h.ch==='L'||h.ch==='5')return}
       {const c=cc;let vc;try{vc=voicing(c,prev,64)}catch(e){return}prev=vc;vc=vc.map(x=>x-tr);
         if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];ms=[seq[k2%seq.length]];k2++}else ms=vc;staff=ms[0]<57&&ms.length===1?'b':'t';
       out.push({s:b*nS+h.s,d:h.ch==='A'?gap:d,staff,kind:h.ch==='A'?'C':h.ch,chord:c,notes:ms.map(m=>({midi:m,sp:sp(m,c)}))})}})}
@@ -1442,7 +1442,7 @@ function drawPianoNotation(r,box,pl,opt){opt=opt||{};const nS1=r.slots,NB=pl.bar
     const notes=[];
     keys.forEach((s,k)=>{const barEnd=(Math.floor(s/nS1)+1)*nS1,nx=Math.min(k+1<keys.length?keys[k+1]:nS,barEnd),gap=Math.min(nx-s,Math.max(1,ons[s].d)),rel=s%nS1;let d;
       const gi=groups.findIndex(([a,b])=>s>=a&&s<b),[ga,gb]=groups[gi];
-      if(!isEighthMeter&&s===ga&&gap>=8&&nS1===16&&(rel===0||rel===8)){d=gap>=16&&rel===0?16:gap>=12&&rel===0?12:8}
+      if(!isEighthMeter&&nS1===16&&rel%8===0&&gap>=6&&gap<8)d=6;else if(!isEighthMeter&&s===ga&&gap>=8&&nS1===16&&(rel===0||rel===8)){d=gap>=16&&rel===0?16:gap>=12&&rel===0?12:8}
       else if(!isEighthMeter&&s===ga&&gap>=8&&nS1===12&&rel===0){d=gap>=12?12:8}
       else{const lim=gb-s;const gg=Math.min(gap,lim);d=gg>=6&&(gb-ga)>=6&&s===ga?6:gg>=4&&(s-ga)%4===0?4:gg>=3?3:gg>=2?2:1}
       notes.push({s,d,e:ons[s],g:gi});if(d<nx-s)fillRest(s+d,nx)});
