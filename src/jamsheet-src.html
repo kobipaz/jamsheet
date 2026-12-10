@@ -654,7 +654,7 @@ const SONGS=[
   marks:{2:'𝄋',26:'‖:',30:'1.',33:':‖',34:'2.',36:'⊕',37:'D.S.-al-Coda',38:'⊕',41:'(Vocalisa)',91:'‖:',94:':‖',97:'(Drums)'},
   order:[1,...R(2,33),...R(26,29),...R(34,37),...R(2,29),...R(34,36),...R(38,94),...R(91,100)],ferm:[78,100],
   def:{Pickup:{drums:'off',perc:'off',bass:'off'},A:{back:'rim',cym:'hh'},B:{back:'rim',cym:'hh'},C:{back:'snare',cym:'hh',feel:'full'},Coda:{back:'snare'},'Interlude 1':{back:'rim',feel:'light'},'Interlude 2':{back:'rim',feel:'light'},D:{back:'rim'},E:{back:'snare',feel:'full'},Outro:{back:'snare',fill:'none'}}},
- {id:'tsel',title:'צל ומי באר',style:'maqsum',bpm:123,meter:'4/4',key:'Dm',ton:2,minor:true,transpose:0,pdf:'tsel',countIn:1,
+ {id:'tsel',title:'צל ומי באר',style:'israfolk',bpm:123,meter:'4/4',key:'Dm',ton:2,minor:true,transpose:0,pdf:'tsel',countIn:1,
   bars:{1:'Dm',2:'Gm/D',3:'Dm',4:'Gm/D',5:'Dm',6:'Gm',7:'Dm',8:'E7(b9) A7@3',9:'Dm',10:'Em7b5 A7@3',
    11:'Dm',12:'Gm Em7b5@3',13:'Dm',14:'Gm Em7b5@3',15:'Dm',16:'C Bb@3',17:'E7',18:'A',
    19:'Dm',20:'Gm Gm/F@4',21:'Em7b5',22:'Bb7(#11) Bb@3 Bb/A@4',23:'Gm',24:'Dm/A A@3',25:'Dm',26:'Em7b5 A7@3',27:'Bb7 A7@3',28:'Dm',29:'D7',
@@ -665,7 +665,7 @@ const SONGS=[
   secs:[{n:'Intro',a:1,b:10},{n:'A',a:11,b:18},{n:'B',a:19,b:29},{n:'C',a:30,b:37},{n:'D',a:38,b:47},{n:'Interlude',a:48,b:53},{n:'Coda',a:54,b:59},{n:'Outro',a:60,b:63}],
   marks:{11:'𝄋 ‖:',24:'1.',26:':‖',27:'2.',30:'‖:',42:'1.',45:':‖',46:'2.',47:'⊕',53:'D.S. al Coda',54:'⊕'},
   order:[...R(1,26),...R(11,23),...R(27,45),...R(30,41),46,47,...R(48,53),...R(11,23),...R(27,41),46,47,...R(54,63)],ferm:[63],
-  def:{Intro:{back:'rim',cym:'hh',feel:'light',fill:'pickup'},A:{back:'rim',cym:'hh'},B:{back:'rim',cym:'hh'},C:{back:'snare',cym:'ride'},D:{back:'snare',cym:'ride',feel:'full'},Interlude:{back:'rim',cym:'hh',feel:'light'},Coda:{back:'rim',cym:'hh',feel:'light'},Outro:{back:'snare',cym:'ride',fill:'none'}}},
+  def:{Intro:{back:'rim',cym:'hh',feel:'light',perc:'light',fill:'none'},A:{back:'rim',cym:'hh',perc:'light'},B:{back:'rim',cym:'hh',perc:'light'},C:{back:'snare',cym:'hh',perc:'light'},D:{back:'snare',cym:'ride',perc:'on',feel:'full'},Interlude:{back:'rim',cym:'hh',perc:'light',feel:'light'},Coda:{back:'rim',cym:'hh',perc:'light',feel:'light'},Outro:{back:'rim',cym:'hh',perc:'light',feel:'light',fill:'none'}}},
 ];
 {let TT={};try{TT=JSON.parse(localStorage.getItem('gd6_titles'))||{}}catch(e){}SONGS.forEach(s=>{s.origTitle=s.title;if(TT[s.id])s.title=TT[s.id]})}
 // ================= rhythm library (data) =================
@@ -838,6 +838,7 @@ const H8='x.m. x.m. x.m. x.m.',H16='xsms xsms xsms xsms';
  {id:'motown',name:'Motown / soul',genre:'Blues & Soul',meter:'4/4',kit:48,perc:'light',d:[['kick','x... ..x. x... ....'],['back','x... x... x... x...'],['cym',H8]],p:[[54,'.... x... .... x...']],b:'R... ..R. 5... 8.A.'},
  {id:'gospel',name:'Gospel 12/8 ballad',genre:'Blues & Soul',meter:'12/8',group:'3+3+3+3',kit:40,d:[['kick','x..... ....s. x..... ......'],['back','...... x..... ...... x.....'],['cym','x.m.m. x.m.m. x.m.m. x.m.m.']],b:'R..... ....5. R..... A.....'},
  // ---- Country & Folk ----
+ {id:'israfolk',name:'Israeli folk – guitar strum (8ths)',genre:'Country & Folk',meter:'4/4',kit:7,perc:'light',desc:'Soft folk-pop in 8ths, like two strummed acoustic guitars: rim on 2 and 4, shaker 8ths, bass anticipating beat 3',d:[['kick','x... .... x... ....'],['kick:notlight','.... ..s. .... ....'],['back','.... x... .... x...'],['cym','x.s. m.s. x.s. m.s.']],p:[[70,'xsms xsms xsms xsms'],[54,'.... m... .... m...']],b:'R... ..5. R... ..A.'},
  {id:'twostep',name:'Country two-beat',genre:'Country & Folk',meter:'4/4',kit:37,d:[['kick','x... .... x... ....'],['back','.... x... .... x...'],['cym',H8]],b:'R... .... 5... ....'},
  {id:'train',name:'Country train beat',genre:'Country & Folk',meter:'4/4',kit:7,d:[['kick','x... .... x... ....'],['38','gsgs xsgs gsgs xsgs']],b:'R... .... 5... ....'},
  {id:'folk68',name:'Folk 6/8 (jig feel)',genre:'Country & Folk',meter:'6/8',group:'3+3',kit:37,perc:'light',d:[['kick','x..... x.....'],['back','..s.s. ..s.s.'],['cym','x.m.m. x.m.m.']],p:[[54,'x.s.s. x.s.s.']],b:'R..... 5.....'},
@@ -944,7 +945,7 @@ function segOf(i){return i>=0&&i<show.length-1?(SEG[segKey(i)]||'off'):'off'}
 function segNextIdx(){if(show[showSel]!==song.id)return -1;return segOf(showSel)!=='off'?showSel+1:-1}
 let segSwitch=null;
 function migInst(o){if(o&&o.inst){const m={drums:['on','off'],perc:['off','on'],both:['on','light'],none:['off','off'],skip:['skip','off']}[o.inst]||['on','off'];if(o.drums==null)o.drums=m[0];if(o.perc==null)o.perc=m[1];delete o.inst}return o}
-function songState(s){const st=LS.get('song_'+s.id,{});if(s.bars){s.origBars=s.origBars||Object.assign({},s.bars);s.bars=Object.assign({},s.origBars,st.chfix||{})}
+function songState(s){const st=LS.get('song_'+s.id,{});if(!st.m232){if(s.id==='tsel'&&(!st.style||st.style==='maqsum')){delete st.style;delete st.kit;delete st.secs;delete st.band}st.m232=1}if(s.bars){s.origBars=s.origBars||Object.assign({},s.bars);s.bars=Object.assign({},s.origBars,st.chfix||{})}
   if((st.v||6)<7){if(st.style==='karsilamas'&&s.style==='greek98')delete st.style;delete st.tmap;st.v=7}
   const pdef=STYLEPERC[st.style||s.style]||'off';
   const secs={};s.secs.forEach((x,i)=>{const d=migInst(Object.assign({},(s.def||{})[x.n]||{}));if(d.perc==null&&d.drums!=='skip'&&!(i===0&&/intro/i.test(x.n)))d.perc=pdef;
