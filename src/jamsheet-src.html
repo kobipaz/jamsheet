@@ -393,7 +393,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.5</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v23.6</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1026,14 +1026,19 @@ const SYN=(()=>{
   function impulse(sec){const r=ctx.sampleRate,n=Math.floor(r*sec),ib=ctx.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}return ib}
   function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-    ctx=new AC({latencyHint:'interactive'});comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.15;
+    ctx=new AC({latencyHint:'interactive'});graph();route();loadAll()}
+  function graph(){comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.15;
     out=ctx.createGain();out.gain.value=.9;out.connect(comp);master=ctx.createGain();comp.connect(master);
-    ['drums','bass','piano','keys','lead','guide','click'].forEach(k=>{bus[k]=ctx.createGain();tone[k]=ctx.createBiquadFilter();tone[k].type='highshelf';tone[k].frequency.value=2200;tone[k].gain.value=0;post[k]=ctx.createGain();bus[k].connect(tone[k]);tone[k].connect(post[k])});route();
+    ['drums','bass','piano','keys','lead','guide','click'].forEach(k=>{bus[k]=ctx.createGain();tone[k]=ctx.createBiquadFilter();tone[k].type='highshelf';tone[k].frequency.value=2200;tone[k].gain.value=0;post[k]=ctx.createGain();bus[k].connect(tone[k]);tone[k].connect(post[k]);post[k].connect(out)});
     const cv=ctx.createConvolver();cv.buffer=impulse(1.3);revIn=ctx.createGain();revIn.gain.value=1;const rg=ctx.createGain();rg.gain.value=.22;revIn.connect(cv);cv.connect(rg);rg.connect(out);
-    bwet=ctx.createGain();bwet.gain.value=0;post.bass.connect(bwet);bwet.connect(revIn);applyFx();
-    loadAll()}
+    bwet=ctx.createGain();bwet.gain.value=0;post.bass.connect(bwet);bwet.connect(revIn);applyFx()}
   // per-instrument tone (bright/dark) and space (reverb) from the Instruments panels
   function applyFx(){if(!ctx)return;const F=IFX();['piano','bass'].forEach(k=>{const t=F[k].tone||0;tone[k].gain.setTargetAtTime(t<0?t*.15:t*.1,ctx.currentTime,.03)});bwet.gain.setTargetAtTime(F.bass.space/100*.4,ctx.currentTime,.03)}
+  // Export: point the engine at an OfflineAudioContext for a moment (times in ms from the song start), then back to the live one.
+  let offT=null,saved=null;
+  function swap(oc,lead){if(oc){if(saved)return;saved={ctx,out,comp,revIn,master,merger,bwet,bus:Object.assign({},bus),tone:Object.assign({},tone),post:Object.assign({},post),voices:voices.splice(0),hhV:hhV.splice(0),bassV};bassV=null;merger=null;
+      ctx=oc;offT=lead||0;graph();master.connect(ctx.destination)}
+    else if(saved){({ctx,out,comp,revIn,master,merger,bwet}=saved);Object.assign(bus,saved.bus);Object.assign(tone,saved.tone);Object.assign(post,saved.post);voices.length=0;voices.push(...saved.voices);hhV.length=0;hhV.push(...saved.hhV);bassV=saved.bassV;saved=null;offT=null}}
   function loadAll(){const ps=[];for(let n=35;n<=81;n++){ps.push(decode('d'+n));ps.push(decode('d'+n+'s'))}
     ['dk_doum1','dk_doum2','dk_tek1','dk_tek2','dk_ka1','dk_ka2','riq_hit1','riq_hit2'].forEach(k=>ps.push(decode(k)));
     ready=Promise.all(ps).then(()=>loadBass());return ready}
@@ -1051,7 +1056,7 @@ const SYN=(()=>{
       if(merger&&j>0&&j<pairs){const sp=ctx.createChannelSplitter(2);const st=ctx.createStereoPanner?ctx.createStereoPanner():null;b.connect(sp);sp.connect(merger,0,2*j);sp.connect(merger,1,2*j+1)}else b.connect(out)})}
   function unlock(){init();if(!ctx)return;if(ctx.state!=='running')ctx.resume();
     const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}
-  function at(t){const now=ctx.currentTime;if(t==null)return now;let ct;
+  function at(t){if(offT!=null)return t==null?offT:offT+t/1000;const now=ctx.currentTime;if(t==null)return now;let ct;
     if(ctx.getOutputTimestamp){const ts=ctx.getOutputTimestamp();if(ts.performanceTime>0){ct=ts.contextTime+(t-ts.performanceTime)/1000+(ctx.outputLatency?0:.03)}}
     if(ct==null)ct=now+(t-performance.now())/1000;return Math.max(now+.005,ct)}
   function play(x,T,g,pan,wet,rate){const s=ctx.createBufferSource();s.buffer=x.b;if(rate)s.playbackRate.value=rate;const ga=ctx.createGain();ga.gain.value=g;
@@ -1071,14 +1076,14 @@ const SYN=(()=>{
     const p=progOf();let base=Math.max(24,Math.min(72,24+4*Math.round((n-24)/4)));const x=get('b'+p+'_'+base);if(!x){loadBass();return}
     play.dest=bus.bass;bassV=play(x,T,g,0,0,Math.pow(2,(n-base)/12));play.dest=null;bassV.n=n;bassV.mute=pr==='mute'}
   function bassOff(n,T){if(bassV&&bassV.n===n||bassV&&BASS_PROG[ST.tone]==='sine'){fade(bassV,T,bassV.mute?.025:.05);bassV=null}}
-  function midi(bytes,t){if(!ctx||ctx.state!=='running')return;const st=bytes[0]>>4,ch=bytes[0]&15,n=bytes[1],v=bytes[2];
+  function midi(bytes,t){if(!ctx||(ctx.state!=='running'&&offT==null))return;const st=bytes[0]>>4,ch=bytes[0]&15,n=bytes[1],v=bytes[2];
     if(st===12){if(ch===bch())loadBass();return}
     if(st!==9&&st!==8)return;const T=at(t);
     if(ch<4&&ch!==bch()&&ch!==dch()){BND.midi(ch,st===9&&v>0,n,v,T);return}
     if(ch===bch()){if(st===9&&v>0)bassOn(n,v,T);else bassOff(n,T);return}
     if(st===9&&v>0)drum(n,v,T)}
   function clear(){if(!ctx)return;const now=ctx.currentTime;BND.clear(now);voices.slice().forEach(v=>{if(v.T>now+.002){try{v.s.stop()}catch(e){}}else if(v===bassV)fade(v,now,.03)});bassV=null}
-  return{init,unlock,midi,clear,loadBass,route,applyFx,maxOut,at,b64,bus,get rev(){return revIn},get state(){return ctx?ctx.state:'off'},get ctx(){return ctx},ready:()=>ready}})();
+  return{init,unlock,midi,clear,loadBass,swap,route,applyFx,maxOut,at,b64,bus,get rev(){return revIn},get state(){return ctx?ctx.state:'off'},get ctx(){return ctx},ready:()=>ready}})();
 function sndOn(){return SND.mode!=='midi'}
 function refreshSndStat(){const s=$('midiStat');if(!s)return;if(SND.mode==='builtin'){s.textContent='🔊 Built-in sounds';s.className='pill ok'}else if(SND.mode==='both'&&out){s.textContent='🔊 Built-in + '+out.name}}
 ['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn())SYN.unlock()},{capture:true,passive:true}));
@@ -1495,6 +1500,7 @@ function stop(final){
   clearInterval(timer);uiTimers.forEach(clearTimeout);uiTimers=[];playing=false;countHide();segSwitch=null;ending=false;holding=false;setHoldUI(false);jumpTo=null;queue=[];markCue();
   SYN.clear();if(out){try{out.clear&&out.clear()}catch(e){}for(const c of[dch(),bch()])for(let n=23;n<=88;n++)send([0x80|c,n,0])}
   $('stopBtn').textContent='■ Stop';$('goBtn').disabled=false;$('stopBtn').disabled=true;$('nowBtn').disabled=true;showPos(-1)}
+/*EXPORT*/
 $('goBtn').onclick=()=>holding?cont():start(false);$('stopBtn').onclick=()=>stop();$('nowBtn').onclick=()=>stop(true);$('topBtn').onclick=()=>start(true);
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
   if(e.code==='Space'){e.preventDefault();holding?cont():playing?stop():start(false)}
