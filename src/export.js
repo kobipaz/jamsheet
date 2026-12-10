@@ -2,10 +2,10 @@
 // The song is generated the same way it plays live (same events, same mixer), but faster than real time:
 // audio is rendered in an OfflineAudioContext, MIDI is written as a Standard MIDI File (format 1).
 const EXP=(()=>{
-  const TRK=['drums','bass','piano','keys','lead','guide','click'];
-  const TRN={drums:'Drums',bass:'Bass',piano:'Piano',keys:'Keys',lead:'Melodic',guide:'Guide',click:'Click'};
+  const TRK=['drums','bass','piano','keys','guitar','lead','guide','click'];
+  const TRN={drums:'Drums',bass:'Bass',piano:'Piano',keys:'Keys',guitar:'Guitar',lead:'Melodic',guide:'Guide',click:'Click'};
   const SR=44100,LEAD=0,TAIL=3;
-  const trackOf=(bytes,grp)=>{const ch=bytes[0]&15;if(grp==='click')return'click';if(ch===dch())return'drums';if(ch===bch())return'bass';if(ch<4)return CH_TRACK[ch];return'drums'};
+  const trackOf=(bytes,grp)=>{const ch=bytes[0]&15;if(grp==='click')return'click';if(ch===dch())return'drums';if(ch===bch())return'bass';if(ch<5)return CH_TRACK[ch];return'drums'};
 
   // ---------- 1. generate every event of the song (no sound, no UI) ----------
   function plan(opt){
