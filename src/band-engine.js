@@ -149,11 +149,12 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   const ORGC=69;
   const comp=(tr,over,ctr,baseV)=>{const P=compPat(sty,tr,over),nb=P.bars.length,str=P.bars[(((bar-sec.a)%nb)+nb)%nb]||'';const k2=nW/nS;
     let H=[];for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;const s2=Math.round(i*k2);if(s2>=nW)continue;H.push({s:s2,ch})}
-    if(P.play!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5'))H.push({s:c,ch:'c'})});
+    if(P.play!=='arp')changes.forEach(c=>{if(!H.some(h=>h.s===c&&h.ch!=='L'&&h.ch!=='5')&&!H.some(h=>h.ch==='A'&&h.s<c&&c-h.s<=2))H.push({s:c,ch:'c'})});
     H.sort((x,y)=>x.s-y.s);const nextAfter=j=>{for(let q=j+1;q<H.length;q++)if(H[q].s>H[j].s)return H[q].s;return nW};let k=0;
-    H.forEach((h,j)=>{if(h.s>=cut)return;const c=chAt(h.s);if(!c)return;const gap=Math.min(nextAfter(j),cut)-h.s,l=P.len==='legato'?gap:Math.min(gap,1.6);
-      const v=(h.ch==='C'?baseV+8:h.ch==='c'?baseV-6:baseV);
-      if(h.ch==='L'||h.ch==='5'){const pc=h.ch==='L'?bassPcOf(c):chordTones(c)[2];N(tr,nearPc(pc,tr==='piano'?45:48),baseV,h.s,Math.max(l,1.6));return}
+    H.forEach((h,j)=>{if(h.s>=cut)return;let c=chAt(h.s);if(!c)return;const gap=Math.min(nextAfter(j),cut)-h.s;let l=P.len==='legato'?gap:Math.min(gap,1.6);
+      const v=(h.ch==='C'||h.ch==='A'?baseV+8:h.ch==='c'?baseV-6:baseV);
+      if(h.ch==='A'){const nx=cl.find(x=>x.slot>h.s&&x.slot<nW);const nc=nx?nx.c:(nbP<song.order.length&&song.order[nbP]!=null?((chordList0(song.order[nbP])[0]||{}).c):null);if(nc)c=nc;l=Math.max(l,gap+2)}
+      if(h.ch==='L'||h.ch==='5'||h.ch==='X'||h.ch==='Y'){const pc=(h.ch==='L'||h.ch==='X')?bassPcOf(c):chordTones(c)[2];N(tr,nearPc(pc,tr==='piano'?45:48),baseV,h.s,Math.max(l,1.6));if(h.ch==='L'||h.ch==='5')return}
       const vc=voicing(c,VOX[tr],ctr);VOX[tr]=vc;
       if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];N(tr,seq[k%seq.length],v-4,h.s,Math.max(l,2));k++;return}
       vc.forEach(n=>N(tr,n,v,h.s,l))});
@@ -252,7 +253,9 @@ const COMP_LIB=[
   {id:'charleston',name:'Charleston',genre:'Jazz',slots:16,p:'C.....c.........',len:'short'},
   {id:'jazz2',name:'Jazz comp (2 bars)',genre:'Jazz',slots:16,p:'C.....c.........|....c.......c...',len:'short'},
   {id:'jazzballad',name:'Jazz ballad',genre:'Jazz',slots:16,p:'C.......c.......',len:'legato'},
-  {id:'bossa',name:'Bossa nova (2 bars)',genre:'Latin',slots:16,p:'C..c..c...c..c..|..c..c..c..c....',len:'short'},
+  {id:'bossa',name:'Bossa nova (guitar style: thumb on 1 and 3)',genre:'Latin',slots:16,p:'X...c...5.c...A.|L.c.....Y...c...',len:'short'},
+  {id:'bossa2',name:'Bossa nova (chords only)',genre:'Latin',slots:16,p:'c...c.....c...A.|..c.....c...c...',len:'short'},
+  {id:'bossaold',name:'Bossa – busy 16ths',genre:'Latin',slots:16,p:'C..c..c...c..c..|..c..c..c..c....',len:'short'},
   {id:'samba',name:'Samba (2 bars)',genre:'Latin',slots:16,p:'C.c..c.c.c..c.c.|.c.c..c.c.c..c.c',len:'short'},
   {id:'montuno',name:'Salsa montuno (2 bars)',genre:'Latin',slots:16,p:'C.c.c.c.c.c.c.c.|c.c.c.c.c.c.c.c.',play:'arp',len:'short'},
   {id:'chacha',name:'Cha-cha',genre:'Latin',slots:16,p:'C...c...C...c.c.',len:'short'},
@@ -299,10 +302,11 @@ function pianoLine(r,chs){const tr=(ST&&ST.transpose)||0,P=compPat(r,'piano'),nS
   for(let b=0;b<NB;b++){const c=chs[b%chs.length],str=P.bars[b%P.bars.length]||'',H=[];
     for(let i=0;i<Math.min(str.length,nS);i++){const ch=str[i];if(ch==='.'||ch===' '||ch==='-')continue;H.push({s:i,ch})}
     H.forEach((h,j)=>{const nx=j+1<H.length?H[j+1].s:nS,gap=nx-h.s,shortL=nS>=12?2:1,d=P.len==='legato'||P.play==='arp'?gap:Math.min(gap,shortL);let ms,staff;
-      if(h.ch==='L'||h.ch==='5'){let pc;try{pc=h.ch==='L'?bassPcOf(c):chordTones(c)[2]}catch(e){return}ms=[nearPc(pc,45)-tr];staff='b'}
-      else{let vc;try{vc=voicing(c,prev,64)}catch(e){return}prev=vc;vc=vc.map(x=>x-tr);
-        if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];ms=[seq[k2%seq.length]];k2++}else ms=vc;staff=ms[0]<57&&ms.length===1?'b':'t'}
-      out.push({s:b*nS+h.s,d,staff,kind:h.ch,chord:c,notes:ms.map(m=>({midi:m,sp:sp(m,c)}))})})}
+      const cc=h.ch==='A'?chs[(b+1)%chs.length]:c;
+      if('L5XY'.includes(h.ch)){let pc;try{pc=(h.ch==='L'||h.ch==='X')?bassPcOf(c):chordTones(c)[2]}catch(e){return}out.push({s:b*nS+h.s,d:Math.min(4,(H.slice(j+1).find(q=>'L5XY'.includes(q.ch))||{s:nS}).s-h.s),staff:'b',kind:h.ch,chord:c,notes:[nearPc(pc,45)-tr].map(m=>({midi:m,sp:sp(m,c)}))});if(h.ch==='L'||h.ch==='5')return}
+      {const c=cc;let vc;try{vc=voicing(c,prev,64)}catch(e){return}prev=vc;vc=vc.map(x=>x-tr);
+        if(P.play==='arp'){const seq=[vc[0]-12,vc[0],vc[1],vc[2],vc[vc.length-1]+(vc.length>3?0:12),vc[2],vc[1],vc[0]];ms=[seq[k2%seq.length]];k2++}else ms=vc;staff=ms[0]<57&&ms.length===1?'b':'t';
+      out.push({s:b*nS+h.s,d:h.ch==='A'?gap:d,staff,kind:h.ch==='A'?'C':h.ch,chord:c,notes:ms.map(m=>({midi:m,sp:sp(m,c)}))})}})}
   return{line:out,bars:NB,name:(compById(P.id)||{}).name||'My pattern'}}
 function drawPianoNotation(r,box,pl,opt){opt=opt||{};const nS1=r.slots,NB=pl.bars,nS=nS1*NB,bt1=r.beats,bt=[].concat(...Array.from({length:NB},(_,k)=>bt1.map(b=>b+k*nS1)));
   const sp=10,U=sp/250,FS=4*sp,ink='#111';
@@ -362,8 +366,8 @@ function drawPianoNotation(r,box,pl,opt){opt=opt||{};const nS1=r.slots,NB=pl.bar
 
 // ---------- Styles screen: Piano & keys card ----------
 function buildCompCard(r,save){const box=$('compCard');if(!box)return;const nS=r.slots,bt=r.beats;r.comp=r.comp||{};
-  const SYM={C:'●',c:'•',L:'B',5:'5'};
-  let h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b class="mname">Piano &amp; keys</b><span class="hint" style="flex:1">What the piano and the keys (organ / strings) play in this style. Pick a ready pattern from the library or click the boxes to make your own. ● chord accent · • soft chord (Shift-click) · B bass note with the left hand (Alt-click, again = 5th).</span>'+
+  const SYM={C:'●',c:'•',L:'B',5:'5',X:'B●',Y:'5●',A:'→●'};
+  let h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b class="mname">Piano &amp; keys</b><span class="hint" style="flex:1">What the piano and the keys (organ / strings) play in this style. Pick a ready pattern from the library or click the boxes to make your own. ● chord accent · • soft chord (Shift-click) · B bass note with the left hand (Alt-click; again = 5th, then bass + chord). → anticipation: the next chord played early (Shift-click twice).</span>'+
     '<label title="Hear the keys too when you press ▶ Preview">Keys in preview <input type="checkbox" id="pvKeys" '+(LS.get('pvKeys',true)?'checked':'')+'></label></div>';
   ['piano','keys'].forEach(tr=>{const P=compPat(r,tr),o=r.comp[tr]||{};const lib=COMP_LIB.filter(c=>compFits(c,r));
     h+='<div class="comprow"><div class="compctl"><b>'+(tr==='piano'?'Piano':'Keys')+'</b><select data-t="'+tr+'" class="cpLib">'+(P.id==='custom'?'<option value="custom" selected>My pattern (edited)</option>':'')+
@@ -373,7 +377,7 @@ function buildCompCard(r,save){const box=$('compCard');if(!box)return;const nS=r
       (tr==='keys'?'<select id="cpKeysOn" title="Keys in songs that use this style"><option value="">Keys: per song part</option><option value="on"'+(r.keys==='on'?' selected':'')+'>Keys: always on</option><option value="off"'+(r.keys==='off'?' selected':'')+'>Keys: always off</option></select>':'')+
       '<button data-t="'+tr+'" class="cpBars">'+(P.bars.length>1?'− 2nd bar':'＋ 2nd bar')+'</button>'+(P.id==='custom'?'<button data-t="'+tr+'" class="cpReset" title="Back to the pattern chosen for this style">↺ Default</button>':'')+'</div>'+
       '<table class="grid"><tr>'+P.bars.map((bs,k)=>(k?'<td class="bargap"></td>':'')+Array.from({length:nS},(_,i)=>(i&&bt.includes(i)?'<td class="gap"></td>':'')+'<th>'+(bt.includes(i)?(bt.indexOf(i)+1):'')+'</th>').join('')).join('')+'</tr><tr>'+
-      P.bars.map((bs,k)=>(k?'<td class="bargap"></td>':'')+Array.from({length:nS},(_,i)=>{const ch=bs[i]||'.';return (i&&bt.includes(i)?'<td class="gap"></td>':'')+'<td><div class="c cp '+(bt.includes(i)?'bt ':'')+(ch==='C'?'v3':ch==='c'?'v2':ch==='L'||ch==='5'?'v1':'')+'" data-t="'+tr+'" data-k="'+k+'" data-i="'+i+'">'+(SYM[ch]||'')+'</div></td>'}).join('')).join('')+'</tr></table></div>'});
+      P.bars.map((bs,k)=>(k?'<td class="bargap"></td>':'')+Array.from({length:nS},(_,i)=>{const ch=bs[i]||'.';return (i&&bt.includes(i)?'<td class="gap"></td>':'')+'<td><div class="c cp '+(bt.includes(i)?'bt ':'')+(ch==='C'||ch==='A'?'v3':ch==='c'||ch==='X'||ch==='Y'?'v2':ch==='L'||ch==='5'?'v1':'')+'" data-t="'+tr+'" data-k="'+k+'" data-i="'+i+'">'+(SYM[ch]||'')+'</div></td>'}).join('')).join('')+'</tr></table></div>'});
   box.innerHTML=h;
   const own=tr=>{const P=compPat(r,tr);r.comp[tr]={steps:P.bars.map(b=>b.padEnd(nS,'.').slice(0,nS)).join('|'),len:P.len,play:P.play};return r.comp[tr]};
   box.querySelectorAll('.cpLib').forEach(e=>e.onchange=()=>{if(e.value==='custom')return;r.comp[e.dataset.t]={lib:e.value};if(e.dataset.t==='piano')delete r.piano;save()});
@@ -384,7 +388,7 @@ function buildCompCard(r,save){const box=$('compCard');if(!box)return;const nS=r
   if($('cpKeysOn'))$('cpKeysOn').onchange=()=>{r.keys=$('cpKeysOn').value;save()};
   $('pvKeys').onchange=()=>LS.set('pvKeys',$('pvKeys').checked);
   box.querySelectorAll('.cp').forEach(c=>{c.onclick=e=>{const t=c.dataset.t,k=+c.dataset.k,i=+c.dataset.i,o=own(t),b=o.steps.split('|'),a=b[k].split(''),cur=a[i];
-      a[i]=e.altKey?(cur==='L'?'5':cur==='5'?'.':'L'):e.shiftKey?(cur==='c'?'.':'c'):(cur==='.'?'C':'.');b[k]=a.join('');o.steps=b.join('|');save()};
+      a[i]=e.altKey?({L:'5',5:'X',X:'Y',Y:'.'}[cur]||'L'):e.shiftKey?({c:'A',A:'.'}[cur]||'c'):(cur==='.'?'C':'.');b[k]=a.join('');o.steps=b.join('|');save()};
     c.oncontextmenu=e=>{e.preventDefault();const t=c.dataset.t,k=+c.dataset.k,i=+c.dataset.i,o=own(t),b=o.steps.split('|'),a=b[k].split('');a[i]='.';b[k]=a.join('');o.steps=b.join('|');save()}})}
 
 // ---------- Instruments module: Piano and Bass panels ----------
