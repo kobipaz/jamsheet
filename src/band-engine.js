@@ -321,7 +321,15 @@ const COMP_LIB=[
   {id:'cocek',name:'Čoček',genre:'Balkan',slots:16,p:'L..c..c.5...c...',len:'short'},
   {id:'zhok',name:'Hora / zhok (limping)',genre:'Klezmer & European',slots:12,p:'L.....c.c...',len:'short'},
   {id:'tsamiko',name:'Tsamiko (long-short)',genre:'Greek',slots:12,p:'L.......c...',len:'short'},
-  {id:'waltz2',name:'Waltz oom-pah-pah (alternating bass, 2 bars)',genre:'Waltz',slots:12,p:'L...c...c...|5...c...c...',len:'short'}];
+  {id:'waltz2',name:'Waltz oom-pah-pah (alternating bass, 2 bars)',genre:'Waltz',slots:12,p:'L...c...c...|5...c...c...',len:'short'},
+  // Israeli and Middle Eastern (v24.2)
+  {id:'wahda',name:'Wahda (chords on 1, 3, 4)',genre:'Middle Eastern',slots:16,p:'C.......c...c...',len:'short'},
+  {id:'masmoudi',name:'Masmoudi (2 bars)',genre:'Middle Eastern',slots:16,p:'C...C.......c...|C.......c...c...',len:'short'},
+  {id:'zaffa',name:'Zaffa',genre:'Middle Eastern',slots:16,p:'C.c.c.c.C.c.c...',len:'short'},
+  {id:'sombati',name:'Sombati',genre:'Middle Eastern',slots:16,p:'C..c..c.C...c...',len:'short'},
+  {id:'dabke',name:'Dabke (bass + off-beats)',genre:'Israeli',slots:16,p:'L.c.5.c.L.c.5.c.',len:'short'},
+  {id:'fallahi',name:'Fallahi',genre:'Middle Eastern',slots:8,p:'C.c.C.c.',len:'short'},
+  {id:'khaleeji',name:'Khaleeji 3+3+2',genre:'Middle Eastern',slots:8,p:'C..C..c.',len:'short'}];
 // ---------- guitar: strum patterns (D down strum, U up strum, d soft down, x muted chop, L/5 thumb bass root/fifth, c/C finger pinch, X/Y thumb + pinch, A anticipation of the next chord) ----------
 const GTR_LIB=[
   {id:'gt_beats',name:'Strum on the beats / groups',gen:'beats',len:'ring'},
@@ -331,6 +339,7 @@ const GTR_LIB=[
   {id:'gt_bossa',name:'Bossa nova (thumb + pinch, as the piano)',slots:16,p:'X...c.L.5.c...Y.|L.c...X.5...c.5.',len:'short'},
   {id:'gt_freddie',name:'Four to the bar (jazz)',slots:16,p:'d...D...d...D...',len:'short'},
   {id:'gt_skank',name:'Reggae chop on 2 and 4',slots:16,p:'....x.......x...',len:'short'},
+  {id:'gt_oompah',name:'Oom-pah: thumb + off-beat strums',slots:16,p:'L...d...5...d...',len:'short'},
   {id:'gt_waltz',name:'Waltz: thumb + 2 strums',slots:12,p:'L...d...d...',len:'short'},
   {id:'gt_arp68',name:'6/8 fingerpicking',slots:12,meter:'6/8',p:'L.c.c.5.c.c.',play:'arp',len:'ring'},
   {id:'gt_arp',name:'Fingerpicking arpeggio',gen:'arp',play:'arp',len:'ring'}];
