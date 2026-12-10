@@ -7,7 +7,7 @@ Turn your charts into a backing track.
 - Samples regenerate with `tools/samples/` (fluidsynth + FluidR3_GM.sf2, VCSL).
 
 ## Sound credits
-- Drums and bass: FluidR3 GM SoundFont by Frank Wen, MIT license.
+- Drums, bass and guitars (nylon, steel, clean electric): FluidR3 GM SoundFont by Frank Wen, MIT license (`tools/samples/render_guitar.py`).
 - Darbuka and riq: Versilian Community Sample Library (VCSL), CC0.
 
 ## Chart import (v23.5)
