@@ -61,7 +61,7 @@ const EXP=(()=>{
   function peakOf(ab){let p=0;for(let c=0;c<ab.numberOfChannels;c++){const d=ab.getChannelData(c);for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>p)p=a}}return p}
 
   // Standard MIDI File: track 1 = tempo / meter / section markers, then one track per instrument.
-  const GM={piano:0,organ:16,strings:48,flute:73,trumpet:56,clarinet:71,violin:40,sax:66};
+  const GM={piano:0,upright:1,rhodes:4,wurli:4,epfm:5,clav:7,vibes:11,organ:16,pipe:19,strings:48,pad:89,flute:73,trumpet:56,clarinet:71,violin:40,sax:66,harmonica:22};
   function midiFile(P,cap){const PPQ=480,sty=styleOf(),[mn,md]=(song.meter||sty.meter||'4/4').split('/').map(Number),barQ=mn*4/md;
     // bar map: real time (ms) -> ticks; each bar gets its own tempo, so rit./accel./fermatas line up with the DAW grid
     let tk=0;const map=P.bars.map(b=>{const sh=b.p!=null&&song.short&&song.short[song.order[b.p]];const q=sh?barQ*sh/sty.slots:barQ;const m={t0:b.t0,len:b.len,tk,ticks:Math.round(q*PPQ),q,sh,p:b.p,count:b.count};tk+=m.ticks;return m});
@@ -75,7 +75,7 @@ const EXP=(()=>{
       let num=mn,den=md;if(m.sh){const x=Math.round(m.q*den/4);num=x>0?x:mn}const t=num+'/'+den;if(t!==ts){ts=t;meta.push({k:m.tk,o:2,d:[0xFF,0x58,4,num,Math.log2(den),24,8]})}
       if(m.count&&m===map[0])meta.push({k:m.tk,o:3,d:txt(6,'Count-in')});
       if(m.p!=null){const bar=song.order[m.p],sc=secOf(bar);if(sc&&bar===sc.a)meta.push({k:m.tk,o:3,d:txt(6,sc.n)})}});
-    const B=ST.band||{},prog={bass:(()=>{const p=BASS_PROG[ST.tone];return p==='mute'?33:p==='sine'?38:p})(),piano:0,keys:GM[B.keys||'organ'],lead:GM[B.lead||'flute'],guide:GM[B.guide||'flute']};
+    const B=ST.band||{},prog={bass:(()=>{const p=BASS_PROG[ST.tone];return p==='mute'?33:p==='sine'?38:p})(),piano:GM[B.pianoSnd||'piano'],keys:GM[B.keys||'organ'],lead:GM[B.lead||'flute'],guide:GM[B.guide||'flute']};
     const tracks=[trk(meta)];
     cap.used.forEach(tr=>{const evs=[{k:0,o:0,d:txt(3,TRN[tr])}],held={};let ch=null;
       cap.msgs.forEach((m,i)=>{if(m.tr!==tr)return;const st=m.b[0]>>4;if(st!==8&&st!==9)return;let c=m.b[0]&15;if(tr==='drums'||tr==='click')c=9;if(ch==null)ch=c;
