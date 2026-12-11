@@ -462,8 +462,10 @@ body.th-studio #topMsg .tmk{background:var(--acc2);color:#fff}
 body.th-studio #topMsg .tmi{color:#9fb0c2;opacity:1}
 body.th-studio #topMsg.warn{background:#c23a4c}
 /* song lists: list rows, blue selection */
-body.th-studio .song{background:#3d454e;border:1px solid #2f363e;border-radius:4px}
-body.th-studio .song:hover{background:#465059;border-color:#5d6873}
+body.th-studio .col-side .sidebody{background:#272c32}
+body.th-studio #libList,body.th-studio #showList{gap:7px!important}
+body.th-studio .song{background:#4a545e;border:1px solid #6c7884;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);min-height:44px}
+body.th-studio .song:hover{background:#55606b;border-color:#8a97a3}
 body.th-studio .song.cur{background:#295b82;border-color:#3d8fe6;color:#fff}
 body.th-studio .song .num{background:#58636e;color:#fff;border-radius:3px}
 body.th-studio .song.cur .num{background:#fff;color:#295b82}
@@ -511,7 +513,7 @@ body.th-studio .grid .c.v3{color:#fff}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.0</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.1</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
