@@ -422,7 +422,7 @@ body:not(.th-console) #topMsg{font-size:14px}
 .mixsnd{font-size:10.5px;padding:2px 3px;max-width:96px;margin:2px auto}
 .routerows{display:flex;gap:8px;flex-wrap:wrap}.routerows label{display:flex;gap:6px;align-items:center;font-size:12.5px}
 
-.fw{display:contents}.strip .val{order:1}.strip .ms{order:2}
+.fw{display:contents}.lvm{display:none}.strip .val{order:1}.strip .ms{order:2}
 /* ===== theme: Studio (v25.0, default): calm slate grays like a notation program, header bars, blue accent, white chart page ===== */
 body.th-studio{--bg:#2c3239;--panel:#363d45;--field:#424a53;--line:#4a535d;--line2:#5d6873;--text:#f2f5f8;--muted:#b4bec8;--strip:#2a3036;--amber:#3d8fe6;--onacc:#fff;--hdr:#414a54;--acc2:#2f6fb5;font-family:Inter,-apple-system,system-ui,sans-serif;font-size:13.5px}
 body.th-studio header{background:#3a434d;border-bottom:1px solid #262b31;padding:7px 14px;gap:8px;font-size:12.5px}
@@ -488,7 +488,7 @@ body.th-studio .lead{box-shadow:0 2px 10px rgba(0,0,0,.3);border-radius:4px;back
 /* mixer: dark strips, readable faders, colored name label at the bottom */
 body.th-studio .mixer{background:#24292f;border-radius:6px;padding:8px;gap:6px}
 body.th-studio .mixsep{background:#3a424b}
-body.th-studio .strip{background:#2f363d;border:1px solid #1f2429;border-radius:5px;padding:6px 4px 0;gap:6px;min-width:66px}
+body.th-studio .strip{background:#2f363d;border:1px solid #1f2429;border-radius:5px;padding:6px 4px 0;gap:6px;min-width:74px}
 body.th-studio .strip.bus{min-width:86px;border-width:1px!important;border-color:#1f2429!important}
 body.th-studio .strip .cap{display:none}
 body.th-studio .strip .mixsnd{order:1;width:100%;font-size:11px;padding:3px 2px;background:#3d464f}
@@ -505,6 +505,9 @@ body.th-studio .strip .nm .fold{background:rgba(0,0,0,.25);border-color:rgba(255
 body.th-studio .ms button{flex:0 0 auto;width:22px;height:20px;padding:0;font-size:11px;border-radius:3px;background:#46505a}
 body.th-studio .ms button.on{background:#e2a12f;border-color:#e2a12f;color:#1b1400}body.th-studio .ms button.solo.on{background:#2f9e5a;border-color:#2f9e5a;color:#fff}
 body.th-studio .grid .c.v3{color:#fff}
+body.th-studio .lvm{display:block;order:2;position:relative;width:7px;height:150px;background:#14181c;border:1px solid #0d1013;border-radius:2px;overflow:hidden;flex:0 0 7px}
+body.th-studio .lvm i{position:absolute;inset:0;background:linear-gradient(to top,#2fbf5a 0,#3fcf62 62%,#e6c63a 80%,#f08a2c 90%,#e5484d 100%);clip-path:inset(100% 0 0 0)}
+body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2f5f8;bottom:0;opacity:0}
 </style>
 </head>
 <body>
@@ -513,7 +516,7 @@ body.th-studio .grid .c.v3{color:#fff}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.1</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.2</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1217,7 +1220,7 @@ const DPAN={35:0,36:0,38:.05,40:.05,37:.05,39:.05,42:.35,44:.3,46:.35,41:-.45,43
 let INSTFX=LS.get('instfx',{});
 const IFX=()=>({piano:Object.assign({tone:0,space:50,dyn:50},INSTFX.piano),bass:Object.assign({tone:0,space:0,dyn:50},INSTFX.bass)});
 const SYN=(()=>{
-  let ctx=null,out,comp,revIn,ready=null,master=null,merger=null,bwet=null;const bus={},post={},tone={};const buf={},voices=[],hhV=[];let bassV=null,rr=0;
+  let ctx=null,out,comp,revIn,ready=null,master=null,merger=null,bwet=null;const bus={},post={},tone={},AN={};const buf={},voices=[],hhV=[];let bassV=null,rr=0;
   const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
   function decode(name){if(name in buf)return buf[name];if(!GD_SOUNDS[name])return buf[name]=null;
     buf[name]=new Promise(res=>ctx.decodeAudioData(b64(GD_SOUNDS[name]),ab=>{const d=ab.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
@@ -1231,7 +1234,9 @@ const SYN=(()=>{
     out=ctx.createGain();out.gain.value=.9;out.connect(comp);master=ctx.createGain();comp.connect(master);
     ['drums','bass','piano','keys','guitar','lead','guide','click'].forEach(k=>{bus[k]=ctx.createGain();tone[k]=ctx.createBiquadFilter();tone[k].type='highshelf';tone[k].frequency.value=2200;tone[k].gain.value=0;post[k]=ctx.createGain();bus[k].connect(tone[k]);tone[k].connect(post[k]);post[k].connect(out)});
     const cv=ctx.createConvolver();cv.buffer=impulse(1.3);revIn=ctx.createGain();revIn.gain.value=1;const rg=ctx.createGain();rg.gain.value=.22;revIn.connect(cv);cv.connect(rg);rg.connect(out);
-    bwet=ctx.createGain();bwet.gain.value=0;post.bass.connect(bwet);bwet.connect(revIn);applyFx()}
+    bwet=ctx.createGain();bwet.gain.value=0;post.bass.connect(bwet);bwet.connect(revIn);
+    if(!(window.OfflineAudioContext&&ctx instanceof OfflineAudioContext)){for(const k in AN)delete AN[k];const mk=n=>{const a=ctx.createAnalyser();a.fftSize=512;n.connect(a);return a};Object.keys(post).forEach(k=>AN[k]=mk(post[k]));AN.master=mk(master)}
+    applyFx()}
   // per-instrument tone (bright/dark) and space (reverb) from the Instruments panels
   function applyFx(){if(!ctx)return;const F=IFX();['piano','bass'].forEach(k=>{const t=F[k].tone||0;tone[k].gain.setTargetAtTime(t<0?t*.15:t*.1,ctx.currentTime,.03)});bwet.gain.setTargetAtTime(F.bass.space/100*.4,ctx.currentTime,.03)}
   // Export: point the engine at an OfflineAudioContext for a moment (times in ms from the song start), then back to the live one.
@@ -1253,7 +1258,8 @@ const SYN=(()=>{
     else{try{ctx.destination.channelCount=pairs*2;ctx.destination.channelInterpretation='discrete'}catch(e){}
       merger=ctx.createChannelMerger(pairs*2);merger.connect(ctx.destination);const sp=ctx.createChannelSplitter(2);master.connect(sp);sp.connect(merger,0,0);sp.connect(merger,1,1)}
     Object.keys(post).forEach(k=>{const b=post[k];try{b.disconnect()}catch(e){}if(k==='bass'&&bwet)b.connect(bwet);const j=R[k]|0;
-      if(merger&&j>0&&j<pairs){const sp=ctx.createChannelSplitter(2);const st=ctx.createStereoPanner?ctx.createStereoPanner():null;b.connect(sp);sp.connect(merger,0,2*j);sp.connect(merger,1,2*j+1)}else b.connect(out)})}
+      if(merger&&j>0&&j<pairs){const sp=ctx.createChannelSplitter(2);const st=ctx.createStereoPanner?ctx.createStereoPanner():null;b.connect(sp);sp.connect(merger,0,2*j);sp.connect(merger,1,2*j+1)}else b.connect(out)});
+    Object.keys(AN).forEach(k=>{const n=k==='master'?master:post[k];if(n)try{n.connect(AN[k])}catch(e){}})}
   function unlock(){init();if(!ctx)return;if(ctx.state!=='running')ctx.resume();
     const s=ctx.createBufferSource();s.buffer=ctx.createBuffer(1,1,22050);s.connect(ctx.destination);s.start(0)}
   function at(t){if(offT!=null)return t==null?offT:offT+t/1000;const now=ctx.currentTime;if(t==null)return now;let ct;
@@ -1283,7 +1289,7 @@ const SYN=(()=>{
     if(ch===bch()){if(st===9&&v>0)bassOn(n,v,T);else bassOff(n,T);return}
     if(st===9&&v>0)drum(n,v,T)}
   function clear(){if(!ctx)return;const now=ctx.currentTime;BND.clear(now);voices.slice().forEach(v=>{if(v.T>now+.002){try{v.s.stop()}catch(e){}}else if(v===bassV)fade(v,now,.03)});bassV=null}
-  return{init,unlock,midi,clear,loadBass,swap,route,applyFx,maxOut,at,b64,bus,get rev(){return revIn},get state(){return ctx?ctx.state:'off'},get ctx(){return ctx},ready:()=>ready}})();
+  return{init,unlock,midi,clear,loadBass,swap,route,applyFx,maxOut,at,b64,bus,AN,get rev(){return revIn},get state(){return ctx?ctx.state:'off'},get ctx(){return ctx},ready:()=>ready}})();
 function sndOn(){return SND.mode!=='midi'}
 function refreshSndStat(){const s=$('midiStat');if(!s)return;if(SND.mode==='builtin'){s.textContent='🔊 Built-in sounds';s.className='pill ok'}else if(SND.mode==='both'&&out){s.textContent='🔊 Built-in + '+out.name}}
 ['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn())SYN.unlock()},{capture:true,passive:true}));
@@ -1305,7 +1311,7 @@ function gain(g){if(!MIX[g])g='wood';const solos=[...DRUMKEYS,...PERCKEYS,'bass'
   if(PERCKEYS.includes(g)){if(MIX.percbus.mute)return 0;v*=MIX.percbus.lvl/100}
   if(MIX.master.mute)return 0;return v*MIX.master.lvl/100}
 function note(ch,n,v,t,len,grp){if(n<0||n>127||v==null)return;const g=grp||(ch===bch()?'bass':(GN[n]||'wood'));if(g==='piano'||g==='bass')v=Math.max(1,Math.min(127,96+(v-96)*IFX()[g].dyn/50));v=v*gain(g);if(v<1)return;
-  v=Math.max(1,Math.min(127,Math.round(v)));NOTE_GRP=g;send([0x90|ch,n,v],t);send([0x80|ch,n,0],t+(len||50));NOTE_GRP=null;if(ch===dch())flash(n,t);else if(g==='piano'||g==='bass')instFlash(g,n,t,len)}
+  v=Math.max(1,Math.min(127,Math.round(v)));meterHit(g,v,t);NOTE_GRP=g;send([0x90|ch,n,v],t);send([0x80|ch,n,0],t+(len||50));NOTE_GRP=null;if(ch===dch())flash(n,t);else if(g==='piano'||g==='bass')instFlash(g,n,t,len)}
 function sendKit(){send([0xC0|dch(),(ST.kit-1)&127])}
 function sendTone(){send([0xC0|bch(),ST.tone&127])}
 function bassNote(pc){let n=28+((pc-4+12)%12)+12*ST.oct;return Math.max(23,Math.min(87,n))}
@@ -2203,20 +2209,37 @@ const MODS_ALL=['chartBox','bandBox','tmBox','lyrBox','kitBox','mixBox','soundBo
 
 // ================= mixer =================
 const SNDPICK={piano:['pianoSnd',()=>PIANO_SNDS],keys:['keys',()=>KEYS_SNDS],lead:['lead',()=>LEAD_SNDS],guitar:['guitar',()=>GUITAR_SNDS],guide:['guide',()=>GUIDE_SNDS]};
-function buildMixer(){const box=$('mixer');box.innerHTML='';
+function buildMixer(){const box=$('mixer');box.innerHTML='';for(const k in MET)delete MET[k];setTimeout(meterStart,0);
   GROUPS.forEach(([g,l,c,bus])=>{if(typeof bus==='string'&&MIXF[bus])return;
     if(['congas','bass','piano','click','master'].includes(g)||(g==='percbus'&&MIXF.percbus)||((g==='drums'||g==='percbus')&&!MIXF[g])){const sp=document.createElement('div');sp.className='mixsep';box.appendChild(sp)}
     bus=bus===1;const col=c||'var(--text)';const d=document.createElement('div');d.className='strip'+(bus?' bus':'');if(bus)d.style.borderColor=col;
     const foldable=g==='drums'||g==='percbus';
-    d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><div class="val">'+MIX[g].lvl+'%</div><div class="fw"><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div></div>';d.style.setProperty('--tc',c||'#8a939e');
+    d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><div class="val">'+MIX[g].lvl+'%</div><div class="fw"><span class="lvm" title="Level"><i></i><b></b></span><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div></div>';d.style.setProperty('--tc',c||'#8a939e');
     if(SNDPICK[g]&&ST&&ST.band){const[key,list]=SNDPICK[g];const se=document.createElement('select');se.className='mixsnd';se.title='Sound of this track';se.innerHTML=list().map(k=>'<option value="'+k+'">'+INSTS[k].name+'</option>').join('');se.value=ST.band[key]||{pianoSnd:'piano',keys:'organ',lead:'flute',guide:'flute'}[key];
       se.onchange=()=>{ST.band[key]=se.value;saveSong();BND.prepare();buildBand()};d.querySelector('.nm').after(se)}
     const sl=d.querySelector('input');sl.style.accentColor=c||'#888';
     sl.oninput=()=>{MIX[g].lvl=+sl.value;d.querySelector('.val').textContent=sl.value+'%';saveMix()};sl.ondblclick=()=>{sl.value=100;sl.oninput()};
     d.querySelector('.mute').onclick=e=>{MIX[g].mute=!MIX[g].mute;e.target.classList.toggle('on',MIX[g].mute);saveMix()};
     const so=d.querySelector('.solo');if(so)so.onclick=e=>{MIX[g].solo=!MIX[g].solo;e.target.classList.toggle('on',MIX[g].solo);saveMix()};
+    const lm=d.querySelector('.lvm');MET[g]={bar:lm.querySelector('i'),cap:lm.querySelector('b'),v:0,pk:0,ph:0,act:0};
     const fb=d.querySelector('.fold');if(fb)fb.onclick=()=>{MIXF[g]=!MIXF[g];LS.set('mixFold',MIXF);buildMixer()};
     box.appendChild(d)})}
+// ---- level meters: real audio level for track buses + master (built-in sounds); note activity for single drums / percussion ----
+const MET={},METQ=[];let metRAF=0;
+function meterHit(g,v,t){if(SYN.ctx&&window.OfflineAudioContext&&SYN.ctx instanceof OfflineAudioContext)return;if(!$('mixBox').open)return;const T=t==null?performance.now():t;METQ.push([g,v,T]);if(PERCKEYS.includes(g))METQ.push(['percbus',v,T]);if(METQ.length>400)METQ.splice(0,200)}
+const metDb=x=>x<=1e-5?0:Math.max(0,Math.min(1,(20*Math.log10(x)+48)/48));
+let metBuf=null;
+function meterLoop(){metRAF=0;const box=$('mixBox');if(!box.open)return;const now=performance.now();
+  for(let i=METQ.length-1;i>=0;i--){const[g,v,T]=METQ[i];if(T<=now){const m=MET[g];if(m)m.act=Math.max(m.act,Math.pow(v/127,.8));METQ.splice(i,1)}}
+  for(const g in MET){const m=MET[g];let lv=0;const a=SYN.AN&&SYN.AN[g];
+    if(a&&SND.mode!=='midi'&&SYN.state==='running'){if(!metBuf||metBuf.length!==a.fftSize)metBuf=new Float32Array(a.fftSize);a.getFloatTimeDomainData(metBuf);let pk=0;for(let i=0;i<metBuf.length;i++){const x=Math.abs(metBuf[i]);if(x>pk)pk=x}lv=metDb(pk)}
+    else lv=m.act;
+    m.act*=.86;m.v=lv>m.v?lv:m.v*.9+lv*.1;if(m.v<.004)m.v=0;
+    if(m.v>=m.pk){m.pk=m.v;m.ph=now}else if(now-m.ph>900)m.pk=Math.max(m.v,m.pk-.012);
+    m.bar.style.clipPath='inset('+((1-m.v)*100).toFixed(1)+'% 0 0 0)';m.cap.style.bottom=(m.pk*100).toFixed(1)+'%';m.cap.style.opacity=m.pk>.01?1:0}
+  metRAF=requestAnimationFrame(meterLoop)}
+function meterStart(){if(!metRAF&&$('mixBox').open)metRAF=requestAnimationFrame(meterLoop)}
+$('mixBox').addEventListener('toggle',meterStart);
 $('mixReset').onclick=()=>{GROUPS.forEach(([g])=>MIX[g]={lvl:100,mute:false,solo:false});saveMix();buildMixer()};
 
 // ================= setup modal =================
