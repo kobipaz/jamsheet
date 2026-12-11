@@ -5,7 +5,7 @@
 <title>JamSheet – Turn your charts into a backing track</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#16181c">
+<meta name="theme-color" content="#3a434d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-512.png">
 <style>
@@ -421,6 +421,88 @@ body:not(.th-console) #topMsg{font-size:14px}
 .comprow{margin:8px 0}.compctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}.c.cp{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
 .mixsnd{font-size:10.5px;padding:2px 3px;max-width:96px;margin:2px auto}
 .routerows{display:flex;gap:8px;flex-wrap:wrap}.routerows label{display:flex;gap:6px;align-items:center;font-size:12.5px}
+
+.fw{display:contents}.strip .val{order:1}.strip .ms{order:2}
+/* ===== theme: Studio (v25.0, default): calm slate grays like a notation program, header bars, blue accent, white chart page ===== */
+body.th-studio{--bg:#2c3239;--panel:#363d45;--field:#424a53;--line:#4a535d;--line2:#5d6873;--text:#f2f5f8;--muted:#b4bec8;--strip:#2a3036;--amber:#3d8fe6;--onacc:#fff;--hdr:#414a54;--acc2:#2f6fb5;font-family:Inter,-apple-system,system-ui,sans-serif;font-size:13.5px}
+body.th-studio header{background:#3a434d;border-bottom:1px solid #262b31;padding:7px 14px;gap:8px;font-size:12.5px}
+body.th-studio header button,body.th-studio header select,body.th-studio header input{padding:4px 9px}
+body.th-studio #outSel,body.th-studio #inSel{max-width:150px!important}
+body.th-studio h1{color:#fff}
+body.th-studio .layout{gap:10px;padding:10px}
+body.th-studio button,body.th-studio select,body.th-studio input,body.th-studio textarea{border-radius:5px;background:#4b5560;border-color:#5a6570;color:#f2f5f8}
+body.th-studio button:hover:not(:disabled){background:#56616d}
+body.th-studio input::placeholder{color:#9aa5b0}
+body.th-studio .pill{color:#c9d2db;border-color:#5a6570}
+/* panels: flat, with a header bar like a notation program's side panels */
+body.th-studio .card,body.th-studio .sidecard{border-radius:6px;border:1px solid #2a3037;background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+body.th-studio .card{padding:0 12px 12px}
+body.th-studio .sidecard{padding:0}
+body.th-studio .sidehead{background:var(--hdr);border-bottom:1px solid #2a3037;padding:7px 10px;min-height:40px}
+body.th-studio .sidehead b,body.th-studio .mname{font-size:13px;font-weight:700;letter-spacing:.2px;text-transform:none;color:#fff}
+body.th-studio details.card>summary{background:var(--hdr);margin:0 -12px;padding:9px 12px;border-radius:6px 6px 0 0;border-bottom:1px solid #2a3037}
+body.th-studio details.card:not([open])>summary{border-radius:6px;border-bottom:0}
+body.th-studio details.card:not([open]){padding-bottom:0}
+body.th-studio details.card>summary .lbl{color:#aeb9c4}
+body.th-studio details.card>summary .chev{color:#d5dde5;font-size:11px}
+body.th-studio #transport>.lbl:first-child{background:var(--hdr);margin:0 -12px 2px;padding:9px 12px;border-radius:6px 6px 0 0;border-bottom:1px solid #2a3037;font-size:13px;font-weight:700;letter-spacing:.2px;text-transform:none;color:#fff}
+body.th-studio .lbl{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:#b4bec8}
+body.th-studio .hint{color:#aab4bf}
+/* active = blue, like a notation program's selected mode / tab */
+body.th-studio .tabs{background:#2f363d;border-color:#2a3037;border-radius:6px;padding:3px}
+body.th-studio .tabs button{background:transparent;color:#c9d2db;border-radius:4px}
+body.th-studio .tabs button.on,body.th-studio #varBtns button.on,body.th-studio .bartabs button.on,body.th-studio .bmenu button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+body.th-studio .go{background:#2f9e5a;color:#fff}body.th-studio .go:hover:not(:disabled){background:#35ad64}
+body.th-studio .go.stop{background:#d24557;color:#fff}body.th-studio .go.stop:hover:not(:disabled){background:#de5466}
+body.th-studio .big{color:#fff}
+body.th-studio #chView{color:#7fbaff!important}
+/* top message bar: calm slate bar with a blue tag instead of a yellow band */
+body.th-studio #topMsg{background:#232930;color:#f2f5f8;border-bottom:1px solid #1d2228;font-size:14px}
+body.th-studio #topMsg .tmk{background:var(--acc2);color:#fff}
+body.th-studio #topMsg .tmi{color:#9fb0c2;opacity:1}
+body.th-studio #topMsg.warn{background:#c23a4c}
+/* song lists: list rows, blue selection */
+body.th-studio .song{background:#3d454e;border:1px solid #2f363e;border-radius:4px}
+body.th-studio .song:hover{background:#465059;border-color:#5d6873}
+body.th-studio .song.cur{background:#295b82;border-color:#3d8fe6;color:#fff}
+body.th-studio .song .num{background:#58636e;color:#fff;border-radius:3px}
+body.th-studio .song.cur .num{background:#fff;color:#295b82}
+body.th-studio .song .meta{color:#b4bec8}body.th-studio .song .meta b{color:#ff8a8a}
+body.th-studio .song.cur .meta{color:#d8e6f3}body.th-studio .song.cur .meta b{color:#ffd0d0}
+body.th-studio .song button{background:#56616d;border-color:#66717d}
+body.th-studio .showmgr,body.th-studio .hmenu{border-color:#5d6873;border-radius:6px}
+body.th-studio #showList .seglink:not(.off){background:var(--acc2);border-color:var(--acc2);color:#fff}
+/* chart: a white page with dark text, parts in soft color bands */
+body.th-studio #chart{--text:#15191e;--muted:#5b6570;--field:#f4f6f8;--line:#d9dee3;--line2:#b8c1ca;--onacc:#fff;background:#fff;color:#15191e;padding:12px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+body.th-studio #chart .row{background:color-mix(in srgb,var(--sc,#888) 10%,#fff);border:1px solid color-mix(in srgb,var(--sc,#888) 45%,#fff);border-radius:6px;padding:4px}
+body.th-studio #chart .bar{background:#fff;border:1px solid #dde2e7;border-radius:4px}
+body.th-studio #chart .bar:hover{border-color:#8fa0b0}
+body.th-studio #chart .bar.cur{background:#2f6fb5;border-color:#2f6fb5;color:#fff}
+body.th-studio #chart .bar.cur .bt span{background:rgba(255,255,255,.35)}body.th-studio #chart .bar.cur .bt span.ch{background:#fff}
+body.th-studio #chart .bar.cue{border-color:#2f9e5a;border-width:2px}
+body.th-studio #chart .bar.cur.rs::before,body.th-studio #chart .bar.cur.re::after{filter:invert(1)}
+body.th-studio #chart .tag{border-radius:4px}
+body.th-studio .lead{box-shadow:0 2px 10px rgba(0,0,0,.3);border-radius:4px;background:#fff}
+/* mixer: dark strips, readable faders, colored name label at the bottom */
+body.th-studio .mixer{background:#24292f;border-radius:6px;padding:8px;gap:6px}
+body.th-studio .mixsep{background:#3a424b}
+body.th-studio .strip{background:#2f363d;border:1px solid #1f2429;border-radius:5px;padding:6px 4px 0;gap:6px;min-width:66px}
+body.th-studio .strip.bus{min-width:86px;border-width:1px!important;border-color:#1f2429!important}
+body.th-studio .strip .cap{display:none}
+body.th-studio .strip .mixsnd{order:1;width:100%;font-size:11px;padding:3px 2px;background:#3d464f}
+body.th-studio .strip .val{order:2;margin-top:auto;font-size:11px;color:#8fc3ff;background:#1c2126;border:1px solid #14181c;border-radius:3px;padding:1px 6px;min-width:46px;text-align:center}
+body.th-studio .strip .fw{order:3;display:flex;gap:6px;align-items:stretch;justify-content:center;width:100%;padding:2px 0 6px}
+body.th-studio .strip .ms{order:-1;width:auto;flex-direction:column;justify-content:flex-start;align-self:flex-start;gap:4px;margin-top:4px}
+body.th-studio .strip input[type=range]{-webkit-appearance:none;appearance:none;height:150px;width:22px;background:transparent;cursor:pointer}
+body.th-studio .strip input[type=range]::-webkit-slider-runnable-track{width:6px;background:#15191d;border-radius:3px;border:1px solid #0e1114}
+body.th-studio .strip input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:30px;border-radius:3px;background:linear-gradient(#e6ecf1,#b7c3cd 45%,#8c99a5 50%,#c9d3db);border:1px solid #11151a;box-shadow:0 2px 3px rgba(0,0,0,.5);margin-left:-9px}
+body.th-studio .strip input[type=range]::-moz-range-track{width:6px;background:#15191d;border-radius:3px}
+body.th-studio .strip input[type=range]::-moz-range-thumb{width:22px;height:30px;border-radius:3px;background:linear-gradient(#e6ecf1,#b7c3cd 45%,#8c99a5 50%,#c9d3db);border:1px solid #11151a}
+body.th-studio .strip .nm{order:5;width:calc(100% + 8px);margin:0 -4px;min-height:26px;justify-content:center;background:color-mix(in srgb,var(--tc,#8a939e) 66%,#000);color:#fff;font-size:11.5px;text-shadow:0 1px 1px rgba(0,0,0,.45);border-top:1px solid rgba(255,255,255,.12);line-height:1.1;text-align:center}
+body.th-studio .strip .nm .fold{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.25);color:#fff}
+body.th-studio .ms button{flex:0 0 auto;width:22px;height:20px;padding:0;font-size:11px;border-radius:3px;background:#46505a}
+body.th-studio .ms button.on{background:#e2a12f;border-color:#e2a12f;color:#1b1400}body.th-studio .ms button.solo.on{background:#2f9e5a;border-color:#2f9e5a;color:#fff}
+body.th-studio .grid .c.v3{color:#fff}
 </style>
 </head>
 <body>
@@ -429,7 +511,7 @@ body:not(.th-console) #topMsg{font-size:14px}
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v24.8</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.0</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -447,7 +529,7 @@ body:not(.th-console) #topMsg{font-size:14px}
     <div class="hmenu right" id="viewMenu"><div class="lbl">Modules</div>
       <button id="modOpen">⊞ Open all modules</button><button id="modClose">⊟ Close all modules</button>
       <button id="layoutReset" title="Put all modules and windows back in their default places">⟲ Reset layout</button>
-      <div class="lbl" style="margin-top:6px">Look</div><label>Theme <select id="themeSel" title="Look of the app"><option value="th-console">Console</option><option value="dark">Classic dark</option><option value="light">Classic light</option><option value="th-hw">Hardware</option><option value="th-stage">Stage</option><option value="th-paper">Paper</option></select></label></div></div>
+      <div class="lbl" style="margin-top:6px">Look</div><label>Theme <select id="themeSel" title="Look of the app"><option value="th-studio">Studio</option><option value="th-console">Console</option><option value="dark">Classic dark</option><option value="light">Classic light</option><option value="th-hw">Hardware</option><option value="th-stage">Stage</option><option value="th-paper">Paper</option></select></label></div></div>
 </header>
 
 <div id="cntPop"><div class="box"><div class="t he" id="cpT"></div><div class="n" id="cpN"></div><div class="cpdots" id="cpD"></div><div class="t" id="cpB"></div></div></div>
@@ -2124,7 +2206,7 @@ function buildMixer(){const box=$('mixer');box.innerHTML='';
     if(['congas','bass','piano','click','master'].includes(g)||(g==='percbus'&&MIXF.percbus)||((g==='drums'||g==='percbus')&&!MIXF[g])){const sp=document.createElement('div');sp.className='mixsep';box.appendChild(sp)}
     bus=bus===1;const col=c||'var(--text)';const d=document.createElement('div');d.className='strip'+(bus?' bus':'');if(bus)d.style.borderColor=col;
     const foldable=g==='drums'||g==='percbus';
-    d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="val">'+MIX[g].lvl+'%</div><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div>';
+    d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><div class="val">'+MIX[g].lvl+'%</div><div class="fw"><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div></div>';d.style.setProperty('--tc',c||'#8a939e');
     if(SNDPICK[g]&&ST&&ST.band){const[key,list]=SNDPICK[g];const se=document.createElement('select');se.className='mixsnd';se.title='Sound of this track';se.innerHTML=list().map(k=>'<option value="'+k+'">'+INSTS[k].name+'</option>').join('');se.value=ST.band[key]||{pianoSnd:'piano',keys:'organ',lead:'flute',guide:'flute'}[key];
       se.onchange=()=>{ST.band[key]=se.value;saveSong();BND.prepare();buildBand()};d.querySelector('.nm').after(se)}
     const sl=d.querySelector('input');sl.style.accentColor=c||'#888';
@@ -2516,9 +2598,9 @@ function BARW(){const c=(CHSZ[LS.get('chSize','m')]||CHSZ.m)[1],w=($('chart')&&$
 function applyChordLook(){let f=LS.get('chFont','clean');if(!CHFONTS[f])f='clean';const z=CHSZ[LS.get('chSize','m')]||CHSZ.m,F=CHFONTS[f];const sel=$('chFont');if(sel&&!sel.options.length)sel.innerHTML=Object.entries(CHFONTS).map(([k,v])=>'<option value="'+k+'" style="font-family:'+v[1].replace(/"/g,'')+'">Chords: '+v[0]+'</option>').join('');
   const de=document.documentElement.style;de.setProperty('--chF',F[1]);de.setProperty('--chW',F[2]);de.setProperty('--chK',F[3]);
   document.documentElement.style.setProperty('--chS',z[0]+'px');document.documentElement.style.setProperty('--cols',z[1]);$('chFont').value=f;$('chSize').value=LS.get('chSize','m')}
-function setTheme(t){document.body.classList.remove('light','th-hw','th-stage','th-paper','th-console');if(t!=='dark')document.body.classList.add(t);LS.set('theme3',t);setTimeout(fixHH,0);$('themeSel').value=t}
+function setTheme(t){document.body.classList.remove('light','th-hw','th-stage','th-paper','th-console','th-studio');if(t!=='dark')document.body.classList.add(t);LS.set('theme4',t);setTimeout(fixHH,0);$('themeSel').value=t}
 function fixHH(){const h=document.querySelector('header');document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}addEventListener('resize',fixHH);
-setTheme(LS.get('theme3','th-console'));$('themeSel').onchange=()=>setTheme($('themeSel').value);applyChordLook();$('chFont').onchange=()=>{LS.set('chFont',$('chFont').value);applyChordLook();if(song)drawChart()};$('chViewSel').value=LS.get('chView','grid');$('chViewSel').onchange=()=>{LS.set('chView',$('chViewSel').value);if(song)drawChart()};$('chSize').onchange=()=>{LS.set('chSize',$('chSize').value);applyChordLook();if(song)drawChart()};document.fonts&&document.fonts.ready.then(()=>{if(song)drawChart()});document.fonts&&document.fonts.load('40px GDBravura','\uE0A4').then(()=>{if($('notBox')&&$('notBox').offsetParent)renderRhEdit()});
+setTheme(LS.get('theme4','th-studio'));$('themeSel').onchange=()=>setTheme($('themeSel').value);applyChordLook();$('chFont').onchange=()=>{LS.set('chFont',$('chFont').value);applyChordLook();if(song)drawChart()};$('chViewSel').value=LS.get('chView','grid');$('chViewSel').onchange=()=>{LS.set('chView',$('chViewSel').value);if(song)drawChart()};$('chSize').onchange=()=>{LS.set('chSize',$('chSize').value);applyChordLook();if(song)drawChart()};document.fonts&&document.fonts.ready.then(()=>{if(song)drawChart()});document.fonts&&document.fonts.load('40px GDBravura','\uE0A4').then(()=>{if($('notBox')&&$('notBox').offsetParent)renderRhEdit()});
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 buildViews();buildMixer();$('sndMode').value=SND.mode;$('sndMode').onchange=()=>{SND.mode=$('sndMode').value;LS.set('sndMode',SND.mode);if(SND.mode!=='builtin'&&!midi)initMidi();else{refreshSndStat();if(SND.mode==='builtin')$('midiStat').className='pill ok'}if(SND.mode!=='builtin'&&out)pickOut()};if(SND.mode!=='builtin')initMidi();refreshSndStat();
 loadSong(LS.get('lastSong',show[showSel]||SONGS[0].id),true);
