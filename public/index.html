@@ -93,6 +93,35 @@ details[open]>summary .chev{transform:rotate(90deg)}.chev{transition:transform .
 .stage{position:relative;height:380px;max-width:760px;margin:0 auto;width:100%}
 .pc{position:absolute;border-radius:50%;font-size:12px;font-weight:700;border:2px solid var(--line2);background:var(--field);color:var(--text);transition:background .06s;transform:translateX(-50%)}
 .float{position:fixed;z-index:50;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:320px;min-height:260px}
+.melbtn{padding:2px 8px;font-size:12px;margin-right:6px}.melbtn.on{background:#3FA9D6;color:#fff;border-color:#3FA9D6}
+.bar .mroll{position:absolute;left:6px;right:6px;top:42%;bottom:5px;width:calc(100% - 12px);height:calc(58% - 5px);pointer-events:none;opacity:.6;z-index:0}
+.bar .mroll rect{fill:#3FA9D6}.bar .mroll rect.lo{opacity:.5}.bar.cur .mroll{opacity:.6}.bar.cur .mroll rect{fill:currentColor}
+.bar.mel{box-shadow:inset 0 -3px 0 #3FA9D6}.bar .mtag{color:#3FA9D6;font-size:12px;font-weight:800;margin-left:4px}.bar.cur .mtag{color:inherit}
+.bar>.top,.bar>.cg,.bar>.bt{position:relative;z-index:1}
+#road .seg .mq{font-size:11px;margin-left:3px;opacity:.95}
+.lbar .lml{color:#111}.lbar .lml .mg.v2{opacity:.55}.lbar.mel .lmk{position:absolute;right:16px;top:2px;font-size:11px;color:#1d7fb0;font-weight:700}
+#melWin .melseg{display:inline-flex;border:1px solid var(--line2);border-radius:7px;overflow:hidden}#melWin .melseg button{border:0;border-radius:0;padding:3px 9px;font-size:12px}#melWin .melseg button.on{background:#3FA9D6;color:#fff}
+#melWin #melZoom{font-size:12px;padding:3px 8px}#melWin{max-width:calc(100vw - 16px)}
+.melmap{display:flex;height:22px;margin:8px 10px 2px;position:relative;border-radius:4px;overflow:hidden;cursor:pointer;background:var(--field)}
+.melmap i{display:block;min-width:1px;border-right:1px solid rgba(0,0,0,.12);position:relative;background:rgba(128,128,128,.12)}
+.melmap i.w{background:#3FA9D6}.melmap i.g{background:#7DB83A;opacity:.8}.melmap i.st{box-shadow:inset 2px 0 0 var(--sc)}
+.melmap i em{position:absolute;left:3px;top:3px;font-size:9px;font-style:normal;color:var(--text);opacity:.8;white-space:nowrap;pointer-events:none;mix-blend-mode:normal}
+.melmap .ph{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#ff5a3c;pointer-events:none}
+.melview{flex:1;min-height:0;overflow:auto;padding:4px 10px 8px}
+.mnotes{background:#fff;color:#111;border-radius:6px;padding:4px 8px 6px}
+.mnotes .mrow{display:flex;align-items:stretch}.mnotes .mrow+.mrow{margin-top:8px}.mnotes .mrow.nx{opacity:.55}
+.mnotes .mclef{flex:0 0 30px}
+.mnotes .mbar{position:relative;flex-basis:0;min-width:60px;height:112px;border-right:1.2px solid #111;margin-top:0}
+.mnotes .mbar .mst{position:absolute;left:0;top:0;width:100%;height:112px}
+.mnotes .mbar .mlay{position:absolute;left:14px;right:12px;top:0;height:112px}
+.mnotes .mbar .mlay .sl{fill:#999}.mnotes .mbar .mg{fill:#111;color:#111}.mnotes .mbar .mg.v2{opacity:.5}.mnotes .mbar .mg.gd{fill:#4d8a1c;color:#4d8a1c}
+.mnotes .mbar .mg.on{fill:#e0442a;color:#e0442a}
+.mnotes .mbar.cur{background:rgba(63,169,214,.13)}
+.mnotes .mbar .mn{position:absolute;left:3px;top:0;font-size:9px;color:#777}
+.mnotes .mbar .mch{position:absolute;left:14px;right:12px;top:0;height:16px;font-size:13px;font-weight:700}.mnotes .mbar .mch span{position:absolute;top:0;white-space:nowrap}
+.mnotes .mbar .mph{position:absolute;top:32px;height:56px;width:2px;background:#ff5a3c;display:none}
+.mnotes .mbar .mbl{display:none}
+.melview .mcv{display:block;border-radius:6px;background:rgba(0,0,0,.18)}
 .float .fh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:move;user-select:none}
 .float iframe{flex:1;border:0;width:100%;background:#fff}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:center;justify-content:center;padding:20px}
@@ -536,7 +565,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.9</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.10</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -614,7 +643,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
     </div>
 
     <details class="card" id="chartBox">
-      <summary><span class="chev">▶</span><b class="mname">Chart</b><span class="lbl" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="Click a bar = start here · long-press (or right-click) a part name = what plays there and how · ⋯ on a bar = fermata / rit. / tempo">long-press a part name = its settings · ⋯ on a bar = fermata / tempo</span><span class="chopt" onclick="event.stopPropagation()"><select style="padding:2px 6px;font-size:12px" id="chViewSel" title="How the chart looks"><option value="grid">View: Grid</option><option value="lead">View: Lead sheet</option></select><select style="padding:2px 6px;font-size:12px;max-width:190px" id="chFont" title="Chord font"></select><select style="padding:2px 6px;font-size:12px" id="chSize" title="Chord size"><option value="s">Size S</option><option value="m">Size M</option><option value="l">Size L · 4 bars</option></select></span></summary>
+      <summary><span class="chev">▶</span><b class="mname">Chart</b><span class="lbl" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="Click a bar = start here · long-press (or right-click) a part name = what plays there and how · ⋯ on a bar = fermata / rit. / tempo">long-press a part name = its settings · ⋯ on a bar = fermata / tempo</span><span class="chopt" onclick="event.stopPropagation()"><button id="melBtn" class="melbtn" title="Floating window: the melodic line as notes or piano roll, following the music (key M)">♪ Melody</button><select style="padding:2px 6px;font-size:12px" id="chViewSel" title="How the chart looks"><option value="grid">View: Grid</option><option value="lead">View: Lead sheet</option></select><select style="padding:2px 6px;font-size:12px;max-width:190px" id="chFont" title="Chord font"></select><select style="padding:2px 6px;font-size:12px" id="chSize" title="Chord size"><option value="s">Size S</option><option value="m">Size M</option><option value="l">Size L · 4 bars</option></select></span></summary>
       <div id="chart" style="display:flex;flex-direction:column;gap:8px"></div>
     </details>
 
@@ -723,6 +752,12 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <iframe id="pdfFrame" title="Chart PDF" style="display:none"></iframe>
 </div>
 
+<div class="float" id="melWin" style="display:none;right:30px;top:110px;width:760px;height:360px">
+  <div class="fh" id="melHead"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="he" id="melTitle">♪ Melody</b><span class="melseg" id="melMode"><button data-m="notes">Notes</button><button data-m="roll">Piano roll</button></span><button id="melZoom">Zoom: mid</button><button id="melClose">✕</button></div>
+  <div class="melmap" id="melMap" title="The whole song: blue = a written melodic line, green = guide melody. Click to start there."></div>
+  <div class="hint" id="melInfo" style="padding:2px 10px 0"></div>
+  <div class="melview" id="melView"></div>
+</div>
 <div class="float" id="lyrWin" style="display:none;left:40px;top:90px;width:440px;height:560px">
   <div class="fh" id="lyrHead"><b style="flex:1" class="he" id="lyrTitle">Lyrics</b><button id="lyrSm">A−</button><button id="lyrLg">A+</button><button id="lyrClose">✕</button></div>
   <div class="lyr he" id="lyrView" dir="auto"></div>
@@ -3162,6 +3197,7 @@ document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT
   if(/^Digit[0-4]$/.test(e.code)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){setVarLive(e.code==='Digit0'?'':String(+e.code.slice(5)-1));return}
   if(e.code==='KeyB'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){setBassOct(((ST&&ST.oct!=null?ST.oct:1)+(e.shiftKey?2:1))%3);return}
   if(e.code==='Space'){e.preventDefault();holding?cont():playing?stop():start(false)}
+  if(e.code==='KeyM'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&tg!=='TEXTAREA'&&tg!=='SELECT'&&!e.target.isContentEditable&&song){e.preventDefault();melShow(!melOpen)}
   if(e.code==='Escape'&&($('bmenu')||$('arrModal').classList.contains('on'))){closeMenu();$('arrModal').classList.remove('on');if(!playing)return}
   if(e.code==='Escape'&&playing)stop(true);
   // P = play from the start marker / stop at once (count-in: at most 1 bar when starting mid-song)
@@ -3193,7 +3229,7 @@ function drawChart(){if(LS.get('chView','grid')==='lead')return drawLead();const
   if(song.guess){const g=document.createElement('div');g.className='hint';g.style.cssText='background:rgba(245,185,66,.15);border:1px solid rgba(245,185,66,.5);border-radius:8px;padding:6px 10px';g.textContent='This PDF has no chord symbols. The chords here are my suggestion from the melody: right-click a bar to fix one.';ch.appendChild(g)}
   const sty=styleOf(),bt=sty.beats,W=bt.map((b,i)=>(bt[i+1]||sty.slots)-b),cols=W.map(w=>w+'fr').join(' ');
   const hasDS=Object.values(NAV).some(m=>m.jumps.some(j=>j.kind==='coda'));
-  const TM=tmap();
+  const TM=tmap(),MR=melRange();
   song.secs.forEach((s,si)=>{const row=document.createElement('div');row.className='row';const c=SECCOL[si%SECCOL.length];row.style.setProperty('--sc',c);
     const tag=document.createElement('div');tag.className='tag';tag.style.background=c;tag.style.cursor='pointer';tag.title='Click: move the start marker here · long-press or right-click: settings of this part';tag.dataset.sec=s.n;tag.onclick=()=>{if(performance.now()-LPT<800)return;pickBar(s.a)};holdPress(tag,()=>secMenu(s.n,tag));
     const tn=document.createElement('div');tn.textContent=s.n;tag.appendChild(tn);
@@ -3222,9 +3258,10 @@ function drawChart(){if(LS.get('chView','grid')==='lead')return drawLead();const
       else if(cd)h+='<div class="jt coda" title="Jump to the Coda, bar '+cd.to+'">To Coda 𝄌 → '+cd.to+'</div>';
       else if(rp)h+='<div class="jt rep" title="Repeat from bar '+rp.to+'">↩ '+rp.to+(rp.n>1?' · ×'+(rp.n+1):'')+'</div>';
       h+='<div class="pr"></div><button class="more" title="Fermata, rit., tempo for this bar">⋯</button>';d.innerHTML=h;
+      if(hasLine(n)){d.classList.add('mel');d.insertAdjacentHTML('afterbegin',melMini(n,barShort(n)||sty.slots,MR));const tp=d.querySelector('.top');if(tp)tp.insertAdjacentHTML('beforeend','<span class="mtag" title="A written melodic line plays here (Melodic). ♪ Melody opens it in a floating window">♪</span>')}
       bindBar(d,n);barEls[n]=d;bars.appendChild(d)});
     row.appendChild(bars);ch.appendChild(row)});
-  drawRoad();markCue()}
+  drawRoad();markCue();melDirtyNow()}
 
 function leadTxt(t){return t.replace(/-/g,' ')}
 function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)delete barEls[k];NAV=navInfo();
@@ -3234,7 +3271,7 @@ function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)de
   paper.innerHTML='<div class="lh"><div class="l">'+sty.name+'  ♩ = '+ST.bpm+'</div><h2>'+song.title+'</h2><div class="r">Key: '+keyName(song.ton,song.minor)+(ST.transpose?' · sounding '+keyName(song.ton+ST.transpose,song.minor):'')+'<br>'+(song.meter||sty.meter)+(sty.group?' ('+sty.group+')':'')+'</div></div>'+
     (song.guess?'<div class="guess">This PDF has no chord symbols. The chords here are my suggestion from the melody: right-click a bar to fix one.</div>':'');
   const tsSvg=(a,b,x)=>'<text x="'+x+'" y="20" font-family="GDBravura" font-size="40">'+[...a].map(c=>String.fromCharCode(0xE080+ +c)).join('')+'</text><text x="'+x+'" y="40" font-family="GDBravura" font-size="40">'+[...b].map(c=>String.fromCharCode(0xE080+ +c)).join('')+'</text>';
-  let first=true;
+  let first=true;const LMR=melRange(),LMF=melFlat();
   song.secs.forEach((sec,si)=>{const off=ST.secs[sec.n].drums==='skip';const bars=R(sec.a,sec.b);
     for(let i=0;i<bars.length;i+=per){const sys=document.createElement('div');sys.className='lsys';
       bars.slice(i,i+per).forEach((n,k)=>{const m=NAV[n]||{txt:[],jumps:[]},d=document.createElement('div');d.className='lbar'+(off?' off':'');
@@ -3266,7 +3303,9 @@ function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)de
         d.innerHTML=h+'<div class="pr"></div><button class="more" title="Chords, fermata, rit., tempo">⋯</button>';
         // inner slashes: place via a positioned layer using CSS calc
         const layer=document.createElement('div');layer.style.cssText='position:absolute;left:'+(lead+4)+'px;right:12px;bottom:0;height:56px;pointer-events:none';
-        beats.forEach(b=>{const e=document.createElement('div');e.style.cssText='position:absolute;bottom:0;height:56px;left:'+(b/slots*100)+'%';e.innerHTML='<svg width="16" height="56" overflow="visible"><path d="M1 36 L8 36 L15 24 L8 24 Z" fill="#111"/></svg>';layer.appendChild(e)});
+        const WL=melW(n);(WL.length?melFreeBeats(WL,beats,slots):beats).forEach(b=>{const e=document.createElement('div');e.style.cssText='position:absolute;bottom:0;height:56px;left:'+(b/slots*100)+'%';e.innerHTML='<svg width="16" height="56" overflow="visible"><path d="M1 36 L8 36 L15 24 L8 24 Z" fill="#111"/></svg>';layer.appendChild(e)});
+        if(WL.length){d.classList.add('mel');const ml=document.createElement('div');ml.className='lml';ml.style.cssText='position:absolute;left:0;right:0;bottom:0;height:56px';ml.innerHTML='<svg width="100%" height="56" overflow="visible" fill="#111">'+melGlyphs(WL,slots,{flat:LMF,sh:LMR.sh,acc:{}})+'</svg>';layer.appendChild(ml);
+          if(LMR.sh&&!hasLine(n-1))ml.querySelector('svg').insertAdjacentHTML('beforeend','<text x="0" y="'+(LMR.sh<0?2:66)+'" font-size="10" font-style="italic">'+(LMR.sh<0?'8va':'8vb')+'</text>')}
         d.appendChild(layer);
         // end barline / repeat end / final
         const isLast=n===sec.b&&si===song.secs.length-1;const endL=document.createElement('div');endL.style.cssText='position:absolute;right:0;bottom:0;height:56px;width:16px;pointer-events:none';
@@ -3278,7 +3317,7 @@ function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)de
         {const rh=d.querySelector('.lreh');if(rh){rh.textContent=sec.n;rh.dataset.sec=sec.n;holdPress(rh,()=>secMenu(sec.n,rh))}}
         bindBar(d,n);barEls[n]=d;sys.appendChild(d);first=false});
       paper.appendChild(sys)}});
-  ch.appendChild(paper);drawRoad();markCue()}
+  ch.appendChild(paper);drawRoad();markCue();melDirtyNow()}
 let ROAD=[];
 function drawRoad(){const O=song.order,runs=[];let st=0;
   const brk=i=>{const n=O[i],m=NAV[n]||{},pm=NAV[O[i-1]]||{};return O[i]!==O[i-1]+1||song.secs.some(x=>x.a===n)||m.rs||m.vF||pm.re};
@@ -3288,7 +3327,7 @@ function drawRoad(){const O=song.order,runs=[];let st=0;
   ROAD.forEach((r,i)=>{if(i){const pa=O[r.p0-1],m=NAV[pa]||{jumps:[]},j=m.jumps.find(j=>j.to===r.a);const a=document.createElement('span');a.className='arr';
       a.textContent=j?({rep:'↩',ds:'D.S.',coda:'→ 𝄌',volta:'→',skip:'→'}[j.kind]):'·';box.appendChild(a)}
     const sec=secOf(r.a),si=song.secs.indexOf(sec),b=document.createElement('button');b.className='seg';if(ST.secs[sec.n].drums==='skip')b.style.opacity=.45;b.style.background=SECCOL[si%SECCOL.length];
-    const v=(NAV[r.a]||{}).vIn;b.textContent=(v&&(NAV[r.a]||{}).vF?sec.n+' '+v+'.':sec.n)+' '+r.a+(r.b!==r.a?'–'+r.b:'')+(r.x>1?' ×'+r.x:'');
+    const v=(NAV[r.a]||{}).vIn;b.textContent=(v&&(NAV[r.a]||{}).vF?sec.n+' '+v+'.':sec.n)+' '+r.a+(r.b!==r.a?'–'+r.b:'')+(r.x>1?' ×'+r.x:'');if(R(r.a,r.b).some(hasLine))b.insertAdjacentHTML('beforeend','<span class="mq" title="Has a written melodic line">♪</span>');
     b.title='Start from bar '+r.a+' · long-press or right-click: settings of '+sec.n;holdPress(b,()=>secMenu(sec.n,b));b.onclick=()=>{if(performance.now()-LPT<800)return;if(!playing){cue=r.p0;markCue()}else{jumpTo=r.p0;markCue()}};r.el=b;box.appendChild(b)})}
 function navText(p){const O=song.order,a=O[p],b=O[nextPlayable(p+1)];if(b==null||b===a+1)return null;const m=NAV[a]||{jumps:[]},j=m.jumps.find(j=>j.to===b);const sn=secOf(b).n;
   if(!j)return '→ bar '+b+' ('+sn+')';
@@ -3733,6 +3772,105 @@ $('pdfFile').onchange=e=>{const f=e.target.files[0];if(f){customPdf[song.id]=URL
 document.addEventListener('keydown',e=>{if(!pdfOpen||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.code==='ArrowRight'||e.code==='PageDown'){pdfPage++;showPage()}if(e.code==='ArrowLeft'||e.code==='PageUp'){pdfPage--;showPage()}});
 dragWin($('pdfWin'),$('pdfHead'),'pdf','pdfFrame');
 
+// ================= melodic lines: where they are on the chart + floating Melody window (v25.8) =================
+var MEL_COL='#3FA9D6',GUIDE_COL='#7DB83A';
+function barSlots(n){return barShort(n)||styleForBar(n).slots}
+function melTr(){return ST&&ST.chMode==='sounding'?(ST.transpose||0):0}
+// written notes of a bar (played by Melodic): [{q,d,m,k,src}]  q,d in quarters
+function melW(n){const W=song&&song.wn&&song.wn[n];return W?W.map(([q,d,m,v,k])=>({q,d,m,k:k||1,src:'w'})):[]}
+function melG(n){const B=ST&&ST.band||{},G=B.guideOn&&ST.mel&&ST.mel.bars&&ST.mel.bars[n];return G?G.map(([q,d,m])=>({q,d,m,k:1,src:'g'})):[]}
+function hasLine(n){return !!(song&&song.wn&&song.wn[n]&&song.wn[n].length)}
+function melRange(){const a=[];if(song.wn)Object.values(song.wn).forEach(W=>W.forEach(e=>a.push(e[2])));const B=ST.band||{};if(B.guideOn&&ST.mel&&ST.mel.bars)Object.values(ST.mel.bars).forEach(W=>W.forEach(e=>a.push(e[2])));
+  if(!a.length)return{lo:60,hi:79,sh:0};const tr=melTr();let lo=Math.min(...a)+tr,hi=Math.max(...a)+tr;const avg=a.reduce((x,y)=>x+y,0)/a.length+tr;
+  const sh=avg>84?-12:avg<57?12:0;return{lo,hi,sh}}
+function melFlat(){const tr=melTr(),t=((song.ton||0)+tr+(song.minor?3:0)+120)%12;return[5,10,3,8,1].includes(t)}
+var MEL_SP=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]],MEL_FL=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[4,-1],[4,0],[5,-1],[5,0],[6,-1],[6,0]];
+function melSpell(m,flat){const pc=((m%12)+12)%12,[st,acc]=(flat?MEL_FL:MEL_SP)[pc];return{pos:(Math.floor(m/12)-1)*7+st-30,acc}} // pos 0 = E4 (bottom line of the treble staff)
+function melY(p){return 50-5*p}
+// notes on a treble staff whose lines are at y=10..50; x of each chord in % of the bar (nested svg), so it fits any bar width
+function melGlyphs(notes,slots,cx){const sh=cx.sh||0,tr=melTr(),G={};notes.forEach(e=>{const k=Math.round(e.q*1000)+'_'+(e.k===3?3:1)+e.src;(G[k]=G[k]||[]).push(e)});
+  let s='';Object.values(G).sort((a,b)=>a[0].q-b[0].q).forEach(g=>{const q=g[0].q,d=Math.max(...g.map(e=>e.d)),hs=g.map(e=>melSpell(e.m+tr+sh,cx.flat)).sort((a,b)=>a.pos-b.pos);
+    const ty=d>=3.99?'w':d>=1.99?'h':'q',dot=[.75,1.5,3].some(x=>Math.abs(d-x)<.02),fl=ty!=='q'?0:d<=.26?2:(d<=.51||Math.abs(d-.75)<.02)?1:0;
+    const mid=hs.reduce((a,h)=>a+h.pos,0)/hs.length,up=mid<4,lo=hs[0].pos,hi=hs[hs.length-1].pos;
+    let h='';
+    for(let p=-2;p>=lo;p-=2)h+='<line x1="-4" x2="16" y1="'+melY(p)+'" y2="'+melY(p)+'" stroke="currentColor" stroke-width="1.1"/>';
+    for(let p=10;p<=hi;p+=2)h+='<line x1="-4" x2="16" y1="'+melY(p)+'" y2="'+melY(p)+'" stroke="currentColor" stroke-width="1.1"/>';
+    hs.forEach(x=>{const st=cx.acc,cur=st[x.pos]!=null?st[x.pos]:0;if(x.acc!==cur){h+='<text x="-11" y="'+melY(x.pos)+'" font-family="GDBravura" font-size="34">'+String.fromCharCode(x.acc>0?0xE262:x.acc<0?0xE260:0xE261)+'</text>';st[x.pos]=x.acc}
+      h+='<text x="0" y="'+melY(x.pos)+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(ty==='w'?0xE0A2:ty==='h'?0xE0A3:0xE0A4)+'</text>';
+      if(dot)h+='<circle cx="16" cy="'+(x.pos%2===0?melY(x.pos)-5:melY(x.pos))+'" r="1.9"/>'});
+    if(ty!=='w'){if(up){h+='<line x1="11.3" x2="11.3" y1="'+(melY(lo)-1)+'" y2="'+(melY(hi)-34)+'" stroke="currentColor" stroke-width="1.2"/>';if(fl)h+='<text x="10.7" y="'+(melY(hi)-34)+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(fl===2?0xE242:0xE240)+'</text>'}
+      else{h+='<line x1="0.7" x2="0.7" y1="'+(melY(hi)+1)+'" y2="'+(melY(lo)+34)+'" stroke="currentColor" stroke-width="1.2"/>';if(fl)h+='<text x="0.1" y="'+(melY(lo)+34)+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(fl===2?0xE243:0xE241)+'</text>'}}
+    s+='<svg x="'+(q*4/slots*100)+'%" overflow="visible" class="mg'+(g[0].k===3?' v2':'')+(g[0].src==='g'?' gd':'')+'" data-q="'+q+'" data-e="'+(q+d)+'">'+h+'</svg>'});
+  return s}
+// beats that no written note covers keep their comp slashes
+function melFreeBeats(notes,beats,slots){return beats.filter((b,i)=>{const e=beats[i+1]!=null?beats[i+1]:slots;return !notes.some(n=>n.q*4<e-.01&&(n.q+n.d)*4>b+.01)})}
+// mini piano-roll drawn behind a Grid-view bar that has a written line
+function melMini(n,slots,R){const W=melW(n);if(!W.length)return'';const lo=R.lo-1,hi=R.hi+1,H=Math.max(6,hi-lo);
+  return '<svg class="mroll" viewBox="0 0 '+slots+' '+H+'" preserveAspectRatio="none">'+W.map(e=>'<rect x="'+(e.q*4)+'" width="'+Math.max(.35,e.d*4-.25)+'" y="'+(hi-(e.m+melTr())-.5)+'" height="1.1" rx=".3" class="'+(e.k===1?'':'lo')+'"/>').join('')+'</svg>'}
+function melRuns(){const L=Object.keys(song.wn||{}).map(Number).filter(n=>song.wn[n].length).sort((a,b)=>a-b),o=[];L.forEach(n=>{const l=o[o.length-1];if(l&&n===l.b+1)l.b=n;else o.push({a:n,b:n})});return o}
+
+// ---------- floating window ----------
+var melOpen=false,melRAF=0,melTL=null,melKey='',melDirty=true,melLastIdx=-2;
+function melTimeline(){const bars=[];let t=0;for(let p=nextPlayable(0);p<song.order.length;p=nextPlayable(p+1)){const n=song.order[p],sl=barSlots(n);bars.push({p,n,t,len:sl/4,slots:sl,line:hasLine(n),gd:melG(n).length>0});t+=sl/4}
+  const byP={};bars.forEach((b,i)=>byP[b.p]=i);return{bars,total:t||1,byP}}
+function melDirtyNow(){melDirty=true;melLastIdx=-2}
+function melPos(){const TL=melTL;if(!TL||!TL.bars.length)return{i:0,q:0};
+  if(playing&&genBars.length){const now=performance.now();let g=null;for(const b of genBars){if(b.t0<=now)g=b;else break}
+    if(!g){const i=TL.byP[genPos];return{i:i!=null?i:0,q:0,pre:1}}
+    const i=TL.byP[g.p];if(i==null)return{i:Math.max(0,melLastIdx),q:0};const B=TL.bars[i],kx={double:2,half:.5}[FEELX()]||1,dt=now-g.t0,lim=Math.ceil(B.slots*kx);let a=0;
+    while(a<lim&&g.T(a+1)<=dt)a++;const t0=g.T(a),t1=g.T(a+1),f=t1>t0?Math.max(0,Math.min(1,(dt-t0)/(t1-t0))):0;return{i,q:Math.min(B.len,(a+f)/kx/4)}}
+  const i=TL.byP[nextPlayable(cue)];return{i:i!=null?i:0,q:0,idle:1}}
+function melInfoTxt(i){const TL=melTL,bs=TL.bars;if(!bs.some(b=>b.line||b.gd))return 'This song has no written melodic line. Lines come from a chart import (notes written in the PDF / MusicXML) or from a Guide melody (Band ▸ Guide).';
+  const B=bs[i];if(B&&B.line){let j=i;while(j+1<bs.length&&bs[j+1].line&&bs[j+1].n===bs[j].n+1)j++;return '♪ Melodic line now · '+secOf(B.n).n+' · bars '+(bs[i].n)+(bs[j].n!==B.n?'–'+bs[j].n:'')}
+  for(let j=i+1;j<bs.length;j++)if(bs[j].line){const k=j-i;return 'Next written line: bar '+bs[j].n+' ('+secOf(bs[j].n).n+') · '+(k===1?'next bar':'in '+k+' bars')}
+  return bs.some(b=>b.gd)?'Guide melody only from here':'No more written lines in this song'}
+function melBuildMap(){const TL=melTL,box=$('melMap');let h='';let ps=null;
+  TL.bars.forEach((b,i)=>{const sec=secOf(b.n),si=song.secs.indexOf(sec);const st=sec!==ps;ps=sec;
+    h+='<i class="'+(b.line?'w':b.gd?'g':'')+(st?' st':'')+'" style="flex-grow:'+b.len+';--sc:'+SECCOL[si%SECCOL.length]+'" data-i="'+i+'" title="Bar '+b.n+' · '+sec.n+(b.line?' · written line':b.gd?' · guide melody':'')+'">'+(st?'<em>'+sec.n.replace(/</g,'&lt;')+'</em>':'')+'</i>'});
+  box.innerHTML=h+'<b class="ph"></b>';
+  box.onclick=e=>{const t=e.target.closest('i');if(!t)return;const b=TL.bars[+t.dataset.i];if(playing){jumpTo=b.p;markCue()}else{cue=b.p;markCue();melLastIdx=-2}}}
+function melRowsHtml(i0,n,cx,cur){const TL=melTL,R=TL.bars.slice(i0,i0+n);if(!R.length)return'';
+  let h='<div class="mrow"><svg class="mclef" width="30" height="112"><g transform="translate(0,32)">'+[0,1,2,3,4].map(y=>'<line x1="0" x2="30" y1="'+(10+y*10)+'" y2="'+(10+y*10)+'" stroke="currentColor"/>').join('')+'<text x="2" y="40" font-family="GDBravura" font-size="40">'+String.fromCharCode(0xE050)+'</text>'+(cx.sh?'<text x="6" y="'+(cx.sh<0?-6:82)+'" font-size="10" font-style="italic">'+(cx.sh<0?'8va':'8vb')+'</text>':'')+'</g></svg>';
+  R.forEach((b,k)=>{const i=i0+k,sty=styleForBar(b.n),beats=sty.beats.filter(x=>x<b.slots);cx.acc={};const W=melW(b.n),notes=W.length?W:melG(b.n);
+    const cl=chordLabels(b.n).filter(x=>x.slot<b.slots);
+    h+='<div class="mbar'+(b.line?' w':notes.length?' g':'')+(i===cur?' cur':'')+'" style="flex-grow:'+b.len+'" data-i="'+i+'"><span class="mn">'+b.n+'</span>'+
+      '<div class="mch">'+cl.map(x=>'<span style="left:'+(x.slot/b.slots*100)+'%">'+chordHtml(x.lab)+'</span>').join('')+'</div>'+
+      '<svg class="mst" width="100%" height="112"><g transform="translate(0,32)">'+[0,1,2,3,4].map(y=>'<line x1="0" x2="100%" y1="'+(10+y*10)+'" y2="'+(10+y*10)+'" stroke="currentColor" stroke-width=".9"/>').join('')+'</g></svg>'+
+      '<div class="mlay"><svg width="100%" height="112" overflow="visible"><g transform="translate(0,32)"><svg width="100%" height="60" overflow="visible">'+melGlyphs(notes,b.slots,cx)+
+        melFreeBeats(notes,beats,b.slots).map(x=>'<svg x="'+(x/b.slots*100)+'%" overflow="visible" class="sl"><path d="M1 36 L8 36 L15 24 L8 24 Z"/></svg>').join('')+'</svg></g></svg><i class="mph"></i></div><i class="mbl"></i></div>'});
+  return h+'</div>'}
+function melDrawNotes(pos){const TL=melTL,page=Math.floor(pos.i/4),R=melRange(),key='n'+song.id+'|'+page+'|'+melTr()+'|'+$('melView').clientWidth;
+  if(key!==melKey){melKey=key;const cx={flat:melFlat(),sh:R.sh,acc:{}};$('melView').innerHTML='<div class="mnotes">'+melRowsHtml(page*4,4,cx,pos.i)+melRowsHtml(page*4+4,4,cx,-1).replace('class="mrow"','class="mrow nx"')+'</div>'}
+  const V=$('melView');V.querySelectorAll('.mbar').forEach(el=>{const i=+el.dataset.i,on=i===pos.i;el.classList.toggle('cur',on);const ph=el.querySelector('.mph');if(ph)ph.style.display=on&&!pos.idle?'block':'none';
+    if(on){const b=TL.bars[i];if(ph)ph.style.left=(pos.q/b.len*100)+'%';el.querySelectorAll('.mg').forEach(g=>g.classList.toggle('on',!pos.idle&&!pos.pre&&+g.dataset.q<=pos.q+.001&&pos.q<+g.dataset.e-.001))}else el.querySelectorAll('.mg.on').forEach(g=>g.classList.remove('on'))})}
+function melDrawRoll(pos){const V=$('melView');let cv=V.querySelector('canvas');if(!cv||melKey!=='roll'){melKey='roll';V.innerHTML='<canvas class="mcv"></canvas>';cv=V.querySelector('canvas')}
+  const dpr=devicePixelRatio||1,w=V.clientWidth,h=Math.max(120,V.clientHeight-4);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px'}
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const cs=getComputedStyle(document.body),ink=cs.getPropertyValue('--text')||'#ddd',dim=cs.getPropertyValue('--line')||'#444';
+  c.clearRect(0,0,w,h);const TL=melTL,R=melRange(),tr=melTr(),lo=Math.min(R.lo,R.hi-11)-2,hi=R.hi+2,kw=34,top=16,rh=(h-top)/(hi-lo+1),span=Math.max(6,LS.get('melSpan',16)),px=(w-kw)/span;
+  const B=TL.bars[pos.i]||{t:0},x=B.t+pos.q,x0=x-span*.25,X=t=>kw+(t-x0)*px;
+  for(let m=lo;m<=hi;m++){const y=top+(hi-m)*rh,blk=[1,3,6,8,10].includes(((m%12)+12)%12);c.fillStyle=blk?'rgba(128,128,128,.10)':'rgba(128,128,128,.03)';c.fillRect(kw,y,w-kw,rh);
+    c.fillStyle=blk?'#333':'#eee';c.fillRect(0,y+.5,kw-4,rh-1);if(((m%12)+12)%12===0){c.fillStyle='#555';c.font='9px system-ui';c.fillText('C'+(Math.floor(m/12)-1),3,y+rh-2)}}
+  TL.bars.forEach((b,i)=>{if(b.t+b.len<x0||b.t>x0+span)return;const bx=X(b.t);c.strokeStyle=dim;c.globalAlpha=.9;c.beginPath();c.moveTo(bx+.5,top);c.lineTo(bx+.5,h);c.stroke();c.globalAlpha=1;
+    const sec=secOf(b.n),si=song.secs.indexOf(sec);c.fillStyle=ink;c.font='10px system-ui';c.fillText(b.n+(sec.a===b.n?'  '+sec.n:''),bx+3,11);if(sec.a===b.n){c.fillStyle=SECCOL[si%SECCOL.length];c.fillRect(bx,top-3,Math.min(b.len*px,60),3)}
+    const draw=(L,col)=>L.forEach(e=>{const m=e.m+tr,s=b.t+e.q,y=top+(hi-m)*rh,on=s<=x&&x<s+e.d&&!pos.idle;c.fillStyle=col;c.globalAlpha=e.k===1?(on?1:.78):.45;
+      const xx=X(s),ww=Math.max(2,e.d*px-2);c.beginPath();c.roundRect?c.roundRect(xx,y+1,ww,Math.max(2,rh-2),3):c.rect(xx,y+1,ww,Math.max(2,rh-2));c.fill();if(on){c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=1.5;c.stroke();c.lineWidth=1}c.globalAlpha=1});
+    draw(melG(b.n),GUIDE_COL);draw(melW(b.n),MEL_COL)});
+  const phx=X(x);c.strokeStyle='#ff5a3c';c.lineWidth=2;c.beginPath();c.moveTo(phx,top-4);c.lineTo(phx,h);c.stroke();c.lineWidth=1}
+function melFrame(){melRAF=0;if(!melOpen||!song)return;if(melDirty||!melTL){melTL=melTimeline();melBuildMap();melKey='';melDirty=false}
+  const pos=melPos();if(pos.i!==melLastIdx){$('melInfo').textContent=melInfoTxt(pos.i);melLastIdx=pos.i}
+  const B=melTL.bars[pos.i];if(B){const ph=$('melMap').querySelector('.ph');if(ph)ph.style.left=((B.t+pos.q)/melTL.total*100)+'%'}
+  if(LS.get('melMode','notes')==='roll')melDrawRoll(pos);else melDrawNotes(pos);
+  melRAF=requestAnimationFrame(melFrame)}
+function melShow(on){melOpen=on;$('melWin').style.display=on?'flex':'none';$('melBtn').classList.toggle('on',on);LS.set('melOpen',on?1:0);if(on){$('melTitle').textContent='♪ '+song.title;melDirty=true;melLastIdx=-2;if(!melRAF)melRAF=requestAnimationFrame(melFrame)}}
+function melSetMode(m){LS.set('melMode',m);melKey='';[...$('melMode').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('melZoom').style.display=m==='roll'?'':'none'}
+$('melBtn').onclick=e=>{e.stopPropagation();e.preventDefault();melShow(!melOpen)};$('melClose').onclick=()=>melShow(false);
+[...$('melMode').children].forEach(b=>b.onclick=()=>melSetMode(b.dataset.m));melSetMode(LS.get('melMode','notes'));
+$('melZoom').onclick=()=>{const v=LS.get('melSpan',16),n=v>=24?8:v>=16?24:16;LS.set('melSpan',n);$('melZoom').textContent=n===8?'Zoom: near':n===16?'Zoom: mid':'Zoom: far'};
+$('melZoom').textContent={8:'Zoom: near',16:'Zoom: mid',24:'Zoom: far'}[LS.get('melSpan',16)]||'Zoom: mid';
+dragWin($('melWin'),$('melHead'),'mel');
+if(LS.get('melOpen',0))setTimeout(()=>{if(song)melShow(true)},0);
+
+
 // ================= lyrics =================
 let lyrOpen=false,lyrSize=LS.get('lyrSize',22);
 function syncLyrics(){$('lyrText').value=ST.lyrics||'';$('lyrView').textContent=ST.lyrics||'(no lyrics yet: paste them in the Lyrics module)';$('lyrTitle').textContent=song.title;$('lyrView').style.fontSize=lyrSize+'px'}
@@ -3743,9 +3881,9 @@ $('lyrFloat').onclick=()=>{lyrOpen=!lyrOpen;$('lyrWin').style.display=lyrOpen?'f
 $('lyrClose').onclick=()=>{lyrOpen=false;$('lyrWin').style.display='none'};
 $('lyrSm').onclick=()=>{lyrSize=Math.max(12,lyrSize-2);LS.set('lyrSize',lyrSize);syncLyrics()};$('lyrLg').onclick=()=>{lyrSize=Math.min(60,lyrSize+2);LS.set('lyrSize',lyrSize);syncLyrics()};
 function dragWin(w,h,key,frame){let sx,sy,ox,oy,drag=false;const pos=LS.get('win_'+key,null);if(pos){w.style.left=pos.l+'px';w.style.top=pos.t+'px';w.style.right='auto';if(pos.w){w.style.width=pos.w+'px';w.style.height=pos.h+'px'}}
-  h.addEventListener('mousedown',e=>{if(['BUTTON','INPUT','SELECT'].includes(e.target.tagName)||e.target.classList.contains('pill'))return;drag=true;sx=e.clientX;sy=e.clientY;const r=w.getBoundingClientRect();ox=r.left;oy=r.top;w.style.right='auto';if(frame&&$(frame))$(frame).style.pointerEvents='none';e.preventDefault()});
-  addEventListener('mousemove',e=>{if(drag){w.style.left=(ox+e.clientX-sx)+'px';w.style.top=Math.max(0,oy+e.clientY-sy)+'px'}});
-  addEventListener('mouseup',()=>{if(frame&&$(frame))$(frame).style.pointerEvents='auto';const r=w.getBoundingClientRect();if(w.style.display!=='none'&&r.width)LS.set('win_'+key,{l:r.left,t:r.top,w:r.width,h:r.height});drag=false})}
+  h.style.touchAction='none';h.addEventListener('pointerdown',e=>{if(['BUTTON','INPUT','SELECT'].includes(e.target.tagName)||e.target.classList.contains('pill'))return;drag=true;sx=e.clientX;sy=e.clientY;const r=w.getBoundingClientRect();ox=r.left;oy=r.top;w.style.right='auto';if(frame&&$(frame))$(frame).style.pointerEvents='none';e.preventDefault()});
+  addEventListener('pointermove',e=>{if(drag){w.style.left=(ox+e.clientX-sx)+'px';w.style.top=Math.max(0,oy+e.clientY-sy)+'px'}});
+  addEventListener('pointerup',()=>{if(frame&&$(frame))$(frame).style.pointerEvents='auto';const r=w.getBoundingClientRect();if(w.style.display!=='none'&&r.width)LS.set('win_'+key,{l:r.left,t:r.top,w:r.width,h:r.height});drag=false})}
 dragWin($('lyrWin'),$('lyrHead'),'lyr');
 
 // ================= module layout: drag to reorder =================
