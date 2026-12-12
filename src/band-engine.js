@@ -79,7 +79,7 @@ const BND=(()=>{
     let node=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=track==='guide'?-.12:I.pan;g.connect(p);node=p}
     s.connect(g);node.connect(SYN.bus[track]);if(I.wet){const w=c.createGain();w.gain.value=I.wet*(track==='piano'?IFX().piano.space/50:1);node.connect(w);w.connect(SYN.rev)}
     s.start(T,x.off);const z={s,g,T,ch,n,rel:I.rel,extra:[]};s.onended=()=>{const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)};return z}
-  const sndOf=tr=>{const B=ST.band||{};return tr==='guitar'?(B.guitar||'steel'):tr==='piano'?(B.pianoSnd||'piano'):tr==='keys'?(B.keys||'organ'):tr==='lead'?(B.lead||'flute'):(B.guide||'flute')};
+  const sndOf=tr=>{const B=bandEff();return tr==='guitar'?(B.guitar||'steel'):tr==='piano'?(B.pianoSnd||'piano'):tr==='keys'?(B.keys||'organ'):tr==='lead'?(B.lead||'flute'):(B.guide||'flute')};
   function on(ch,n,v,T){const tr=CH_TRACK[ch],k=sndOf(tr),I=INSTS[k]||{};const z=k==='organ'?orgNote(n,v,T,ch):I.synth?synth(I.synth,n,v,T,ch,tr):smp(k,n,v,T,ch,tr);if(z)vo.push(z)}
   // ---------- synthesized electric pianos and pad ----------
   let epBus=null;
@@ -105,7 +105,7 @@ const BND=(()=>{
   function midi(ch,isOn,n,v,T){if(isOn)on(ch,n,v,T);else off(ch,n,T)}
   function clear(now){vo.slice().forEach(z=>{if(z.T>now+.002){try{z.s.stop()}catch(e){}z.extra.forEach(e=>{try{e.stop()}catch(_){}});const i=vo.indexOf(z);if(i>=0)vo.splice(i,1)}else{z.off=null;z.rel=Math.min(z.rel,.25);rel(z,now)}})}
   function releaseAll(T){vo.slice().forEach(z=>rel(z,T||ctx().currentTime))}
-  function needed(){const B=ST.band||{},L=[];if(B.piano!==0)L.push(B.pianoSnd||'piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');if(B.guitarOn)L.push(B.guitar||'steel');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
+  function needed(){const B=bandEff(),L=[];if(B.piano!==0)L.push(B.pianoSnd||'piano');if(B.keys&&B.keysOn!==0)L.push(B.keys);if(B.leadOn!==0)L.push(B.lead||'flute');if(B.guideOn&&ST.mel)L.push(B.guide||'flute');if(B.guitarOn)L.push(B.guitar||'steel');return L.filter(k=>INSTS[k]&&!INSTS[k].synth)}
   function prepare(){if(SND.mode==='midi'||!ST)return null;const L=needed().filter(k=>!ready(k));if(!L.length)return null;return Promise.all(L.map(load))}
   // Export: keep the live organ and voices aside while rendering offline
   let kept=null;function swap(on){if(on){if(kept)return;kept={org,wave,epBus,vo:vo.splice(0)};org=null;wave={};epBus=null}else if(kept){org=kept.org;wave=kept.wave;epBus=kept.epBus;vo.length=0;vo.push(...kept.vo);kept=null}}
@@ -114,6 +114,13 @@ const BND=(()=>{
 // ---------- arrangement: comping, pads, melodic lines, guide melody ----------
 Object.assign(OPTS,{gtr:null,piano:null,keys:[['on','On'],['off','Off']],lead:[['off','Off'],['fills','Fills into next part'],['melody','Melody + fills']],guide:[['on','On'],['off','Off']]});
 function pianoOpts(r){return[['auto','Style pattern'],...COMP_LIB.filter(c=>compFits(c,r)).map(c=>[c.id,c.name]),['off','Off']]}
+// the band as it sounds: the song's choices, or their acoustic version (v25.8): acoustic piano, acoustic guitar, no organ / synth keys
+function bandEff(){const B=(ST&&ST.band)||{};if(!ACO())return B;let r;try{r=styleOf()}catch(e){return B}const k=Object.assign({},B);
+  if(!['piano','upright','vibes'].includes(k.pianoSnd||'piano'))k.pianoSnd='piano';
+  if((k.keys||'organ')!=='strings')k.keysOn=0;
+  const lat=/Latin|Tango/.test(genreOf(r))||/bossa|samba|tango|flamenc|bolero/i.test((r.id||'')+' '+(r.name||''));
+  if(defaultGtrId(r)||acoGtr(r)){if(B.guitarOn===0||!k.guitar||(k.guitar==='elecgtr'&&famOf(r)!=='swing'))k.guitar=lat?'nylon':'steel';k.guitarOn=1}
+  return k}
 function bandDefaults(s){const sty=STYLES[s.style]||{},g=genreOf(sty);
   return{piano:1,keysOn:1,keys:['Pop & Rock','Blues & Soul','Jazz','Latin','Country & Folk'].includes(g)?'organ':'strings',reg:/Jazz|Blues/.test(g)?'jazz':g==='Pop & Rock'?'rock':'ballad',leslie:'auto',
     leadOn:1,lead:['Greek','Balkan','Klezmer & European','Middle Eastern'].includes(g)?'clarinet':g==='Tango'?'violin':g==='Jazz'?'sax':g==='Latin'?'trumpet':'flute',guideOn:1,guide:'flute',
@@ -132,7 +139,7 @@ const nearPc=(pc,center)=>{let n=center-6+((pc-(center-6))%12+12)%12;return n};
 // broken chords in eighths: bass, 5th, octave, 10th, top (5th or 7th), 10th, octave, 5th
 function brokenNote(c,k){const t=chordTones(c),r0=t[0],iv=x=>((x-r0)%12+12)%12,R=nearPc(r0,45),B=nearPc(bassPcOf(c),45),th=iv(t[1]),fi=t[2]!=null?iv(t[2]):7,top=t[3]!=null?iv(t[3]):fi;
   const seq=[B,R+fi,R+12,R+12+th,R+12+top,R+12+th,R+12,R+fi];return seq[k%seq.length]}
-function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||barTiming(p),bar=song.order[p],sec=secOf(bar),S=sec&&secS(sec,opt),B=ST.band,IN=opt.intro;if(!S||S.drums==='skip')return[];
+function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||barTiming(p),bar=song.order[p],sec=secOf(bar),S=sec&&secS(sec,opt),B=bandEff(),IN=opt.intro;if(!S||S.drums==='skip')return[];
   const sty=styleOf(),nS=sty.slots,bt=sty.beats,FX=FEELX(),kx={double:2,half:.5}[FX]||1,SH=barShort(bar),nW=SH||nS;
   const W=i=>{const x=i*kx,a=Math.floor(x),f=x-a;return tm.T(a)+(f?f*(tm.T(a+1)-tm.T(a)):0)};
   const nbP=IN?IN.to:nextPlayable(p+1),last=!IN&&nbP>=song.order.length&&!opt.noEnd,nb=song.order[nbP],lvl=vlv(S.feel);
@@ -242,7 +249,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   function guide(){if(!B.guideOn||!ST.mel||S.guide==='off')return;const M=ST.mel.bars[bar];if(!M)return;const tr=(ST.transpose||0)+12*(B.guideOct|0);
     M.forEach(([q,d,m])=>{const s=q*4;if(s>=nW+.01)return;N('guide',m+tr,80,s,Math.max(.5,d*4*.97))})}
   return ev}
-function bandEnding(p,t0,tm){const sty=styleOf(),nS=sty.slots,bar=song.order[p],sec=secOf(bar),S=ST.secs[sec.n],B=ST.band||{},ev=[];
+function bandEnding(p,t0,tm){const sty=styleOf(),nS=sty.slots,bar=song.order[p],sec=secOf(bar),S=secS(sec),B=bandEff(),ev=[];
   const ton=((sec.ton!=null?sec.ton:song.ton)+ST.transpose+120)%12,c=NOTES[ton]+(song.minor&&!sec.maj?'m':''),t=t0+tm.T(nS),L=Math.max(2200,tm.T(nS)*1.2),dv=DYN[S.dyn]||.9;
   const NT=(tr,n,v)=>ev.push({t,v:v*dv,len:L,fn:(tt,vv,ll)=>note(BAND_CH[tr],Math.round(n),vv,tt,ll,tr)});
   const cc=c.replace(/^([A-G])b/,(m,x)=>x+'b');const r=ton-ST.transpose;
