@@ -516,7 +516,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.6</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.7</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1135,7 +1135,7 @@ function applySnap(j){const o=JSON.parse(j);if(o.rt)LS.set('rhTrash',o.rt);if(o.
 function undo(){const u=UNDO.pop();if(!u)return;REDO.push({label:u.label,s:stateSnap()});applySnap(u.s);toast('↶ Undo: '+u.label);updUndo()}
 function redo(){const u=REDO.pop();if(!u)return;UNDO.push({label:u.label,s:stateSnap()});applySnap(u.s);toast('↷ Redo: '+u.label);updUndo()}
 function updUndo(){const a=$('undoBtn'),b=$('redoBtn');if(!a)return;a.disabled=!UNDO.length;b.disabled=!REDO.length;a.title=UNDO.length?'Undo: '+UNDO[UNDO.length-1].label+' (⌘Z)':'Nothing to undo';b.title=REDO.length?'Redo: '+REDO[REDO.length-1].label+' (⇧⌘Z)':'Nothing to redo'}
-function toast(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(t,ms){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||1800)}
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo()}else if(e.ctrlKey&&e.code==='KeyY'){e.preventDefault();redo()}});
 function persistShow(){LS.set('show',show);LS.set('segues',SEG);SHOWS[showName]={ids:[...show],segues:{...SEG}};LS.set('shows',SHOWS);LS.set('showName',showName)}
 function loadShowNamed(n){const x=SHOWS[n];if(!x)return;showName=n;show.splice(0,show.length,...x.ids.filter(id=>songById(id)&&!HID.includes(id)));for(const k in SEG)delete SEG[k];Object.assign(SEG,x.segues||{});showSel=0;LS.set('showSel',0);persistShow();renderShowSel();renderShow();if(show[0]&&!playing)loadSong(show[0],true)}
@@ -1147,6 +1147,10 @@ function segNextIdx(){if(show[showSel]!==song.id)return -1;return segOf(showSel)
 let segSwitch=null;
 function migInst(o){if(o&&o.inst){const m={drums:['on','off'],perc:['off','on'],both:['on','light'],none:['off','off'],skip:['skip','off']}[o.inst]||['on','off'];if(o.drums==null)o.drums=m[0];if(o.perc==null)o.perc=m[1];delete o.inst}return o}
 function songState(s){const st=LS.get('song_'+s.id,{});if(!st.m232){if(s.id==='tsel'&&(!st.style||st.style==='maqsum')){delete st.style;delete st.kit;delete st.secs;delete st.band}st.m232=1}if(s.bars){s.origBars=s.origBars||Object.assign({},s.bars);s.bars=Object.assign({},s.origBars,st.chfix||{})}
+  if(!st.m257&&s.wn&&Object.keys(s.wn).length){const W=Object.keys(s.wn).map(Number);// v25.7: older saved settings hid the chart's written lines (invented melody, skipped rubato part, Melodic switched off)
+    if(st.secs)s.secs.forEach(x=>{const o=st.secs[x.n];if(!o)return;const d=(s.def||{})[x.n]||{};if(o.lead==='melody'||o.lead==='fills')o.lead=d.lead||'off';
+      if((o.drums==='skip'||o.inst==='skip')&&d.drums!=='skip'&&W.some(b=>b>=x.a&&b<=x.b)){delete o.inst;['drums','perc','bass','piano','keys','gtr'].forEach(k=>{if(d[k]!=null)o[k]=d[k];else delete o[k]})}});
+    if(st.band&&st.band.leadOn===0)st.band.leadOn=1;st.m257=1;LS.set('song_'+s.id,st)}
   if((st.v||6)<7){if(st.style==='karsilamas'&&s.style==='greek98')delete st.style;delete st.tmap;st.v=7}
   const pdef=STYLEPERC[st.style||s.style]||'off';
   const secs={};s.secs.forEach((x,i)=>{const d=migInst(Object.assign({},(s.def||{})[x.n]||{}));if(d.perc==null&&d.drums!=='skip'&&!(i===0&&/intro/i.test(x.n)))d.perc=pdef;
@@ -1309,6 +1313,7 @@ let MIXF=LS.get('mixFold',{drums:false,percbus:true});
 const GN={62:'congas',63:'congas',64:'congas',60:'bongos',61:'bongos',65:'timbales',66:'timbales',56:'bells',67:'bells',68:'bells',54:'shakers',69:'shakers',70:'shakers',82:'shakers',39:'wood',58:'wood',73:'wood',74:'wood',75:'wood',76:'wood',77:'wood',
  35:'kick',36:'kick',37:'snare',38:'snare',40:'snare',42:'hihat',44:'hihat',46:'hihat',49:'cym',51:'cym',52:'cym',53:'cym',55:'cym',57:'cym',59:'cym',41:'toms',43:'toms',45:'toms',47:'toms',48:'toms',50:'toms'};
 let MIX=LS.get('mix',{});GROUPS.forEach(([g])=>MIX[g]=Object.assign({lvl:100,mute:false,solo:false},MIX[g]||{}));
+if(!LS.get('m257',0)){if(MIX.lead.mute||MIX.lead.lvl<10)Object.assign(MIX.lead,{mute:false,lvl:100});LS.set('mix',MIX);LS.set('m257',1)} // v25.7: Melodic audible again for the chart lines
 const saveMix=()=>LS.set('mix',MIX);
 function gain(g){if(!MIX[g])g='wood';const solos=[...DRUMKEYS,...PERCKEYS,'bass','piano','keys','guitar','lead','guide','click'].filter(k=>MIX[k].solo);const m=MIX[g];
   if(m.mute||(solos.length&&!m.solo))return 0;let v=m.lvl/100;if(DRUMKEYS.includes(g)){if(MIX.drums.mute)return 0;v*=MIX.drums.lvl/100}
@@ -2178,7 +2183,13 @@ function loadSong(id,quiet){
   const bd=$('beats');bd.innerHTML='';{const sty=styleOf(),bt=sty.beats;bt.forEach((b,i)=>{const e=document.createElement('div');e.style.flex=String((bt[i+1]||sty.slots)-b);bd.appendChild(e)})}
   drawChart();buildTable();buildBand();buildTm();syncSoundControls();renderLib();renderShow();syncLyrics();closeMenu();setTimeout(()=>{try{BND.prepare()}catch(e){}},300);
   if(pdfOpen)openPdf();curBarNo=0;topMsg('READY',song.title+'  ·  Space = Play');
+  if(!quiet)setTimeout(leadCheck,400);
   if(!quiet&&($('autoSetup').checked||!song.style||!song.bpm))openSetup()}
+// the chart has written lines but the Melodic track can't be heard: say why
+function leadCheck(){if(!song||!song.wn||!Object.keys(song.wn).length||!ST)return;const B=ST.band||{},m=MIX.lead||{},R=LS.get('routes',{}),why=[];
+  if(B.leadOn===0)why.push('Melodic is off (Band)');if(m.mute)why.push('Melodic is muted (Mixer)');else if(m.lvl<10)why.push('Melodic level is '+m.lvl+' (Mixer)');
+  if(gain('lead')===0&&!m.mute&&m.lvl>=10)why.push('another track is on Solo (Mixer)');if(R.lead>0&&SYN.maxOut&&SYN.maxOut()>2)why.push('Melodic goes to outputs '+(R.lead*2+1)+'-'+(R.lead*2+2));
+  if(why.length)toast('Written lines are silent: '+why.join(' · '),6000)}
 function refreshHeader(){$('bpmView').textContent=ST.bpm;updLcd();$('songChips').innerHTML=chipsHtml(song)}
 let bpmSnapT=null;function setBpm(v){v=Math.max(30,Math.min(260,v));if(v===ST.bpm)return;if(!bpmSnapT)snap('Tempo');clearTimeout(bpmSnapT);bpmSnapT=setTimeout(()=>bpmSnapT=null,1500);ST.bpm=v;saveSong();refreshHeader();renderShow()}
 $('bpmUp').onclick=()=>setBpm(ST.bpm+1);$('bpmDn').onclick=()=>setBpm(ST.bpm-1);
