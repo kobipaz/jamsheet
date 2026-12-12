@@ -38,7 +38,7 @@ function ciParseXml(txt,fname){const doc=new DOMParser().parseFromString(txt,'ap
   let title=T(doc,'work work-title')||T(doc,'movement-title');if(/^(flow|untitled|score)\s*\d*$/i.test(title))title='';
   if(!title){const cr=[...doc.querySelectorAll('credit')].filter(c=>(c.querySelector('credit-type')||{}).textContent==='title').map(c=>T(c,'credit-words'));title=cr[0]||''}
   if(!title)title=fname.replace(/\.(mxl|musicxml|xml)$/i,'');
-  const M=[];const read=(part,isCh,isMel)=>{let div=1,ts={n:4,d:4,g:''},trans=0,lastNote=null,v1=null;
+  const M=[];const RG=[],MR=[];const read=(part,isCh,isMel)=>{let div=1,ts={n:4,d:4,g:''},trans=0,lastNote=null,v1=null;
     part.querySelectorAll(':scope>measure').forEach((m,i)=>{const x=M[i]||(M[i]={chords:[],names:[],words:[],notes:[],endStart:null});let pos=0,maxPos=0,lastStart=0;
       const posOf=el=>{const o=el.querySelector(':scope>offset');return pos+(o?+o.textContent:0)};
       const at=p=>(p<=0.001?'s':'e');
@@ -47,13 +47,16 @@ function ciParseXml(txt,fname){const doc=new DOMParser().parseFromString(txt,'ap
           const t=el.querySelector('time');if(t&&T(t,'beats')){const bs=T(t,'beats'),bt=+T(t,'beat-type')||4;const g=bs.includes('+')?bs:'';ts={n:g?g.split('+').reduce((a,b)=>a+ +b,0):+bs,d:bt,g};if(isCh)x.ts=ts}
           if(el.querySelector('transpose'))trans=(+T(el,'transpose chromatic')||0)+12*(+T(el,'transpose octave-change')||0);
           const k=el.querySelector('key');if(k&&isCh&&k.querySelector('fifths'))x.key={f:+T(k,'fifths'),mode:T(k,'mode')};
-          if(isCh)x.trans=trans}
+          if(isCh)x.trans=trans;
+          // slash regions (measure-style): use-stems="no" = plain slashes (style comping), "yes" = rhythm slashes (band hits)
+          if(isCh)el.querySelectorAll('measure-style slash, measure-style beat-slash').forEach(sv=>RG.push({i,q:pos/div,on:sv.getAttribute('type')!=='stop',stems:sv.getAttribute('use-stems')==='yes'}));
+          if(isCh)el.querySelectorAll('measure-style measure-repeat, measure-style beat-repeat').forEach(mr=>MR.push({i,on:mr.getAttribute('type')!=='stop',n:Math.max(1,+mr.textContent||1)}))}
         else if(tg==='backup'){pos-=+T(el,'duration')||0}
         else if(tg==='forward'){pos+=+T(el,'duration')||0;maxPos=Math.max(maxPos,pos)}
         else if(tg==='note'){if(el.querySelector('grace'))return;const d=+T(el,'duration')||0,isChord=!!el.querySelector('chord');const st=isChord?lastStart:pos;
           if(isCh&&el.querySelector('notations fermata'))x.ferm=1;
           if(isMel&&!isChord&&!el.querySelector('cue')){const voice=T(el,'voice')||'1';if(v1==null)v1=voice;const staff=T(el,'staff')||'1';
-            if(voice===v1&&staff==='1'){const pt=el.querySelector('pitch');
+            if(voice===v1&&staff==='1'){const pt=/slash|diamond/.test(T(el,'notehead'))?null:el.querySelector('pitch');
               if(pt){const midi=12*((+T(pt,'octave'))+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[T(pt,'step')]+(+T(pt,'alter')||0)+trans;
                 const ties=[...el.querySelectorAll(':scope>tie')].map(t=>t.getAttribute('type'));
                 if(ties.includes('stop')&&lastNote&&lastNote.m===midi){lastNote.d+=d/div}else{const n={q:st/div,d:d/div,m:midi};x.notes.push(n);lastNote=n}}
@@ -64,7 +67,8 @@ function ciParseXml(txt,fname){const doc=new DOMParser().parseFromString(txt,'ap
             if(!rest){const midi=pt?12*((+T(pt,'octave'))+1)+({C:0,D:2,E:4,F:5,G:7,A:9,B:11})[T(pt,'step')]+(+T(pt,'alter')||0)+trans:null;const ties=[...el.querySelectorAll(':scope>tie')].map(t=>t.getAttribute('type'));const lc=x.cn[x.cn.length-1];
               if(isChord&&lc){if(!sl&&midi!=null&&!lc.sl)lc.m.push(midi)}
               else if(!sl&&ties.includes('stop')&&lc&&!lc.sl&&lc.m.includes(midi)&&Math.abs(lc.q+lc.d-st/div)<.01)lc.d+=d/div;
-              else x.cn.push({q:st/div,d:d/div,m:sl||midi==null?[]:[midi],sl,acc,hold:sl&&d/div>=2})}}
+              else if(sl&&ties.includes('stop')&&lc&&lc.sl&&Math.abs(lc.q+lc.d-st/div)<.01)lc.d+=d/div;
+              else{const sm=T(el,'stem');x.cn.push({q:st/div,d:d/div,m:sl||midi==null?[]:[midi],sl,acc,v:T(el,'voice')||'1',hold:/diamond/.test(nh)||sl&&d/div>=2&&!/up|down/.test(sm),stem:sm==='none'?false:sm?true:null,nh:sl})}}}
           if(!isChord){lastStart=pos;pos+=d;maxPos=Math.max(maxPos,pos)}}
         else if(tg==='harmony'&&isCh){const c=ciHarmony(el);if(c)x.chords.push({c,q:posOf(el)/div})}
         else if(tg==='direction'||tg==='sound'){if(!isCh)return;const p=posOf(el),w=at(p);
@@ -82,8 +86,16 @@ function ciParseXml(txt,fname){const doc=new DOMParser().parseFromString(txt,'ap
           if(el.querySelector('fermata'))x.ferm=1;if(el.querySelector('segno'))x.segnoSign=1;if(el.querySelector('coda'))x.codaSign={s:1}}});
       if(isCh){x.full=ts.n*4/ts.d;x.len=Math.max(maxPos/div,0)||x.full;x.ts=x.ts||ts;x.imp=m.getAttribute('implicit')==='yes'}})};
   read(chPart,true,melPart===chPart);if(melPart!==chPart)read(melPart,false,true);
-  // a chart with rhythm slashes: its pitched notes are written lines for the band, not the sung melody
-  const hasSlash=M.some(x=>(x.cn||[]).some(c=>c.sl));
+  // inside a slash region every note is a slash: plain region = nothing written (the band comps the style), rhythm region = rhythm slashes
+  const rgAt=(i,q)=>{let r=null;for(const g of RG){if(g.i<i||g.i===i&&g.q<=q+.001)r=g.on?g:null;else break}return r};
+  if(RG.length)M.forEach((x,i)=>{const inR=c=>rgAt(i,c.q);if(x.cn)x.cn=x.cn.flatMap(c=>{const r=inR(c);if(!r)return[c];if(!r.stems)return[];return c.m.length||c.sl?[Object.assign({},c,{m:[],sl:true,stem:true,nh:true,hold:false})]:[]});
+    if(melPart===chPart)x.notes=x.notes.filter(n=>!inR(n));if(rgAt(i,0)&&!rgAt(i,0).stems||(RG.some(g=>g.i===i&&g.on&&!g.stems)))x.slR=1});
+  // measure repeat signs (simile): the bar plays what the bar(s) before it play
+  if(MR.length){let cur=null;M.forEach((x,i)=>{const g=MR.filter(r=>r.i===i).pop();if(g)cur=g.on?g:null;if(cur&&i>=cur.n){const src=M[i-cur.n];x.cn=(src.cn||[]).map(c=>Object.assign({},c));if(melPart===chPart)x.notes=src.notes.map(n=>Object.assign({},n));if(src.slR)x.slR=1}})}
+  // a chart with slashes: its pitched notes are written lines for the band, not the sung melody
+  const hasSlash=RG.length>0||M.some(x=>(x.cn||[]).some(c=>c.sl));
+  // written lines in a second voice (a counter line under the tune) go to the piano, the main voice to the melodic instrument
+  {const vc={};M.forEach(x=>(x.cn||[]).forEach(c=>{if(c.m.length)vc[c.v]=(vc[c.v]||0)+c.d}));const mv=Object.keys(vc).sort((a,b)=>vc[b]-vc[a])[0];M.forEach(x=>(x.cn||[]).forEach(c=>{if(c.m.length&&c.v!==mv)c.lo=1}))}
   M.forEach(x=>{const cn=x.cn||[];delete x.cn;if(!hasSlash&&melPart===chPart)return;const wn=cn.filter(c=>c.m.length),sl=cn.filter(c=>c.sl);if(wn.length)x.wn=wn;if(sl.length)x.sl=sl;if(melPart===chPart&&hasSlash)x.notes=[]});
   M.forEach((x,i)=>{
     x.words.forEach(({t,w})=>{const s=t.replace(/\s+/g,' ');
@@ -168,6 +180,13 @@ function ciMeter(ts){let n=ts.n,d=ts.d,g=ts.g||'',note='';
   if(d===2){n*=2;d=4;note='cut time read as '+n+'/4'}
   if(d===16){note=n+'/16 read as '+n+'/8';d=8}
   return{meter:n+'/'+d,g,note}}
+// what a bar of slashes asks for: 'comp' = slash notation (play the style on the chords), 'rhythm' = rhythm notation (hit the written rhythm), 'hold' = held chord only
+function ciSlashMode(x){const S=(x.sl||[]).filter(e=>!e.hold);if(!S.length)return (x.sl||[]).length?'hold':null;
+  if(S.some(e=>e.acc||e.stem===true)||x.slRest)return 'rhythm';
+  const ts=x.ts||{n:4,d:4},beat=ts.d===8&&ts.n%3===0&&ts.n>3?1.5:4/ts.d,d0=S[0].d,even=S.every(e=>Math.abs(e.d-d0)<.01)&&[beat,1,4/ts.d].some(b=>Math.abs(d0-b)<.01);
+  const cover=S.reduce((a,e)=>a+e.d,0)+(x.wn||[]).reduce((a,w)=>a+w.d,0)+(x.sl||[]).filter(e=>e.hold).reduce((a,e)=>a+e.d,0);
+  if(S.every(e=>e.stem===false))return 'comp'; // stemless slashes = slash notation
+  return even&&(cover>=(x.len||x.full)-.01||(x.wn||[]).length)?'comp':'rhythm'}
 function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];if(!M.length)throw new Error('No bars found');
   if(M[0].pickup&&M.length>1)M[0].pickup=1;
   // the song's meter = the one most bars use; other bars keep their own meter (song.bm)
@@ -250,8 +269,9 @@ if(/interlude/i.test(s.n))d.feel='light';if(lastS)d.fill='none';
   // written notes (played by the melodic instrument), band hits (accented rhythm slashes) and held chords (diamond slashes)
   {const wn={},hits={},hold={};M.forEach((x,i)=>{const n=i+1,sh=x.pickup?Math.max(0,x.full-x.len):0;
       // [quarter, length, midi, velocity, 1 = top note (melodic instrument) | 2 = rest of a written chord (piano)]
-      if(x.wn&&x.wn.length)wn[n]=x.wn.flatMap(w=>{const u=[...new Set(w.m)].sort((a,b)=>b-a);return u.map((m,k)=>[Math.round((w.q+sh)*1000)/1000,w.d,m,w.acc?104:86,k===0?1:u.length>=3?2:0])}).filter(e=>e[4]);
-      const sl=x.sl||[];if(sl.some(e=>e.acc))hits[n]=sl.filter(e=>e.acc).map(e=>e.q+sh);
+      if(x.wn&&x.wn.length)wn[n]=x.wn.flatMap(w=>{const u=[...new Set(w.m)].sort((a,b)=>b-a);return u.map((m,k)=>[Math.round((w.q+sh)*1000)/1000,w.d,m,w.acc?104:86,w.lo?3:k===0?1:u.length>=3?2:0])}).filter(e=>e[4]);
+      // slash notation (plain slashes) = the band comps the style; rhythm notation (slashes with stems / rests / accents) = everybody hits the written rhythm
+      const sl=x.sl||[];if(ciSlashMode(x)==='rhythm')hits[n]=sl.filter(e=>!e.hold).map(e=>[Math.round((e.q+sh)*1000)/1000,Math.round(e.d*1000)/1000,e.acc?1:0]);
       if(sl.some(e=>e.hold))hold[n]=sl.filter(e=>e.hold).map(e=>[e.q+sh,e.d])});
     if(Object.keys(wn).length)song.wn=wn;if(Object.keys(hits).length)song.hits=hits;if(Object.keys(hold).length)song.hold=hold}if(mt.alla)song.feelX='normal';
   // guide melody
@@ -273,7 +293,7 @@ async function ciPdfGeom(doc,OPS){const pages=[];
         chars.forEach((c,i)=>{const isP=c>=''&&c<='';if(c===' '){flush();return}if(isP){flush();T.push({s:c,x:x+w*i/n,y,size,w:w/n,pn,g:1});return}if(!buf)bx=i;buf+=c});flush()}
       else T.push({s:it.str.trim(),x,y,size,w,pn,dir:it.dir})});
     // vector lines
-    const ol=await pg.getOperatorList();const L=[],GL=[];let ctm=[1,0,0,1,0,0],lw=1,tm=[1,0,0,1,0,0],tlm=tm,fs=1,cs=0,hs=1;const st=[];
+    const ol=await pg.getOperatorList();const L=[],GL=[],C=[];let ctm=[1,0,0,1,0,0],lw=1,tm=[1,0,0,1,0,0],tlm=tm,fs=1,cs=0,hs=1;const st=[];
     const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
     const vt=vp.transform;const P=(x,y)=>{const m=mul(vt,ctm);return[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]};const P2=m=>{const k=mul(vt,m);return[k[4],k[5]]};
     for(let i=0;i<ol.fnArray.length;i++){const f=ol.fnArray[i],a=ol.argsArray[i];
@@ -292,12 +312,12 @@ async function ciPdfGeom(doc,OPS){const pages=[];
         while(j<d.length){const op=d[j];if(op===0){if(sub.length)subs.push(sub);sub=[];cur=P(d[j+1],d[j+2]);start=cur;sub.push(cur);j+=3}
           else if(op===1){cur=P(d[j+1],d[j+2]);sub.push(cur);j+=3}else if(op===2){cur=P(d[j+5],d[j+6]);sub.push(cur);sub.curve=1;j+=7}else if(op===3){cur=P(d[j+3],d[j+4]);sub.push(cur);sub.curve=1;j+=5}else if(op===4){sub.closed=1;j+=1}else break}
         if(sub.length)subs.push(sub);
-        subs.forEach(s=>{if(s.curve)return;const xs=s.map(p=>p[0]),ys=s.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+        subs.forEach(s=>{if(s.curve){const xs=s.map(p=>p[0]),ys=s.map(p=>p[1]);C.push({x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)});return}const xs=s.map(p=>p[0]),ys=s.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
           if(s.length===2||(!s.closed&&s.length<=3&&(x1-x0<0.6||y1-y0<0.6)))L.push({x0,x1,y0,y1,t:lw*sc});
           else if(s.length>=4&&s.length<=5)L.push({x0,x1,y0,y1,t:Math.min(x1-x0,y1-y0),rect:1})})}}
     // music glyphs at their real drawing position (text extraction can merge glyphs of different heights into one item)
     if(GL.length>=T.filter(t=>t.g).length*.8){const T2=T.filter(t=>!t.g).concat(GL);T.length=0;T.push(...T2)}
-    pages.push({pn,W,H,T,L})}
+    pages.push({pn,W,H,T,L,C})}
   return pages}
 function ciPdfStaves(pg){const HL=pg.L.filter(l=>l.y1-l.y0<1.2&&l.x1-l.x0>pg.W*0.12&&!l.rect||(l.rect&&l.y1-l.y0<1.2&&l.x1-l.x0>pg.W*0.12)).map(l=>({y:(l.y0+l.y1)/2,x0:l.x0,x1:l.x1})).sort((a,b)=>a.y-b.y);
   const ys=[];HL.forEach(l=>{const p=ys[ys.length-1];if(p&&Math.abs(p.y-l.y)<0.8){p.x0=Math.min(p.x0,l.x0);p.x1=Math.max(p.x1,l.x1)}else ys.push(Object.assign({},l))});
@@ -437,6 +457,10 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
         const SL={'\uf4e3':1,'\ue101':1,'\ue100':1,'\uf4e7':1,'\ue102':1,'\ue103':1,'\ue104':1},PN={'\ue0a0':1,'\ue0a2':1,'\ue0a3':1,'\ue0a4':1};
         const ACC={'\ue260':-1,'\ue261':0,'\ue262':1,'\ue263':2,'\ue264':-2};
         E.forEach(e=>{const hx=e.ts.filter(q=>PN[q.s]);e.sl=e.ts.some(q=>SL[q.s]);e.hold=e.ts.some(q=>q.s==='\uf4e7'||q.s==='\ue102'||q.s==='\ue104');
+          // a rhythm slash tied to the next one: one longer hit
+          {const nx=E[E.indexOf(e)+1];e.tie=e.sl&&nx&&nx.ts.some(q=>SL[q.s])&&(pg.C||[]).some(c=>c.x0>=e.x-sp*.6&&c.x0<=e.x+sp*2.6&&c.x1>=nx.x-sp*1.2&&c.x1<=nx.x+sp*2.4&&c.y1-c.y0<sp*1.5&&c.x1-c.x0>sp*.8&&Math.abs((c.y0+c.y1)/2-e.ts[0].y)<sp*3)}
+          // a rhythm slash has a stem (or a beam); plain slashes have none
+          e.stem=e.sl&&!e.hold&&e.ts.some(q=>SL[q.s]&&pg.L.some(l=>l.x1-l.x0<1.5&&l.y1-l.y0>sp*2.2&&l.x0>=q.x-1.5&&l.x0<=q.x+q.w+1.5&&(Math.abs(l.y0-q.y)<sp*1.6||Math.abs(l.y1-q.y)<sp*1.6)&&!(Math.abs(l.y0-s.y0)<sp*.3&&Math.abs(l.y1-s.y4)<sp*.3)));
           e.p=hx.map(q=>{const st=Math.round((s.y4-q.y)/(sp/2))+cb[1]+cb[0]*7;const a=ev.find(t=>ACC[t.s]!=null&&t.x<q.x&&t.x>q.x-sp*2.6&&Math.abs(t.y-q.y)<sp*.45);return{st,acc:a?ACC[a.s]:null}});
           e.acc=ev.some(t=>(t.s>='\ue4a0'&&t.s<='\ue4af'&&t.s!=='\ue4a2'&&t.s!=='\ue4a3'||t.s>='\ue840'&&t.s<='\ue84f')&&Math.abs(t.x-e.x)<sp*1.2&&(t.y<s.y0||t.y>s.y4))});
         if(!E.length){const r=ev.find(t=>t.s>='\ue500'&&t.s<='\ue502'&&t.x>=m.x0&&t.x<m.x1);if(r)m._rpt=r.s.charCodeAt(0)-0xe500+1}
@@ -470,8 +494,8 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
       const kacc=l=>kf>0&&SH.slice(0,kf).includes(l)?1:kf<0&&SH.slice(7+kf).includes(l)?-1:0;const bacc={};const wn=[],sl=[];
       E.forEach(e=>{const q=Math.round(e.t*k*1000)/1000,d=Math.round(Math.abs(e.d<0?m.full:e.d)*k*1000)/1000;if(e.d<0||(!e.p.length&&!e.sl))return;
         if(e.p.length&&!e.sl){const ms=e.p.map(p=>{if(p.acc!=null)bacc[p.st]=p.acc;const l=((p.st%7)+7)%7,o=Math.floor(p.st/7);const a=bacc[p.st]!=null?bacc[p.st]:kacc(l);return 12*(o+1)+LET[l]+a});wn.push({q,d,m:ms,acc:e.acc})}
-        else if(e.sl)sl.push({q,d,acc:e.acc,hold:e.hold})});
-      if(wn.length)m.wn=wn;if(sl.length)m.sl=sl})}
+        else if(e.sl){const pv=sl[sl.length-1];if(pv&&pv._tie&&Math.abs(pv.q+pv.d-q)<.02){pv.d=Math.round((pv.d+d)*1000)/1000;pv._tie=e.tie;return}sl.push({q,d,acc:e.acc,hold:e.hold,stem:!!e.stem,nh:true,_tie:e.tie})}});sl.forEach(e=>delete e._tie);
+      if(wn.length)m.wn=wn;if(sl.length){m.sl=sl;if(!wn.length&&E.some(e=>!e.sl&&!e.p.length&&e.d>0))m.slRest=1}})}
   // tempo marks (♩ = 95) and style words written above later systems, e.g. "Boléro ♩ = 95"
   SYS.forEach((Y,k)=>{if(k===0)return;const pg=Y.pg,s=Y.s,sp=s.sp;const prev=SYS[k-1]&&SYS[k-1].pn===Y.pn?SYS[k-1].bot.y4:-1e9;
     pg.T.filter(t=>t.g&&t.s>='\ueca0'&&t.s<='\uecaf'&&t.y<s.y0&&t.y>s.y0-sp*12&&t.y>prev+sp*2.5).forEach(mk=>{

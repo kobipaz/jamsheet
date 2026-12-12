@@ -516,7 +516,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.2</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.3</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1540,6 +1540,7 @@ function instOf(S){if(S.drums==='skip')return 'skip';const d=S.drums==='on',pc=S
 function secS(sec,opt){const S0=(opt&&opt.S)||ST.secs[sec.n]||SECDEF,f=feelOf(S0);if(f===S0.feel&&f!=='max')return S0;const S=Object.assign({},S0,{feel:f});
   if(f==='max'){if(S.cym==='hh')S.cym='hho';if(S.perc==='off'&&S.drums==='on')S.perc='light'}return S}
 // returns [{t,fn,v,len,slot}] for song position p starting at t0
+const hitOf=h=>Array.isArray(h)?{q:h[0],d:h[1]||0,a:h[2]?1:0}:{q:h,d:0,a:1};
 function barEvents(p,t0,opt={}){SECP=p;
   if(FEELX()==='half'&&opt._h==null){const tm=opt.tm||barTiming(p),nS=styleOf(p).slots,bar0=song.order[p],sec0=secOf(bar0),h=((bar0-sec0.a)%2+2)%2,nbP=nextPlayable(p+1),lst=nbP>=song.order.length,half=nS/2;
     const lo=lst&&!opt.noEnd?0:h*half;XHF=lst&&!opt.noEnd?null:h;const sh=Math.round(half*h);const e=barEvents(p,t0-(lst&&!opt.noEnd?0:tm.T(sh)),Object.assign({},opt,{_h:h,noFill:h===0||opt.noFill,tm}));XHF=null;
@@ -1563,12 +1564,13 @@ function barEvents(p,t0,opt={}){SECP=p;
     if(!EF){if(inst!=='none'){add(0,D(36),110);add(0,D(49),104,400)}
       const c=chordsOf(bar)[0];if(S.bass!=='off'&&c)add(0,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,s16*nS),112);return ev}
     endStabs(EF.fin,bar,null,S,inst,add,s16,nS,T,0);return ev}
-  // band hits (accented rhythm slashes) and held chords (long slashes) written in the chart: everybody plays just those
-  {const HT=!IN&&song.hits&&song.hits[bar],HD=!IN&&song.hold&&song.hold[bar];if(HT||HD){const qs=(HT||[]).map(q=>Math.round(q*4)),hs=(HD||[]).map(([q,d])=>[Math.round(q*4),Math.max(1,Math.round(d*4))]);
-    const ends=qs.concat(hs.map(h=>h[0]),[SHB||nS]).sort((a,b)=>a-b),nxt=x=>ends.find(e=>e>x)||(SHB||nS);
-    if(inst==='drums'||inst==='both'){qs.forEach((x,i)=>{add(x,D(36),104*fv);if(i===0)add(x,D(49),100*fv,400);else add(x,D(38),90*fv)});hs.forEach(([x])=>{add(x,D(36),90*fv);add(x,D(49),84*fv,1600)})}
-    if(inst==='perc'||inst==='both')qs.forEach(x=>add(x,D(64),92*fv));
-    if(S.bass!=='off'){qs.forEach(x=>{const c=chordAtSlot(bar,x);if(c)add(x,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,s16*Math.min(3,nxt(x)-x)*.9),110)});
+  // rhythm notation: every written rhythm slash is a hit (accented ones louder); entries are [quarter, length, accent] (older imports: quarter numbers = accented hits)
+  {const HT=!IN&&song.hits&&song.hits[bar],HD=!IN&&song.hold&&song.hold[bar];if(HT||HD){const HV=(HT||[]).map(hitOf),qs=HV.map(h=>Math.round(h.q*4)),hs=(HD||[]).map(([q,d])=>[Math.round(q*4),Math.max(1,Math.round(d*4))]);
+    const ends=qs.concat(hs.map(h=>h[0]),[SHB||nS]).sort((a,b)=>a-b),nxt=x=>ends.find(e=>e>x)||(SHB||nS),hl=(i,x)=>{const g=nxt(x)-x,d=HV[i].d;return d?Math.min(g,Math.max(1,Math.round(d*4))):Math.min(3,g)};
+    if(inst==='drums'||inst==='both'){qs.forEach((x,i)=>{const a=HV[i].a;add(x,D(36),(a?104:90)*fv);if(i===0&&(a||x===0))add(x,D(49),(a?100:84)*fv,400);else add(x,D(38),(a?92:76)*fv)});hs.forEach(([x])=>{add(x,D(36),90*fv);add(x,D(49),84*fv,1600)});
+      bt.forEach(b=>{if(b<(SHB||nS)&&!qs.includes(b)&&!hs.some(h=>h[0]===b))add(b,D(44),58*fv)})} // the drummer keeps time with the hi-hat foot between the hits
+    if(inst==='perc'||inst==='both')qs.forEach((x,i)=>add(x,D(64),(HV[i].a?92:78)*fv));
+    if(S.bass!=='off'){qs.forEach((x,i)=>{const c=chordAtSlot(bar,x);if(c)add(x,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,s16*hl(i,x)*.9),HV[i].a?110:100)});
       hs.forEach(([x,d])=>{const c=chordAtSlot(bar,x);const F=opt.noEnd?null:tm.ferm,L=F&&x+d>=nS?(T(nS)-T(x))+(F.hold>0?F.hold*tm.beat:3000):s16*d*.97;if(c)add(x,(t,v)=>note(bch(),bassNote(bassPcOf(c)),v,t,L),100)})}
     return ev}}
   const fr=opt.noEnd?null:tm.ferm;

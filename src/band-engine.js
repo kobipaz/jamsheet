@@ -167,10 +167,11 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
     guide();return ev}
   // ---- band hits (accented rhythm slashes) and held chords (long slashes) written in the chart ----
   const HT=!IN&&song.hits&&song.hits[bar],HD=!IN&&song.hold&&song.hold[bar];
-  if(HT||HD){const qs=(HT||[]).map(q=>q*4),hs=(HD||[]).map(([q,d])=>[q*4,d*4]),ends=qs.concat(hs.map(h=>h[0]),[nW]).sort((a,b)=>a-b),nxt=s=>ends.find(x=>x>s+.01)||nW;
-    qs.forEach(s=>{const c=chAt(s);if(!c)return;const L=Math.min(2,nxt(s)-s);
-      if(B.piano!==0&&S.piano!=='off'){const v=voicing(c,VOX.piano,64);VOX.piano=v;v.forEach(n=>N('piano',n,96,s,L*.8));N('piano',nearPc(rootPc(c),46),90,s,L*.8)}
-      if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?69:66).forEach(n=>N('keys',n,84,s,L*.8))});
+  if(HT||HD){const HV=(HT||[]).map(hitOf),qs=HV.map(h=>h.q*4),hs=(HD||[]).map(([q,d])=>[q*4,d*4]),ends=qs.concat(hs.map(h=>h[0]),[nW]).sort((a,b)=>a-b),nxt=s=>ends.find(x=>x>s+.01)||nW;
+    qs.forEach((s,i)=>{const c=chAt(Math.round(s));if(!c)return;const g=nxt(s)-s,d=HV[i].d*4,L=d?Math.min(g,d):Math.min(2,g),k=L>2?.95:.8,a=HV[i].a,vp=a?96:84;
+      if(B.piano!==0&&S.piano!=='off'){const v=voicing(c,VOX.piano,64);VOX.piano=v;v.forEach(n=>N('piano',n,vp,s,L*k));N('piano',nearPc(rootPc(c),46),vp-6,s,L*k)}
+      if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?69:66).forEach(n=>N('keys',n,a?84:74,s,L*k));
+      if(B.guitarOn!==0&&S.gtr!=='off'&&gtrPat(styC,S.gtr)){const sp=Math.min(14,tm.beat/28);gtrVoice(c).forEach((n,q)=>NT('guitar',n,(a?86:74)-q*1.5,t0+W(s)+q*sp,Math.max(90,W(s+L*k)-W(s))))}});
     hs.forEach(([s,d])=>{const c=chAt(s);if(!c)return;const L=fr&&s+d>=nW-.01?holdLen/Math.max(1,W(1)-W(0)):d*.97;
       if(B.piano!==0&&S.piano!=='off'){const v=voicing(c,VOX.piano,64);VOX.piano=v;v.forEach(n=>N('piano',n,78,s,L));N('piano',nearPc(rootPc(c),46),74,s,L)}
       if(B.keysOn!==0&&S.keys==='on')voicing(c,VOX.keys,B.keys==='organ'?69:66).forEach(n=>N('keys',n,70,s,L))});
@@ -235,7 +236,7 @@ function bandEvents(p,t0,opt={}){SECP=p;if(!ST.band)return[];const tm=opt.tm||ba
   written();guide();
   // notes written in the chart (intro lines, fills, interludes): the melodic instrument plays them as written
   function written(){const Wn=!IN&&song.wn&&song.wn[bar];if(!Wn||B.leadOn===0||S.lead==='mute')return;const tr=ST.transpose||0;
-    const lo=12*(B.leadOct|0);Wn.forEach(([q,d,m,v,k])=>{const s=q*4;if(s>=nW+.01)return;const L=Math.max(.5,Math.min(d*4,nW-s)*.95);if(k===2){if(B.piano!==0&&S.piano!=='off')N('piano',m+tr,(v||86)*.9,s,L)}else N('lead',m+tr+lo,v||86,s,L)});
+    const lo=12*(B.leadOct|0);Wn.forEach(([q,d,m,v,k])=>{const s=q*4;if(s>=nW+.01)return;const L=Math.max(.5,Math.min(d*4,nW-s)*.95);if(k===2||k===3){if(B.piano!==0&&S.piano!=='off')N('piano',m+tr,(v||86)*(k===3?.8:.9),s,L)}else N('lead',m+tr+lo,v||86,s,L)}); // 3 = a second written voice (counter line): piano
     // a written chord also sounds on the piano
     Wn.filter(e=>e[4]===2).length&&B.piano!==0&&S.piano!=='off'&&Wn.forEach(([q,d,m,v,k])=>{if(k===1){const s=q*4;if(Wn.some(e=>e[4]===2&&e[0]===q))N('piano',m+tr,(v||86)*.9,s,Math.max(.5,Math.min(d*4,nW-s)*.95))}})}
   function guide(){if(!B.guideOn||!ST.mel||S.guide==='off')return;const M=ST.mel.bars[bar];if(!M)return;const tr=(ST.transpose||0)+12*(B.guideOct|0);
