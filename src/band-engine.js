@@ -37,7 +37,10 @@ const BND=(()=>{
     const o=S[k]={keys:[],buf:{},loop:{}};
     o.p=fetch('snd/'+I.file+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(J=>{o.loop=J.loop||{};
       return Promise.all(Object.keys(J.d).map(key=>new Promise(res=>{ctx().decodeAudioData(SYN.b64(J.d[key]),ab=>{const d=ab.getChannelData(0);let pk=0;for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
-        let on=0;while(on<d.length&&Math.abs(d[on])<pk*.01)on++;o.buf[key]={b:ab,off:Math.max(0,on-40)/ab.sampleRate};res()},()=>res())})))})
+        let on=0;while(on<d.length&&Math.abs(d[on])<pk*.01)on++;
+        // slow-swelling samples (flute, clarinet, harmonica…) reach their sound 50-250 ms after the onset: start where it is heard, so the line sits on the beat with the band
+        let hr=on;const B=64,lim=Math.min(d.length,on+Math.round(ab.sampleRate*.3));for(let i=on;i<lim;i+=B){let m=0;for(let j=i;j<i+B&&j<lim;j++){const a=Math.abs(d[j]);if(a>m)m=a}if(m>=pk*.25){hr=i;break}}
+        const st=Math.max(on-40,hr-Math.round(ab.sampleRate*.012));o.buf[key]={b:ab,off0:Math.max(0,on-40)/ab.sampleRate,off:Math.max(0,st)/ab.sampleRate};res()},()=>res())})))})
       .then(()=>{o.keys=Object.keys(o.buf).filter(x=>!/s$/.test(x)).map(Number).sort((a,b)=>a-b);o.ok=true})
       .catch(e=>{delete S[k];console.warn('sound load failed',k,e)});
     return o.p}
@@ -73,7 +76,7 @@ const BND=(()=>{
     let best=o.keys[0];for(const x of o.keys)if(Math.abs(x-n)<Math.abs(best-n)||(Math.abs(x-n)===Math.abs(best-n)&&x>n))best=x;
     let key=String(best);if(I.layers&&v<74&&o.buf[key+'s'])key+='s';const x=o.buf[key];if(!x)return null;
     const s=c.createBufferSource();s.buffer=x.b;s.playbackRate.value=Math.pow(2,(n-best)/12);
-    const L=o.loop[String(best)];if(L){s.loop=true;s.loopStart=x.off+L[0];s.loopEnd=x.off+L[1]}
+    const L=o.loop[String(best)];if(L){s.loop=true;s.loopStart=x.off0+L[0];s.loopEnd=x.off0+L[1]}
     const g=c.createGain(),amp=vg(v)*I.gain*(I.layers&&key.endsWith('s')?1.25:1);
     if(I.att){g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(amp,T+I.att)}else g.gain.setValueAtTime(amp,T);
     let node=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=track==='guide'?-.12:I.pan;g.connect(p);node=p}

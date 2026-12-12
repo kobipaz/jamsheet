@@ -272,7 +272,7 @@ if(/interlude/i.test(s.n))d.feel='light';if(lastS)d.fill='none';
   // written notes (played by the melodic instrument), band hits (accented rhythm slashes) and held chords (diamond slashes)
   {const wn={},hits={},hold={};M.forEach((x,i)=>{const n=i+1,sh=x.pickup?Math.max(0,x.full-x.len):0;
       // [quarter, length, midi, velocity, 1 = top note (melodic instrument) | 2 = rest of a written chord (piano)]
-      if(x.wn&&x.wn.length)wn[n]=x.wn.flatMap(w=>{const u=[...new Set(w.m)].sort((a,b)=>b-a);return u.map((m,k)=>[Math.round((w.q+sh)*1000)/1000,w.d,m,w.acc?104:86,k===0||u.length<=2?1:2])}).filter(e=>e[4]);
+      if(x.wn&&x.wn.length)wn[n]=x.wn.flatMap(w=>{const u=[...new Set(w.m)].sort((a,b)=>b-a);return u.map((m,k)=>[Math.round((w.q+sh)*1000)/1000,w.d,m,w.acc?104:86,w.v2?2:k===0||u.length<=2?1:2])}).filter(e=>e[4]);
       // slash notation (plain slashes) = the band comps the style; rhythm notation (slashes with stems / rests / accents) = everybody hits the written rhythm
       const sl=x.sl||[];if(ciSlashMode(x)==='rhythm')hits[n]=sl.filter(e=>!e.hold).map(e=>[Math.round((e.q+sh)*1000)/1000,Math.round(e.d*1000)/1000,e.acc?1:0]);
       if(sl.some(e=>e.hold))hold[n]=sl.filter(e=>e.hold).map(e=>[e.q+sh,e.d])});
@@ -449,10 +449,16 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
       Y.M.forEach(m=>{const g=ev.filter(t=>t.x>=m.x0-sp*.2&&t.x<m.x1-sp*.3&&(NH[t.s]||RS[t.s])&&(!NH[t.s]||t.size>nSize*.8)).sort((a,b)=>a.x-b.x);
         const E=[];g.forEach(t=>{const e=E[E.length-1];if(e&&t.x-e.x<sp*.6){e.ts.push(t)}else E.push({x:t.x,ts:[t]})});
         const tup=ev.some(t=>(t.s>='\ue880'&&t.s<='\ue88f')&&t.x>=m.x0&&t.x<m.x1);
-        E.forEach(e=>{const t=e.ts[0];let d;if(RS[t.s]){d=RS[t.s]}else{d=Math.min(...e.ts.filter(q=>NH[q.s]).map(q=>NH[q.s]));
-            if(d===1&&(t.s==='\ue0a4'||t.s==='\uf4e3'||t.s==='\ue101'||t.s==='\ue100')){const xs=e.ts.flatMap(q=>[q.x,q.x+q.w]);const fl=ev.find(f=>f.s>='\ue240'&&f.s<='\ue24f'&&f.x>=e.x-sp*.3&&f.x<e.x+sp*2);
+        const PN0={'\ue0a0':1,'\ue0a2':1,'\ue0a3':1,'\ue0a4':1},dotAt=(hs,wide)=>ev.some(q=>q.s==='\ue1e7'&&hs.some(h=>q.x>h.x&&q.x<h.x+sp*(wide?3:2.2)&&Math.abs(q.y-h.y)<sp*1.2));
+        E.forEach(e=>{const t=e.ts[0];let d;
+          {const hs=e.ts.filter(q=>PN0[q.s]),vals=[...new Set(hs.map(q=>NH[q.s]))];if(vals.length>1&&!e.ts.some(q=>q.s==='\uf4e3'||q.s>='\ue100'&&q.s<='\ue104'||q.s==='\uf4e7')){
+            // two voices on one stem position (a quarter-note line over a held chord): the longer heads are a second voice with their own length
+            const mx=Math.max(...vals);e.v2h=hs.filter(q=>NH[q.s]===mx);e.ts=e.ts.filter(q=>!e.v2h.includes(q));const mh=e.ts.filter(q=>PN0[q.s]);
+            const dots=ev.filter(q=>q.s==='\ue1e7'&&q.x>e.x&&q.x<e.x+sp*2.6),near=(D,H)=>H.some(h=>Math.abs(D.y-h.y)<sp*.6);e.v2d=mx*(dots.some(D=>near(D,e.v2h))?1.5:1);e.mdot=dots.some(D=>near(D,mh)&&!near(D,e.v2h))}}
+          const t0=e.ts[0];if(RS[t0.s]){d=RS[t0.s]}else{d=Math.min(...e.ts.filter(q=>NH[q.s]).map(q=>NH[q.s]));
+            if(d===1&&(t0.s==='\ue0a4'||t0.s==='\uf4e3'||t0.s==='\ue101'||t0.s==='\ue100')){const xs=e.ts.flatMap(q=>[q.x,q.x+q.w]);const fl=ev.find(f=>f.s>='\ue240'&&f.s<='\ue24f'&&f.x>=e.x-sp*.3&&f.x<e.x+sp*2);
               if(fl)d=(fl.s<'\ue242')?.5:(fl.s<'\ue244')?.25:.125;else{const nb=beams.filter(b=>xs.some(x=>x>=b.x0-.8&&x<=b.x1+.8)).length;if(nb)d=nb>=2?.25:.5}}}
-          if(ev.some(q=>q.s==='\ue1e7'&&q.x>e.x&&q.x<e.x+sp*(e.ts.some(z=>z.s>='\uf4e3'||z.s<'\ue0a0')?3:2.2)&&Math.abs(q.y-t.y)<sp*1.2))d*=1.5;e.d=d});
+          if(e.v2h?e.mdot:ev.some(q=>q.s==='\ue1e7'&&q.x>e.x&&q.x<e.x+sp*(e.ts.some(z=>z.s>='\uf4e3'||z.s<'\ue0a0')?3:2.2)&&Math.abs(q.y-t.y)<sp*1.2))d*=1.5;e.d=d});
         // tuplets: the n notes under a tuplet number take the time of n-1 (3 in 2, 5 in 4, 6 in 4)
         ev.filter(t=>t.s>='\ue880'&&t.s<='\ue889'&&t.x>=m.x0&&t.x<m.x1).forEach(t=>{const n=t.s.charCodeAt(0)-0xe880;if(n<2)return;const f=n===3?2/3:n===5||n===6?4/n:n===7?4/7:n===2?3/2:2/3;
           const cx=t.x+t.w/2;let best=null;for(let i=0;i+n<=E.length;i++){const g=E.slice(i,i+n);if(g.some(e=>e.tu))continue;const mx=g.reduce((a,e)=>a+e.x,0)/n;const sc=Math.abs(mx-cx);if(!best||sc<best.sc)best={g,sc}}
@@ -466,7 +472,8 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
           {const nx=E[E.indexOf(e)+1];e.tie=e.sl&&nx&&nx.ts.some(q=>SL[q.s])&&(pg.C||[]).some(c=>c.x0>=e.x-sp*.6&&c.x0<=e.x+sp*2.6&&c.x1>=nx.x-sp*1.2&&c.x1<=nx.x+sp*2.4&&c.y1-c.y0<sp*1.5&&c.x1-c.x0>sp*.8&&Math.abs((c.y0+c.y1)/2-e.ts[0].y)<sp*3)}
           // a rhythm slash has a stem (or a beam); plain slashes have none
           e.stem=e.sl&&!e.hold&&e.ts.some(q=>SL[q.s]&&pg.L.some(l=>l.x1-l.x0<1.5&&l.y1-l.y0>sp*2.2&&l.x0>=q.x-1.5&&l.x0<=q.x+q.w+1.5&&(Math.abs(l.y0-q.y)<sp*1.6||Math.abs(l.y1-q.y)<sp*1.6)&&!(Math.abs(l.y0-s.y0)<sp*.3&&Math.abs(l.y1-s.y4)<sp*.3)));
-          e.p=hx.map(q=>{const st=Math.round((s.y4-q.y)/(sp/2))+cb[1]+cb[0]*7;const a=ev.find(t=>ACC[t.s]!=null&&t.x<q.x&&t.x>q.x-sp*2.6&&Math.abs(t.y-q.y)<sp*.45);return{st,acc:a?ACC[a.s]:null}});
+          const pOf=q=>{const st=Math.round((s.y4-q.y)/(sp/2))+cb[1]+cb[0]*7;const a=ev.find(t=>ACC[t.s]!=null&&t.x<q.x&&t.x>q.x-sp*2.6&&Math.abs(t.y-q.y)<sp*.45);return{st,acc:a?ACC[a.s]:null}};
+          e.p=hx.map(pOf);if(e.v2h)e.p2=e.v2h.map(pOf);
           e.acc=ev.some(t=>(t.s>='\ue4a0'&&t.s<='\ue4af'&&t.s!=='\ue4a2'&&t.s!=='\ue4a3'||t.s>='\ue840'&&t.s<='\ue84f')&&Math.abs(t.x-e.x)<sp*1.2&&(t.y<s.y0||t.y>s.y4))});
         if(!E.length){const r=ev.find(t=>t.s>='\ue500'&&t.s<='\ue502'&&t.x>=m.x0&&t.x<m.x1);if(r)m._rpt=r.s.charCodeAt(0)-0xe500+1}
         m._ev=E;m._tup=tup;m._on=E.map(e=>e.x)})}
@@ -498,7 +505,8 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
     M.forEach((m,mi)=>{if(m.key)kf=m.key.f;const E=m._ev||[];if(m._rpt){const src=M[mi-m._rpt];if(src&&(src.wn||src.sl)){if(src.wn)m.wn=src.wn;if(src.sl)m.sl=src.sl;m._rptd=1}return}if(!E.length)return;let tot=0;E.forEach(e=>{e.t=tot;tot+=e.d<0?m.full:e.d});const k=tot>m.full*1.02&&tot<m.full*1.6?m.full/tot:1; // overfull (an unread tuplet): squeeze; short bars (pickup) stay as written
       const kacc=l=>kf>0&&SH.slice(0,kf).includes(l)?1:kf<0&&SH.slice(7+kf).includes(l)?-1:0;const bacc={};const wn=[],sl=[];
       E.forEach(e=>{const q=Math.round(e.t*k*1000)/1000,d=Math.round(Math.abs(e.d<0?m.full:e.d)*k*1000)/1000;if(e.d<0||(!e.p.length&&!e.sl))return;
-        if(e.p.length&&!e.sl){const ms=e.p.map(p=>{if(p.acc!=null)bacc[p.st]=p.acc;const l=((p.st%7)+7)%7,o=Math.floor(p.st/7);const a=bacc[p.st]!=null?bacc[p.st]:kacc(l);return 12*(o+1)+LET[l]+a});wn.push({q,d,m:ms,acc:e.acc})}
+        const mOf=P=>P.map(p=>{if(p.acc!=null)bacc[p.st]=p.acc;const l=((p.st%7)+7)%7,o=Math.floor(p.st/7);const a=bacc[p.st]!=null?bacc[p.st]:kacc(l);return 12*(o+1)+LET[l]+a});
+        if(e.p.length&&!e.sl){wn.push({q,d,m:mOf(e.p),acc:e.acc});if(e.p2&&e.p2.length)wn.push({q,d:Math.min(Math.round(e.v2d*1000)/1000,m.full-q),m:mOf(e.p2),v2:1})}
         else if(e.sl){const pv=sl[sl.length-1];if(pv&&pv._tie&&Math.abs(pv.q+pv.d-q)<.02){pv.d=Math.round((pv.d+d)*1000)/1000;pv._tie=e.tie;return}sl.push({q,d,acc:e.acc,hold:e.hold,stem:!!e.stem,nh:true,_tie:e.tie})}});sl.forEach(e=>delete e._tie);
       if(wn.length)m.wn=wn;if(sl.length){m.sl=sl;if(!wn.length&&E.some(e=>!e.sl&&!e.p.length&&e.d>0))m.slRest=1}})}
   // tempo marks (♩ = 95) and style words written above later systems, e.g. "Boléro ♩ = 95"
