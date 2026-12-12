@@ -1367,7 +1367,7 @@ const SYN=(()=>{
   const vg=v=>Math.pow(v/127,1.5);
   function drum(n,v,T){let name,g=vg(v)*1.6,pan=DPAN[n]||0,wet=.5;
     if(NOTE_TAG==='me'&&(n===62||n===63||n===64||n===54)){rr^=1;const k={64:'dk_doum',63:'dk_tek',62:'dk_ka',54:'riq_hit'}[n];name=k+(rr+1);g*=n===64?1.1:1.25;pan={64:-.25,63:-.2,62:-.2,54:.3}[n]}
-    else if(NOTE_GRP!=='click'&&get('bk'+n)&&acoBrush()){name='bk'+n;if(v<72&&get('bk'+n+'s')){name='bk'+n+'s';g=vg(Math.min(127,v*1.8))*1.6}} // acoustic mode: brushes
+    else if(NOTE_GRP!=='click'&&get('bk'+n)&&acoBrush()){name='bk'+n;if(n===49)g*=.7;if(v<72&&get('bk'+n+'s')){name='bk'+n+'s';g=vg(Math.min(127,v*1.8))*1.6}} // acoustic mode: brushes
     else{name='d'+n;if(v<72&&get('d'+n+'s')){name='d'+n+'s';g=vg(Math.min(127,v*1.8))*1.6}}
     const x=get(name);if(!x)return;
     if(n===42||n===44||n===46){hhV.forEach(h=>{if(h.T<T)fade(h,T,.02)});hhV.length=0}
