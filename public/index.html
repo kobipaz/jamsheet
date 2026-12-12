@@ -116,6 +116,7 @@ details[open]>summary .chev{transform:rotate(90deg)}.chev{transition:transform .
 .mnotes .mbar .mst{position:absolute;left:0;top:0;width:100%;height:112px}
 .mnotes .mbar .mlay{position:absolute;left:14px;right:12px;top:0;height:112px}
 .mnotes .mbar .mlay .sl{fill:#999}.mnotes .mbar .mg{fill:#111;color:#111}.mnotes .mbar .mg.v2{opacity:.5}.mnotes .mbar .mg.gd{fill:#4d8a1c;color:#4d8a1c}
+.mnotes .mbar .bm{color:#111}.mnotes .mbar .bm.v2{opacity:.5}.mnotes .mbar .bm.gd{color:#4d8a1c}.lbar .lml .bm.v2{opacity:.55}
 .mnotes .mbar .mg.on{fill:#e0442a;color:#e0442a}
 .mnotes .mbar.cur{background:rgba(63,169,214,.13)}
 .mnotes .mbar .mn{position:absolute;left:3px;top:0;font-size:9px;color:#777}
@@ -566,7 +567,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.12</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.13</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -3348,7 +3349,7 @@ function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)de
         // inner slashes: place via a positioned layer using CSS calc
         const layer=document.createElement('div');layer.style.cssText='position:absolute;left:'+(lead+4)+'px;right:12px;bottom:0;height:56px;pointer-events:none';
         const WL=melW(n);(WL.length?melFreeBeats(WL,beats,slots):beats).forEach(b=>{const e=document.createElement('div');e.style.cssText='position:absolute;bottom:0;height:56px;left:'+(b/slots*100)+'%';e.innerHTML='<svg width="16" height="56" overflow="visible"><path d="M1 36 L8 36 L15 24 L8 24 Z" fill="#111"/></svg>';layer.appendChild(e)});
-        if(WL.length){d.classList.add('mel');const ml=document.createElement('div');ml.className='lml';ml.style.cssText='position:absolute;left:0;right:0;bottom:0;height:56px';ml.innerHTML='<svg width="100%" height="56" overflow="visible" fill="#111">'+melGlyphs(WL,slots,{flat:LMF,sh:LMR.sh,acc:{}})+'</svg>';layer.appendChild(ml);
+        if(WL.length){d.classList.add('mel');const ml=document.createElement('div');ml.className='lml';ml.style.cssText='position:absolute;left:0;right:0;bottom:0;height:56px';ml.innerHTML='<svg width="100%" height="56" overflow="visible" fill="#111">'+melGlyphs(WL,slots,{flat:LMF,sh:LMR.sh,acc:{},bar:n})+'</svg>';layer.appendChild(ml);
           if(LMR.sh&&!hasLine(n-1))ml.querySelector('svg').insertAdjacentHTML('beforeend','<text x="0" y="'+(LMR.sh<0?2:66)+'" font-size="10" font-style="italic">'+(LMR.sh<0?'8va':'8vb')+'</text>')}
         d.appendChild(layer);
         // end barline / repeat end / final
@@ -3850,19 +3851,40 @@ var MEL_SP=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6
 function melSpell(m,flat){const pc=((m%12)+12)%12,[st,acc]=(flat?MEL_FL:MEL_SP)[pc];return{pos:(Math.floor(m/12)-1)*7+st-30,acc}} // pos 0 = E4 (bottom line of the treble staff)
 function melY(p){return 50-5*p}
 // notes on a treble staff whose lines are at y=10..50; x of each chord in % of the bar (nested svg), so it fits any bar width
+// beam groups of a bar, as boundaries in quarters: by beat in x/4 (two all-eighth beats in each half of 4/4 join; a 2/4 or 3/4 bar of plain eighths is one group), by the meter's grouping in x/8 (6/8 3+3, 9/8 3+2+2+2, 7/8 ...)
+function melBeamBnd(n,notes,slots){const bm=barMeter(n),sty=styleForBar(n);let m,g;if(bm){[m,g]=bm.split('|')}else{m=song.meter||sty.meter;g=m===sty.meter?sty.group:''}
+  const[nn,dd]=(m||'4/4').split('/').map(Number),len=slots/4;let b;
+  if(dd===8){b=meterInfo(m,g||'').beats.map(x=>x/4)}else if(dd===2){b=Array.from({length:nn},(_,i)=>i*2)}else b=Array.from({length:nn},(_,i)=>i);
+  b=b.filter(x=>x<len-.001);b.push(len);
+  if(dd===4){const plain=(a,e)=>{const L=notes.filter(x=>x.q>=a-.001&&x.q<e-.001);if(!L.length)return false;const qs=[...new Set(L.map(x=>Math.round(x.q*1000)))].sort((x,y)=>x-y);return qs.length===(e-a)*2&&qs.every((x,i)=>x===Math.round((a+i*.5)*1000))&&L.every(x=>Math.abs(x.d-.5)<.02)};
+    if((nn===2||nn===3)&&Math.abs(len-nn)<.01&&plain(0,nn))b=[0,nn];
+    else if(nn===4&&Math.abs(len-4)<.01){const o=[0];[0,2].forEach(h=>{if(!plain(h,h+2))o.push(h+1);o.push(h+2)});b=o}}
+  return b}
 function melGlyphs(notes,slots,cx){const sh=cx.sh||0,tr=melTr(),G={};notes.forEach(e=>{const k=Math.round(e.q*1000)+'_'+(e.k===3?3:1)+e.src;(G[k]=G[k]||[]).push(e)});
-  let s='';Object.values(G).sort((a,b)=>a[0].q-b[0].q).forEach(g=>{const q=g[0].q,d=Math.max(...g.map(e=>e.d)),hs=g.map(e=>melSpell(e.m+tr+sh,cx.flat)).sort((a,b)=>a.pos-b.pos);
+  const D=Object.values(G).sort((a,b)=>a[0].q-b[0].q).map(g=>{const q=g[0].q,d=Math.max(...g.map(e=>e.d)),hs=g.map(e=>melSpell(e.m+tr+sh,cx.flat)).sort((a,b)=>a.pos-b.pos);
     const ty=d>=3.99?'w':d>=1.99?'h':'q',dot=[.75,1.5,3].some(x=>Math.abs(d-x)<.02),fl=ty!=='q'?0:d<=.26?2:(d<=.51||Math.abs(d-.75)<.02)?1:0;
-    const mid=hs.reduce((a,h)=>a+h.pos,0)/hs.length,up=mid<4,lo=hs[0].pos,hi=hs[hs.length-1].pos;
-    let h='';
+    const mid=hs.reduce((a,h)=>a+h.pos,0)/hs.length;return{g,q,d,hs,ty,dot,fl,up:mid<4,mid,lo:hs[0].pos,hi:hs[hs.length-1].pos,vk:(g[0].k===3?3:1)+g[0].src,x:q*4/slots*100}});
+  // beams
+  const bnd=cx.bar!=null?melBeamBnd(cx.bar,notes,slots):[0,slots/4],seg=q=>{let i=0;while(i+1<bnd.length&&bnd[i+1]<=q+.001)i++;return i},runs=[];
+  [...new Set(D.map(x=>x.vk))].forEach(vk=>{let cur=[];const L=D.filter(x=>x.vk===vk),flush=()=>{if(cur.length>1)runs.push(cur);cur=[]};
+    L.forEach(x=>{if(!x.fl){flush();return}const p=cur[cur.length-1];if(p&&(Math.abs(p.q+p.d-x.q)>.02||seg(p.q)!==seg(x.q)))flush();cur.push(x)});flush()});
+  let s='';
+  runs.forEach(R=>{const up=R.reduce((a,x)=>a+x.mid,0)/R.length<4;let Y=up?Math.min(...R.map(x=>melY(x.hi)-30)):Math.max(...R.map(x=>melY(x.lo)+30));
+    R.forEach(x=>{x.beamY=Y;x.up=up});const sx=up?11.3:0.7,bw=4.5,yy=up?Y+bw/2:Y-bw/2,y2=up?yy+7:yy-7;
+    let h='<svg x="'+(sx-.6)+'" overflow="visible" class="bm"><line x1="'+R[0].x+'%" x2="'+R[R.length-1].x+'%" y1="'+yy+'" y2="'+yy+'" stroke="currentColor" stroke-width="'+bw+'"/>';
+    R.forEach((x,i)=>{if(x.fl!==2)return;const nx=R[i+1],pv=R[i-1];if(nx&&nx.fl===2)h+='<line x1="'+x.x+'%" x2="'+nx.x+'%" y1="'+y2+'" y2="'+y2+'" stroke="currentColor" stroke-width="'+bw+'"/>';
+      else if(!(pv&&pv.fl===2))h+='<svg x="'+x.x+'%" overflow="visible"><line x1="'+(nx?0:-8)+'" x2="'+(nx?8:0)+'" y1="'+y2+'" y2="'+y2+'" stroke="currentColor" stroke-width="'+bw+'"/></svg>'});
+    const g0=R[0].g[0];s+=h.replace('class="bm"','class="bm'+(g0.k===3?' v2':'')+(g0.src==='g'?' gd':'')+'"')+'</svg>'});
+  D.forEach(o=>{const{g,q,d,hs,ty,dot,fl,up,lo,hi}=o;let h='';
     for(let p=-2;p>=lo;p-=2)h+='<line x1="-4" x2="16" y1="'+melY(p)+'" y2="'+melY(p)+'" stroke="currentColor" stroke-width="1.1"/>';
     for(let p=10;p<=hi;p+=2)h+='<line x1="-4" x2="16" y1="'+melY(p)+'" y2="'+melY(p)+'" stroke="currentColor" stroke-width="1.1"/>';
     hs.forEach(x=>{const st=cx.acc,cur=st[x.pos]!=null?st[x.pos]:0;if(x.acc!==cur){h+='<text x="-11" y="'+melY(x.pos)+'" font-family="GDBravura" font-size="34">'+String.fromCharCode(x.acc>0?0xE262:x.acc<0?0xE260:0xE261)+'</text>';st[x.pos]=x.acc}
       h+='<text x="0" y="'+melY(x.pos)+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(ty==='w'?0xE0A2:ty==='h'?0xE0A3:0xE0A4)+'</text>';
       if(dot)h+='<circle cx="16" cy="'+(x.pos%2===0?melY(x.pos)-5:melY(x.pos))+'" r="1.9"/>'});
-    if(ty!=='w'){if(up){h+='<line x1="11.3" x2="11.3" y1="'+(melY(lo)-1)+'" y2="'+(melY(hi)-34)+'" stroke="currentColor" stroke-width="1.2"/>';if(fl)h+='<text x="10.7" y="'+(melY(hi)-34)+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(fl===2?0xE242:0xE240)+'</text>'}
-      else{h+='<line x1="0.7" x2="0.7" y1="'+(melY(hi)+1)+'" y2="'+(melY(lo)+34)+'" stroke="currentColor" stroke-width="1.2"/>';if(fl)h+='<text x="0.1" y="'+(melY(lo)+34)+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(fl===2?0xE243:0xE241)+'</text>'}}
-    s+='<svg x="'+(q*4/slots*100)+'%" overflow="visible" class="mg'+(g[0].k===3?' v2':'')+(g[0].src==='g'?' gd':'')+'" data-q="'+q+'" data-e="'+(q+d)+'">'+h+'</svg>'});
+    if(ty!=='w'){const bY=o.beamY,ue=bY!=null?bY:melY(hi)-34,de=bY!=null?bY:melY(lo)+34;
+      if(up){h+='<line x1="11.3" x2="11.3" y1="'+(melY(lo)-1)+'" y2="'+ue+'" stroke="currentColor" stroke-width="1.2"/>';if(fl&&bY==null)h+='<text x="10.7" y="'+ue+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(fl===2?0xE242:0xE240)+'</text>'}
+      else{h+='<line x1="0.7" x2="0.7" y1="'+(melY(hi)+1)+'" y2="'+de+'" stroke="currentColor" stroke-width="1.2"/>';if(fl&&bY==null)h+='<text x="0.1" y="'+de+'" font-family="GDBravura" font-size="40">'+String.fromCharCode(fl===2?0xE243:0xE241)+'</text>'}}
+    s+='<svg x="'+o.x+'%" overflow="visible" class="mg'+(g[0].k===3?' v2':'')+(g[0].src==='g'?' gd':'')+'" data-q="'+q+'" data-e="'+(q+d)+'">'+h+'</svg>'});
   return s}
 // beats that no written note covers keep their comp slashes
 function melFreeBeats(notes,beats,slots){return beats.filter((b,i)=>{const e=beats[i+1]!=null?beats[i+1]:slots;return !notes.some(n=>n.q*4<e-.01&&(n.q+n.d)*4>b+.01)})}
@@ -3893,7 +3915,7 @@ function melBuildMap(){const TL=melTL,box=$('melMap');let h='';let ps=null;
   box.onclick=e=>{const t=e.target.closest('i');if(!t)return;const b=TL.bars[+t.dataset.i];if(playing){jumpTo=b.p;markCue()}else{cue=b.p;markCue();melLastIdx=-2}}}
 function melRowsHtml(i0,n,cx,cur){const TL=melTL,R=TL.bars.slice(i0,i0+n);if(!R.length)return'';
   let h='<div class="mrow"><svg class="mclef" width="30" height="112"><g transform="translate(0,32)">'+[0,1,2,3,4].map(y=>'<line x1="0" x2="30" y1="'+(10+y*10)+'" y2="'+(10+y*10)+'" stroke="currentColor"/>').join('')+'<text x="2" y="40" font-family="GDBravura" font-size="40">'+String.fromCharCode(0xE050)+'</text>'+(cx.sh?'<text x="6" y="'+(cx.sh<0?-6:82)+'" font-size="10" font-style="italic">'+(cx.sh<0?'8va':'8vb')+'</text>':'')+'</g></svg>';
-  R.forEach((b,k)=>{const i=i0+k,sty=styleForBar(b.n),beats=sty.beats.filter(x=>x<b.slots);cx.acc={};const W=melW(b.n),notes=W.length?W:melG(b.n);
+  R.forEach((b,k)=>{const i=i0+k,sty=styleForBar(b.n),beats=sty.beats.filter(x=>x<b.slots);cx.acc={};cx.bar=b.n;const W=melW(b.n),notes=W.length?W:melG(b.n);
     const cl=chordLabels(b.n).filter(x=>x.slot<b.slots);
     h+='<div class="mbar'+(b.line?' w':notes.length?' g':'')+(i===cur?' cur':'')+'" style="flex-grow:'+b.len+'" data-i="'+i+'"><span class="mn">'+b.n+'</span>'+
       '<div class="mch">'+cl.map(x=>'<span style="left:'+(x.slot/b.slots*100)+'%">'+chordHtml(x.lab)+'</span>').join('')+'</div>'+
