@@ -86,6 +86,7 @@ details[open]>summary .chev{transform:rotate(90deg)}.chev{transition:transform .
 .tabs button.on{background:var(--amber);color:var(--onacc)}
 #octBtns{display:inline-flex;gap:3px;align-items:center;align-self:center;margin-left:12px}#octBtns .lbl{margin-right:3px}#octBtns button{padding:3px 8px;font-size:12px;font-weight:800;min-width:28px}#octBtns button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
 #varBtns{margin-left:auto;display:inline-flex;gap:3px;align-items:center;align-self:center}#varBtns .lbl{margin-right:3px}#varBtns button{padding:3px 8px;font-size:12px;font-weight:800;min-width:28px}#varBtns button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
+#acoBtn{align-self:center;padding:3px 10px;font-size:12px;font-weight:800;margin-left:auto}#acoBtn+#varBtns{margin-left:0}.titlebar .chip.aco{display:none}#acoBtn.on{background:#6E8B3D;color:#fff;border-color:#6E8B3D}.chip.aco{background:#6E8B3D;color:#fff;border-color:#6E8B3D}
 .padgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .pad{height:70px;border-radius:12px;border:1px solid var(--line2);background:var(--field);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;text-align:left;transition:background .06s}
 .pad small{font-size:10px;opacity:.6;font-weight:500}
@@ -565,7 +566,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.11</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.12</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -611,6 +612,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
       <div class="titlebar">
         <span class="name he" id="songTitle">–</span>
         <span class="chips" id="songChips"></span>
+        <button id="acoBtn" title="Acoustic version of this song: quieter and relaxed. Lighter grooves, brushes / rim / hand percussion, acoustic bass, piano and guitar, no organ. Changes at the next bar. Saved with the song.">Acoustic</button>
         <span id="varBtns" title="Live variation A–D, like an arranger keyboard. Auto = each part plays its own variation (long-press a part in the chart to set it). Keys 1–4, 0 = Auto. It changes at the next bar."><span class="lbl">Var</span><button data-v="" class="on">Auto</button><button data-v="0">A</button><button data-v="1">B</button><button data-v="2">C</button><button data-v="3">D</button></span>
         <span id="octBtns" title="Bass octave, live while playing (changes from the next bass note). Key B = next octave. Saved with the song."><span class="lbl">Bass</span><button data-o="0">Low</button><button data-o="1">Mid</button><button data-o="2">High</button></span>
       </div>
@@ -799,6 +801,8 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
     <label>Drum kit <select id="stKit" style="max-width:170px"></select></label>
     <button id="stHear">▶ Hear kit</button>
     <label>Bass tone <select id="stTone" style="max-width:170px"></select></label>
+    <label title="Acoustic: the same style, quieter and relaxed (lighter variation, softer, acoustic instruments)">Arrangement <select id="stAco"><option value="0">Full band</option><option value="1">Acoustic</option></select></label>
+    <label title="Drums in the acoustic version. Auto chooses by style: brushes for jazz, ballads, bossa, bolero and waltzes; hand percussion for Mediterranean, Balkan and Latin styles; rim click and soft kit for the rest.">Acoustic drums <select id="stAcoDr"><option value="auto">Auto (by style)</option><option value="brush">Brushes</option><option value="rim">Rim click, soft kit</option><option value="perc">Hand percussion only</option></select></label>
     <label>Bass octave <select id="stOct"><option value="0">Low</option><option value="1">Mid</option><option value="2">High</option></select></label>
   </div>
   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="go" id="stTry" title="Play the song with these settings. Change Style, Feel, Tempo or Kit while it plays.">▶ Try</button><button id="stArr" title="Settings of every part in one table (rhythm, drums, bass, piano… per section)">▦ All sections</button><button id="stPdf">📄 Chart PDF</button><button class="go" id="stOk">Ready</button></div>
@@ -1334,11 +1338,11 @@ const SYN=(()=>{
   function swap(oc,lead){if(oc){if(saved)return;saved={ctx,out,comp,revIn,master,merger,bwet,bus:Object.assign({},bus),tone:Object.assign({},tone),post:Object.assign({},post),eq:Object.assign({},eq),sub:Object.assign({},sub),voices:voices.splice(0),hhV:hhV.splice(0),bassV};bassV=null;merger=null;
       ctx=oc;offT=lead||0;graph();master.connect(ctx.destination)}
     else if(saved){({ctx,out,comp,revIn,master,merger,bwet}=saved);Object.assign(bus,saved.bus);Object.assign(tone,saved.tone);Object.assign(post,saved.post);for(const k in eq)delete eq[k];Object.assign(eq,saved.eq);for(const k in sub)delete sub[k];Object.assign(sub,saved.sub);voices.length=0;voices.push(...saved.voices);hhV.length=0;hhV.push(...saved.hhV);bassV=saved.bassV;saved=null;offT=null}}
-  function loadAll(){const ps=[];for(let n=35;n<=81;n++){ps.push(decode('d'+n));ps.push(decode('d'+n+'s'))}
+  function loadAll(){const ps=[];for(let n=35;n<=81;n++){ps.push(decode('d'+n));ps.push(decode('d'+n+'s'))}['35','36','36s','38','38s','39','40','40s','49','51','51s','53'].forEach(k=>ps.push(decode('bk'+k)));
     ['dk_doum1','dk_doum2','dk_tek1','dk_tek2','dk_ka1','dk_ka2','riq_hit1','riq_hit2'].forEach(k=>ps.push(decode(k)));
     ready=Promise.all(ps).then(()=>loadBass());return ready}
   function loadBass(){const p=progOf();if(typeof p!=='number')return Promise.resolve();const ps=[];for(let n=24;n<76;n+=4)ps.push(decode('b'+p+'_'+n));return Promise.all(ps)}
-  function progOf(){const p=BASS_PROG[(typeof ST!=='undefined'&&ST)?ST.tone:6];return p==='mute'?33:p}
+  function progOf(){const p=BASS_PROG[(typeof ST!=='undefined'&&ST)?toneEff():6];return p==='mute'?33:p}
   // Output routing: main mix on outputs 1-2; any track can go to another output pair (multi-output audio interfaces).
   function maxOut(){return ctx?ctx.destination.maxChannelCount||2:2}
   function route(){if(!ctx)return;const R=LS.get('routes',{}),N=Math.min(32,maxOut()),pairs=Math.floor(N/2);
@@ -1363,15 +1367,16 @@ const SYN=(()=>{
   const vg=v=>Math.pow(v/127,1.5);
   function drum(n,v,T){let name,g=vg(v)*1.6,pan=DPAN[n]||0,wet=.5;
     if(NOTE_TAG==='me'&&(n===62||n===63||n===64||n===54)){rr^=1;const k={64:'dk_doum',63:'dk_tek',62:'dk_ka',54:'riq_hit'}[n];name=k+(rr+1);g*=n===64?1.1:1.25;pan={64:-.25,63:-.2,62:-.2,54:.3}[n]}
+    else if(NOTE_GRP!=='click'&&get('bk'+n)&&acoBrush()){name='bk'+n;if(v<72&&get('bk'+n+'s')){name='bk'+n+'s';g=vg(Math.min(127,v*1.8))*1.6}} // acoustic mode: brushes
     else{name='d'+n;if(v<72&&get('d'+n+'s')){name='d'+n+'s';g=vg(Math.min(127,v*1.8))*1.6}}
     const x=get(name);if(!x)return;
     if(n===42||n===44||n===46){hhV.forEach(h=>{if(h.T<T)fade(h,T,.02)});hhV.length=0}
     play.dest=NOTE_GRP==='click'?bus.click:(sub[NOTE_GRP]||bus.drums);const vo=play(x,T,g,NOTE_GRP==='click'?0:pan,NOTE_GRP==='click'?0:wet);play.dest=null;if(n===46)hhV.push(vo)}
-  function bassOn(n,v,T){if(bassV){fade(bassV,T,.012);bassV=null}const pr=BASS_PROG[ST.tone];let g=vg(v)*2.2;
+  function bassOn(n,v,T){if(bassV){fade(bassV,T,.012);bassV=null}const pr=BASS_PROG[toneEff()];let g=vg(v)*2.2;
     if(pr==='sine'){const o=ctx.createOscillator(),ga=ctx.createGain();o.frequency.value=440*Math.pow(2,(n-69)/12);ga.gain.setValueAtTime(0,T);ga.gain.linearRampToValueAtTime(g*.6,T+.006);o.connect(ga);ga.connect(bus.bass);o.start(T);bassV={s:o,ga,T};voices.push(bassV);return}
     const p=progOf();let base=Math.max(24,Math.min(72,24+4*Math.round((n-24)/4)));const x=get('b'+p+'_'+base);if(!x){loadBass();return}
     play.dest=bus.bass;bassV=play(x,T,g,0,0,Math.pow(2,(n-base)/12));play.dest=null;bassV.n=n;bassV.mute=pr==='mute'}
-  function bassOff(n,T){if(bassV&&bassV.n===n||bassV&&BASS_PROG[ST.tone]==='sine'){fade(bassV,T,bassV.mute?.025:.05);bassV=null}}
+  function bassOff(n,T){if(bassV&&bassV.n===n||bassV&&BASS_PROG[toneEff()]==='sine'){fade(bassV,T,bassV.mute?.025:.05);bassV=null}}
   function midi(bytes,t){if(!ctx||(ctx.state!=='running'&&offT==null))return;const st=bytes[0]>>4,ch=bytes[0]&15,n=bytes[1],v=bytes[2];
     if(st===12){if(ch===bch())loadBass();return}
     if(st!==9&&st!==8)return;const T=at(t);
@@ -1403,8 +1408,8 @@ function gain(g){if(!MIX[g])g='wood';const solos=[...DRUMKEYS,...PERCKEYS,'bass'
   if(MIX.master.mute)return 0;return v*MIX.master.lvl/100}
 function note(ch,n,v,t,len,grp){if(n<0||n>127||v==null)return;const g=grp||(ch===bch()?'bass':(GN[n]||'wood'));if(g==='piano'||g==='bass')v=Math.max(1,Math.min(127,96+(v-96)*IFX()[g].dyn/50));v=v*gain(g);if(v<1)return;
   v=Math.max(1,Math.min(127,Math.round(v)));meterHit(g,v,t);NOTE_GRP=g;send([0x90|ch,n,v],t);send([0x80|ch,n,0],t+(len||50));NOTE_GRP=null;if(ch===dch())flash(n,t);else if(g==='piano'||g==='bass')instFlash(g,n,t,len)}
-function sendKit(){send([0xC0|dch(),(ST.kit-1)&127])}
-function sendTone(){send([0xC0|bch(),ST.tone&127])}
+function sendKit(){send([0xC0|dch(),((acoBrush()?7:ST.kit)-1)&127])}
+function sendTone(){send([0xC0|bch(),toneEff()&127])}
 function bassNote(pc){let n=28+((pc-4+12)%12)+12*ST.oct;return Math.max(23,Math.min(87,n))}
 function rootPc(ch){const m=ch.match(/^([A-G][b#]?)/);return m?(pcOf(m[1])+ST.transpose+120)%12:0}
 function chordTones(ch){const r=rootPc(ch),q=(ch.split('/')[0].match(/^[A-G][b#]?(.*)$/)||[,''])[1];
@@ -1628,8 +1633,30 @@ function clickPts(sty){const[n,d]=(sty.meter||'4/4').split('/').map(Number);if(d
 function nextPlayable(p){while(p<song.order.length&&ST.secs[secOf(song.order[p]).n].drums==='skip')p++;return p}
 function instOf(S){if(S.drums==='skip')return 'skip';const d=S.drums==='on',pc=S.perc!=='off';return d&&pc?'both':d?'drums':pc?'perc':'none'}
 // section settings as played: live variation (A B C D buttons) and the extras of variation D
-function secS(sec,opt){const S0=(opt&&opt.S)||ST.secs[sec.n]||SECDEF,f=feelOf(S0);if(f===S0.feel&&f!=='max')return S0;const S=Object.assign({},S0,{feel:f});
-  if(f==='max'){if(S.cym==='hh')S.cym='hho';if(S.perc==='off'&&S.drums==='on')S.perc='light'}return S}
+function secS(sec,opt){const S0=(opt&&opt.S)||ST.secs[sec.n]||SECDEF,f=feelOf(S0);if(f===S0.feel&&f!=='max')return ACO()?acoS(S0):S0;const S=Object.assign({},S0,{feel:f});
+  if(f==='max'){if(S.cym==='hh')S.cym='hho';if(S.perc==='off'&&S.drums==='on')S.perc='light'}return ACO()?acoS(S):S}
+// ---- Acoustic version of a song (v25.8): the same style, quieter and relaxed. Each part plays one variation lighter (B->A, C/D->B),
+// one dynamic step softer, no open hi-hat; drums by style: brushes (jazz, ballads, bossa, bolero, waltzes), hand percussion only
+// (Mediterranean / Balkan / Latin styles that have a percussion part), otherwise rim click + soft kit. Instruments: acoustic bass,
+// acoustic piano, acoustic guitar (nylon for Latin), no organ / synth keys (strings stay).
+const ACO=()=>!!(typeof ST!=='undefined'&&ST&&ST.aco);
+const ACO_DYN={ff:'f',f:'mf',mf:'mp',mp:'p',p:'pp'},ACO_FEEL={light:'light',normal:'light',full:'normal',max:'normal'};
+function acoDrums(r){r=r||styleOf();const o=ST&&ST.acoDr,hasP=!!(r.percL&&r.percL.length);if(o&&o!=='auto')return o==='perc'&&!hasP?'rim':o;
+  const n=((r.id||'')+' '+(r.name||'')).toLowerCase(),f=famOf(r),g=genreOf(r);
+  if(f==='swing'||f==='waltz')return'brush';
+  if(hasP&&['Israeli','Middle Eastern','Greek','Balkan'].includes(g)&&f==='east')return'perc'; // darbuka, riq, tapan, def: no drum kit
+  if(/ballad|bossa|bolero|samba|jazz|slow|soul|gospel|blues/.test(n))return'brush';
+  if(hasP&&g==='Latin'&&!/reggaeton/.test(n))return'perc'; // congas, bongos, claves, guiro: no drum kit
+  return'rim'}
+function acoBrush(){try{return ACO()&&!!song&&acoDrums()==='brush'}catch(e){return false}}
+function acoGtr(r){const f=famOf(r);if(!['Pop & Rock','Blues & Soul','Country & Folk','Waltz'].includes(genreOf(r)))return null;for(const id of (f==='waltz'?['gt_waltz','gt_arp']:r.slots===12?['gt_arp68','gt_arp']:['gt_arp'])){const c=gtrById(id);if(c&&compFits(c,r))return id}return null}
+function toneEff(){return ACO()&&ST.tone!==16?6:ST.tone} // acoustic bass (the tuba of a brass band stays)
+function acoS(S0){const r=styleOf(),k=acoDrums(r),S=Object.assign({},S0,{feel:ACO_FEEL[S0.feel]||'light',aco:k});
+  if(ACO_DYN[S.dyn])S.dyn=ACO_DYN[S.dyn];
+  if(S.cym==='hho')S.cym='hh';else if(S.cym==='bell')S.cym='ride';
+  if(S.drums==='on'){if(k==='perc'){S.drums='off';S.perc='light'}else{if(S.perc==='on')S.perc='light';if(k==='rim'&&(S.back==='snare'||S.back==='mix'))S.back='rim'}}
+  if((S.gtr==null||S.gtr==='auto')&&!defaultGtrId(r)){const g=acoGtr(r);if(g)S.gtr=g}
+  return S}
 // returns [{t,fn,v,len,slot}] for song position p starting at t0
 const hitOf=h=>Array.isArray(h)?{q:h[0],d:h[1]||0,a:h[2]?1:0}:{q:h,d:0,a:1};
 function barEvents(p,t0,opt={}){SECP=p;
@@ -1683,6 +1710,7 @@ function barEvents(p,t0,opt={}){SECP=p;
     else if(!IN&&lvl>=3&&p!==cue&&lim>0&&bar!==sec.a&&(bar-sec.a)%4===0)add(0,D(49),78*fv,300); // D: crash on every phrase
     RD.drums.forEach(L=>{if(!laneOn(L,S.feel))return;
       for(let i=0;i<lim;i++){let v=L.v[i];if(!v)continue;if(small&&i>=nS-3)continue;if(S.feel==='light'&&v<40&&L.role!=='cym')continue;const onB=bt.includes(i);
+        if(S.aco){if(L.role==='kick')v*=.85;else if(L.role==='cym')v*=.85}
         if(L.role==='kick')add(i,D(L.note||36),v*fv);
         else if(L.role==='back')add(i,D(back(i)),v*fv);
         else if(L.role==='cym'){
@@ -1691,11 +1719,12 @@ function barEvents(p,t0,opt={}){SECP=p;
           else if(S.cym==='ride')add(i,D(51),hh(i,v*fv*1.04));
           else if(S.cym==='bell'){if(onB)add(i,D(53),v*fv);else add(i,D(51),v*fv*.72)}}
         else add(i,D(L.note),v*fv)}});
+    if(S.aco==='brush'&&famOf(sty)==='swing'&&bt.length>=4)[bt[0],bt[2]].forEach(b=>{if(b<lim)add(b,D(40),46*fv,600)}); // brush sweep on 1 and 3
     if(small&&cut===nS){add(nS-3,D(37),38);add(nS-1,D(37),52)}
     if(cut===nS){if(fill==='len')lenFill(flFrom,nS,bt,(i,n,v)=>add(i,D(n),v*fv),[38,38,50,48,45,41]);else if(SF)SF.d.forEach(([i,n,v])=>add(i,D(n),v*fv));else drumFill(fill,add,nS,lastB,prevB,fv,BB)}
   }
   if(inst==='perc'||inst==='both'){
-    const meP=RD.percL.some(L=>/doum|tek|darbuka|riq/i.test(L.n)),pf=(S.perc==='light'?(inst==='both'?.85:.95):(inst==='both'?1.05:1.1))*fv,P=(i,n,v,len)=>{if(i<Math.min(cut,nS))add(i,meP?DM(n):D(n),v*pf,len)};
+    const meP=RD.percL.some(L=>/doum|tek|darbuka|riq/i.test(L.n)),pf=(S.perc==='light'?(inst==='both'?.85:.95):(inst==='both'?1.05:1.1))*fv*(S.aco?.85:1),P=(i,n,v,len)=>{if(i<Math.min(cut,nS))add(i,meP?DM(n):D(n),v*pf,len)};
     const lim=Math.min(fillFrom,cut);
     RD.percL.forEach(L=>{for(let i=0;i<lim;i++){const v=L.v[i];if(v)P(i,L.note,v)}});
     if(cut===nS){if(SF&&S.perc!=='off')SF.p.forEach(([i,n,v])=>P(i,n,v));if(fill==='pickup'){P(nS-3,60,55);P(nS-2,60,66);P(nS-1,61,78)}
@@ -2203,7 +2232,7 @@ $('tmReset').onclick=()=>{delete ST.tmap;saveSong();buildTm();drawChart()};
 const songById=id=>SONGS.find(s=>s.id===id);
 function metaHtml(s){const st=songState(s),sty=STYLES[st.style];return '<span class="meta" title="'+sty.name+'"><b>'+keyName(s.ton+st.transpose,s.minor)+'</b><span>'+sty.meter+'</span><span>♩'+st.bpm+'</span></span>'}
 function chipsHtml(s){const st=songState(s);const sty=STYLES[st.style];
-  return '<span class="chip key">'+keyName(s.ton+st.transpose,s.minor)+'</span><span class="chip">'+sty.meter+'</span><span class="chip">♩ = '+st.bpm+'</span><span class="chip sty">'+sty.name+'</span>'}
+  return '<span class="chip key">'+keyName(s.ton+st.transpose,s.minor)+'</span><span class="chip">'+sty.meter+'</span><span class="chip">♩ = '+st.bpm+'</span><span class="chip sty">'+sty.name+'</span>'+(st.aco?'<span class="chip aco" title="Acoustic version">Acoustic</span>':'')}
 function filteredShow(){const q=$('showSearch').value.trim().toLowerCase();return show.map((id,i)=>i).filter(i=>{const s=songById(show[i]);return s&&(!q||s.title.toLowerCase().includes(q))})}
 function pressable(d,onClick,onLong){let t=null,long=false;
   d.addEventListener('pointerdown',()=>{long=false;t=setTimeout(()=>{long=true;onLong()},550)});
@@ -2281,7 +2310,7 @@ function leadCheck(){if(!song||!song.wn||!Object.keys(song.wn).length||!ST)retur
   if(B.leadOn===0)why.push('Melodic is off (Band)');if(m.mute)why.push('Melodic is muted (Mixer)');else if(m.lvl<10)why.push('Melodic level is '+m.lvl+' (Mixer)');
   if(gain('lead')===0&&!m.mute&&m.lvl>=10)why.push('another track is on Solo (Mixer)');if(R.lead>0&&SYN.maxOut&&SYN.maxOut()>2)why.push('Melodic goes to outputs '+(R.lead*2+1)+'-'+(R.lead*2+2));
   if(why.length)toast('Written lines are silent: '+why.join(' · '),6000)}
-function refreshHeader(){$('bpmView').textContent=ST.bpm;updLcd();$('songChips').innerHTML=chipsHtml(song);const kc=$('songChips').querySelector('.chip.key');if(kc){kc.classList.add('keypick');kc.title='Change key';kc.onclick=ev=>{ev.stopPropagation();keyMenu(kc)}}}
+function refreshHeader(){$('bpmView').textContent=ST.bpm;updLcd();$('songChips').innerHTML=chipsHtml(song);const kc=$('songChips').querySelector('.chip.key');if(kc){kc.classList.add('keypick');kc.title='Change key';kc.onclick=ev=>{ev.stopPropagation();keyMenu(kc)}}$('acoBtn').classList.toggle('on',!!ST.aco)}
 // v25.8: click the key next to the song name = pick the key (the band, the chords on the chart and the lead sheet all move)
 function setKey(t){t=Math.max(-11,Math.min(11,t|0));if(t===(ST.transpose||0))return;snap('Key');ST.transpose=t;saveSong();refreshHeader();drawChart();renderShow();renderLib();if($('stTr'))updTr();try{melKey='';melDirty=true}catch(e){}try{BND.prepare()}catch(e){}}
 function keyMenu(el){closeMenu();const t=ST.transpose||0,cur=((song.ton+t)%12+12)%12,m=document.createElement('div');m.className='bmenu keymenu';m.id='bmenu';
@@ -2296,6 +2325,9 @@ function keyMenu(el){closeMenu();const t=ST.transpose||0,cur=((song.ton+t)%12+12
   m.querySelector('#kDn').onclick=()=>{setKey((ST.transpose||0)-1);again()};m.querySelector('#kUp').onclick=()=>{setKey((ST.transpose||0)+1);again()};
   m.querySelector('#kOrig').onclick=()=>{setKey(0);closeMenu()};m.querySelector('#bmX').onclick=closeMenu}
 document.addEventListener('pointerdown',e=>{const m=$('bmenu');if(m&&m.classList.contains('keymenu')&&!e.target.closest('#bmenu')&&!e.target.closest('.chip.keypick'))closeMenu()});
+// acoustic version on/off: sounds for the next bar (bass tone, brushes, guitar samples), header button and chip
+function acoSync(){if(!ST)return;sendKit();sendTone();if(sndOn())BND.prepare();$('acoBtn').classList.toggle('on',!!ST.aco);$('songChips').innerHTML=chipsHtml(song)}
+$('acoBtn').onclick=()=>{if(!song||!ST)return;snap('Acoustic');ST.aco=!ST.aco;saveSong();acoSync();renderShow();renderLib();if(playing)topMsg('ACO',ST.aco?'Acoustic version (from the next bar)':'Full band (from the next bar)')}
 let bpmSnapT=null;function setBpm(v){v=Math.max(30,Math.min(260,v));if(v===ST.bpm)return;if(!bpmSnapT)snap('Tempo');clearTimeout(bpmSnapT);bpmSnapT=setTimeout(()=>bpmSnapT=null,1500);ST.bpm=v;saveSong();refreshHeader();renderShow()}
 $('bpmUp').onclick=()=>setBpm(ST.bpm+1);$('bpmDn').onclick=()=>setBpm(ST.bpm-1);
 
@@ -2446,19 +2478,20 @@ function openSetup(){
   {const groups={};Object.entries(STYLES).filter(([k,v])=>v.meter===song.meter).forEach(([k,v])=>{(groups[genreOf(v)]=groups[genreOf(v)]||[]).push([k,v])});
    Object.keys(groups).sort((a,b)=>GENRES.indexOf(a)-GENRES.indexOf(b)).forEach(g=>{const og=document.createElement('optgroup');og.label=g;groups[g].forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.name;og.appendChild(o)});ss.appendChild(og)})}
   ss.value=ST.style;$('stBpm').value=ST.bpm;$('stFeel').value=FEELX();$('stMeter').textContent=song.meter;$('stKey').textContent=keyName(song.ton,song.minor);
-  $('stChMode').value=ST.chMode;$('stCi').value=ST.countIn;$('stIntro').value=String(ST.intro||0);$('stEnd').value=ST.ending||'style';$('stKit').value=ST.kit;$('stTone').value=ST.tone;$('stOct').value=ST.oct;
+  $('stChMode').value=ST.chMode;$('stCi').value=ST.countIn;$('stIntro').value=String(ST.intro||0);$('stEnd').value=ST.ending||'style';$('stKit').value=ST.kit;$('stTone').value=ST.tone;$('stOct').value=ST.oct;$('stAco').value=ST.aco?'1':'0';$('stAcoDr').value=ST.acoDr||'auto';
   const miss=[];ss.classList.toggle('need',!song.style);$('stBpm').classList.toggle('need',!song.bpm);if(!song.style)miss.push('style');if(!song.bpm)miss.push('tempo');
   $('stNote').textContent=miss.length?('The chart has no '+miss.join(' or ')+': please choose.'):'Read from the chart. Change anything before you play; it is saved with the song.';
   updTr();$('setupModal').classList.add('on')}
 function updTr(){$('stTr').textContent=(ST.transpose>0?'+':'')+ST.transpose;$('stSound').textContent=keyName(song.ton+ST.transpose,song.minor)}
 $('trUp').onclick=()=>{ST.transpose=Math.min(11,ST.transpose+1);updTr()};$('trDn').onclick=()=>{ST.transpose=Math.max(-11,ST.transpose-1);updTr()};
-$('stOk').onclick=()=>{snap('Song setup');{const nt=$('stTitle').value.trim();if(nt&&nt!==song.title){song.title=nt;const TT=LS.get('titles',{});TT[song.id]=nt;LS.set('titles',TT);$('songTitle').textContent=nt;if(pdfOpen)$('pdfTitle').textContent=nt}}ST.style=$('stStyle').value;ST.bpm=+$('stBpm').value||ST.bpm;ST.feelX=$('stFeel').value;ST.x2=false;ST.chMode=$('stChMode').value;ST.countIn=+$('stCi').value;ST.intro=+$('stIntro').value;ST.ending=$('stEnd').value;ST.kit=+$('stKit').value;ST.tone=+$('stTone').value;ST.oct=+$('stOct').value;syncBassOct();
+$('stOk').onclick=()=>{snap('Song setup');{const nt=$('stTitle').value.trim();if(nt&&nt!==song.title){song.title=nt;const TT=LS.get('titles',{});TT[song.id]=nt;LS.set('titles',TT);$('songTitle').textContent=nt;if(pdfOpen)$('pdfTitle').textContent=nt}}ST.style=$('stStyle').value;ST.bpm=+$('stBpm').value||ST.bpm;ST.feelX=$('stFeel').value;ST.x2=false;ST.chMode=$('stChMode').value;ST.countIn=+$('stCi').value;ST.intro=+$('stIntro').value;ST.ending=$('stEnd').value;ST.kit=+$('stKit').value;ST.tone=+$('stTone').value;ST.oct=+$('stOct').value;syncBassOct();ST.aco=$('stAco').value==='1';ST.acoDr=$('stAcoDr').value;acoSync();
   saveSong();$('setupModal').classList.remove('on');sendKit();sendTone();refreshHeader();drawChart();syncSoundControls();renderShow();renderLib()};
 $('stKit').onchange=()=>{ST.kit=+$('stKit').value;sendKit();if($('kitAutoHear').checked)hearKit()};
 $('stTone').onchange=()=>{ST.tone=+$('stTone').value;sendTone()};
 $('setupBtn').onclick=openSetup;$('stPdf').onclick=()=>{openPdf()};
 {const live=()=>{ST.style=$('stStyle').value;ST.feelX=$('stFeel').value;ST.bpm=+$('stBpm').value||ST.bpm;const k=+$('stKit').value;if(k&&k!==ST.kit){ST.kit=k;sendKit()}refreshHeader()};
  ['stStyle','stFeel','stBpm','stKit'].forEach(id=>$(id).addEventListener('change',()=>{if(playing)live()}));
+ ['stAco','stAcoDr'].forEach(id=>$(id).addEventListener('change',()=>{ST.aco=$('stAco').value==='1';ST.acoDr=$('stAcoDr').value;acoSync()}));
  const upd=()=>{$('stTry').textContent=playing?'■ Stop':'▶ Try';$('stTry').classList.toggle('stop',!!playing)};
  $('stTry').onclick=()=>{if(playing){$('nowBtn').click()}else{live();$('goBtn').click()}setTimeout(upd,80)};
  setInterval(()=>{if($('setupModal').classList.contains('on'))upd()},500)}
