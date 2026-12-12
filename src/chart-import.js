@@ -94,8 +94,7 @@ function ciParseXml(txt,fname){const doc=new DOMParser().parseFromString(txt,'ap
   if(MR.length){let cur=null;M.forEach((x,i)=>{const g=MR.filter(r=>r.i===i).pop();if(g)cur=g.on?g:null;if(cur&&i>=cur.n){const src=M[i-cur.n];x.cn=(src.cn||[]).map(c=>Object.assign({},c));if(melPart===chPart)x.notes=src.notes.map(n=>Object.assign({},n));if(src.slR)x.slR=1}})}
   // a chart with slashes: its pitched notes are written lines for the band, not the sung melody
   const hasSlash=RG.length>0||M.some(x=>(x.cn||[]).some(c=>c.sl));
-  // written lines in a second voice (a counter line under the tune) go to the piano, the main voice to the melodic instrument
-  {const vc={};M.forEach(x=>(x.cn||[]).forEach(c=>{if(c.m.length)vc[c.v]=(vc[c.v]||0)+c.d}));const mv=Object.keys(vc).sort((a,b)=>vc[b]-vc[a])[0];M.forEach(x=>(x.cn||[]).forEach(c=>{if(c.m.length&&c.v!==mv)c.lo=1}))}
+  // two voices on the staff (stems up + stems down): the melodic instrument plays both lines
   M.forEach(x=>{const cn=x.cn||[];delete x.cn;if(!hasSlash&&melPart===chPart)return;const wn=cn.filter(c=>c.m.length),sl=cn.filter(c=>c.sl);if(wn.length)x.wn=wn;if(sl.length)x.sl=sl;if(melPart===chPart&&hasSlash)x.notes=[]});
   M.forEach((x,i)=>{
     x.words.forEach(({t,w})=>{const s=t.replace(/\s+/g,' ');
@@ -269,7 +268,7 @@ if(/interlude/i.test(s.n))d.feel='light';if(lastS)d.fill='none';
   // written notes (played by the melodic instrument), band hits (accented rhythm slashes) and held chords (diamond slashes)
   {const wn={},hits={},hold={};M.forEach((x,i)=>{const n=i+1,sh=x.pickup?Math.max(0,x.full-x.len):0;
       // [quarter, length, midi, velocity, 1 = top note (melodic instrument) | 2 = rest of a written chord (piano)]
-      if(x.wn&&x.wn.length)wn[n]=x.wn.flatMap(w=>{const u=[...new Set(w.m)].sort((a,b)=>b-a);return u.map((m,k)=>[Math.round((w.q+sh)*1000)/1000,w.d,m,w.acc?104:86,w.lo?3:k===0?1:u.length>=3?2:0])}).filter(e=>e[4]);
+      if(x.wn&&x.wn.length)wn[n]=x.wn.flatMap(w=>{const u=[...new Set(w.m)].sort((a,b)=>b-a);return u.map((m,k)=>[Math.round((w.q+sh)*1000)/1000,w.d,m,w.acc?104:86,k===0||u.length<=2?1:2])}).filter(e=>e[4]);
       // slash notation (plain slashes) = the band comps the style; rhythm notation (slashes with stems / rests / accents) = everybody hits the written rhythm
       const sl=x.sl||[];if(ciSlashMode(x)==='rhythm')hits[n]=sl.filter(e=>!e.hold).map(e=>[Math.round((e.q+sh)*1000)/1000,Math.round(e.d*1000)/1000,e.acc?1:0]);
       if(sl.some(e=>e.hold))hold[n]=sl.filter(e=>e.hold).map(e=>[e.q+sh,e.d])});
