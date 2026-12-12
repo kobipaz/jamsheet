@@ -560,7 +560,7 @@ function buildInstPanel(k){const box=$(k==='piano'?'viewPiano':'viewBass');if(!b
   kn.appendChild(knob('Space',F.space,0,100,k==='piano'?50:0,v=>v?v+'%':'Dry',v=>{setInstFx(k,'space',v);if(k==='piano'&&BND.epw)BND.epw()}));
   kn.appendChild(knob('Dynamics',F.dyn,0,100,50,v=>v<25?'Even':v>75?'Wide':v===50?'Natural':v<50?'Gentle':'Strong',v=>setInstFx(k,'dyn',v)));
   if(k==='piano'){const PP=['','g_broken','g_arp'];kn.appendChild(knob('Pattern',Math.max(0,PP.indexOf(B.pianoPat||'')),0,2,0,v=>['Style','Broken 8ths','Arpeggio'][v],v=>{B.pianoPat=PP[v]||'';if(!B.pianoPat)delete B.pianoPat;saveSong();BND.prepare();if($('bPianoPat'))$('bPianoPat').value=B.pianoPat||''}))}
-  if(k==='bass')kn.appendChild(knob('Octave',ST.oct,0,2,1,v=>['Low','Mid','High'][v],v=>{ST.oct=v;saveSong();if($('octSel'))$('octSel').value=v;if($('stOct'))$('stOct').value=v}));
+  if(k==='bass')kn.appendChild(knob('Octave',ST.oct,0,2,1,v=>['Low','Mid','High'][v],v=>{if(typeof setBassOct==='function')setBassOct(v);else{ST.oct=v;saveSong()}}));
   box.querySelectorAll('.icard').forEach(b=>b.onclick=()=>{if(k==='piano'){B.pianoSnd=b.dataset.k;saveSong();BND.prepare();buildBand();buildMixer()}
     else{ST.tone=+b.dataset.k;saveSong();sendTone();SYN.loadBass();['toneSel','stTone'].forEach(id=>{if($(id))$(id).value=ST.tone})}buildInstPanel(k)});
   const play=(n,v,t,l)=>{if(sndOn())SYN.unlock();if(k==='piano')note(BAND_CH.piano,n,v,t,l,'piano');else note(bch(),n,v,t,l)};

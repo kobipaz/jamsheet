@@ -84,6 +84,7 @@ details[open]>summary .chev{transform:rotate(90deg)}.chev{transition:transform .
 .tabs{display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:4px;align-self:flex-start}
 .tabs button{border:0;background:transparent;color:var(--muted)}
 .tabs button.on{background:var(--amber);color:var(--onacc)}
+#octBtns{display:inline-flex;gap:3px;align-items:center;align-self:center;margin-left:12px}#octBtns .lbl{margin-right:3px}#octBtns button{padding:3px 8px;font-size:12px;font-weight:800;min-width:28px}#octBtns button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
 #varBtns{margin-left:auto;display:inline-flex;gap:3px;align-items:center;align-self:center}#varBtns .lbl{margin-right:3px}#varBtns button{padding:3px 8px;font-size:12px;font-weight:800;min-width:28px}#varBtns button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
 .padgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .pad{height:70px;border-radius:12px;border:1px solid var(--line2);background:var(--field);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;text-align:left;transition:background .06s}
@@ -451,7 +452,7 @@ body.th-studio .hint{color:#aab4bf}
 /* active = blue, like a notation program's selected mode / tab */
 body.th-studio .tabs{background:#2f363d;border-color:#2a3037;border-radius:6px;padding:3px}
 body.th-studio .tabs button{background:transparent;color:#c9d2db;border-radius:4px}
-body.th-studio .tabs button.on,body.th-studio #varBtns button.on,body.th-studio .bartabs button.on,body.th-studio .bmenu button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+body.th-studio .tabs button.on,body.th-studio #varBtns button.on,body.th-studio #octBtns button.on,body.th-studio .bartabs button.on,body.th-studio .bmenu button.on{background:var(--acc2);color:#fff;border-color:var(--acc2)}
 body.th-studio .go{background:#2f9e5a;color:#fff}body.th-studio .go:hover:not(:disabled){background:#35ad64}
 body.th-studio .go.stop{background:#d24557;color:#fff}body.th-studio .go.stop:hover:not(:disabled){background:#de5466}
 body.th-studio .big{color:#fff}
@@ -516,7 +517,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.7</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.8</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -563,6 +564,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
         <span class="name he" id="songTitle">–</span>
         <span class="chips" id="songChips"></span>
         <span id="varBtns" title="Live variation A–D, like an arranger keyboard. Auto = each part plays its own variation (long-press a part in the chart to set it). Keys 1–4, 0 = Auto. It changes at the next bar."><span class="lbl">Var</span><button data-v="" class="on">Auto</button><button data-v="0">A</button><button data-v="1">B</button><button data-v="2">C</button><button data-v="3">D</button></span>
+        <span id="octBtns" title="Bass octave, live while playing (changes from the next bass note). Key B = next octave. Saved with the song."><span class="lbl">Bass</span><button data-o="0">Low</button><button data-o="1">Mid</button><button data-o="2">High</button></span>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
         <div style="display:flex;align-items:baseline;gap:6px"><span class="big" id="bpmView">–</span><span>BPM</span>
@@ -1864,7 +1866,7 @@ function buildInstPanel(k){const box=$(k==='piano'?'viewPiano':'viewBass');if(!b
   kn.appendChild(knob('Space',F.space,0,100,k==='piano'?50:0,v=>v?v+'%':'Dry',v=>{setInstFx(k,'space',v);if(k==='piano'&&BND.epw)BND.epw()}));
   kn.appendChild(knob('Dynamics',F.dyn,0,100,50,v=>v<25?'Even':v>75?'Wide':v===50?'Natural':v<50?'Gentle':'Strong',v=>setInstFx(k,'dyn',v)));
   if(k==='piano'){const PP=['','g_broken','g_arp'];kn.appendChild(knob('Pattern',Math.max(0,PP.indexOf(B.pianoPat||'')),0,2,0,v=>['Style','Broken 8ths','Arpeggio'][v],v=>{B.pianoPat=PP[v]||'';if(!B.pianoPat)delete B.pianoPat;saveSong();BND.prepare();if($('bPianoPat'))$('bPianoPat').value=B.pianoPat||''}))}
-  if(k==='bass')kn.appendChild(knob('Octave',ST.oct,0,2,1,v=>['Low','Mid','High'][v],v=>{ST.oct=v;saveSong();if($('octSel'))$('octSel').value=v;if($('stOct'))$('stOct').value=v}));
+  if(k==='bass')kn.appendChild(knob('Octave',ST.oct,0,2,1,v=>['Low','Mid','High'][v],v=>{if(typeof setBassOct==='function')setBassOct(v);else{ST.oct=v;saveSong()}}));
   box.querySelectorAll('.icard').forEach(b=>b.onclick=()=>{if(k==='piano'){B.pianoSnd=b.dataset.k;saveSong();BND.prepare();buildBand();buildMixer()}
     else{ST.tone=+b.dataset.k;saveSong();sendTone();SYN.loadBass();['toneSel','stTone'].forEach(id=>{if($(id))$(id).value=ST.tone})}buildInstPanel(k)});
   const play=(n,v,t,l)=>{if(sndOn())SYN.unlock();if(k==='piano')note(BAND_CH.piano,n,v,t,l,'piano');else note(bch(),n,v,t,l)};
@@ -3113,10 +3115,15 @@ const EXP=(()=>{
   return{plan,capture,render,make,midiFile,wav,dialog}})();
 
 $('goBtn').onclick=()=>holding?cont():start(false);$('stopBtn').onclick=()=>stop();$('nowBtn').onclick=()=>stop(true);$('topBtn').onclick=()=>start(true);
+const OCTN=['Low','Mid','High'];
+function setBassOct(v){if(!ST)return;v=Math.max(0,Math.min(2,+v|0));const ch=ST.oct!==v;ST.oct=v;if(ch)saveSong();syncBassOct();if(playing)topMsg('BASS','Bass octave: '+OCTN[v])}
+function syncBassOct(){const v=ST&&ST.oct!=null?ST.oct:1;['octSel','stOct','bOctSel','mixOct'].forEach(id=>{const e=$(id);if(e)e.value=String(v)});document.querySelectorAll('#octBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.o===v))}
+document.querySelectorAll('#octBtns button').forEach(b=>b.onclick=()=>setBassOct(b.dataset.o));
 function setVarLive(v){VAR_LIVE=v===''||v==null?null:+v;document.querySelectorAll('#varBtns button').forEach(b=>b.classList.toggle('on',b.dataset.v===(VAR_LIVE==null?'':String(VAR_LIVE))));if(playing)topMsg('VAR',VAR_LIVE==null?'Variation: Auto (as arranged)':'Variation '+VNAME[VAR_LIVE])}
 document.querySelectorAll('#varBtns button').forEach(b=>b.onclick=()=>setVarLive(b.dataset.v));
 document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT')return;
   if(/^Digit[0-4]$/.test(e.code)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){setVarLive(e.code==='Digit0'?'':String(+e.code.slice(5)-1));return}
+  if(e.code==='KeyB'&&!e.metaKey&&!e.ctrlKey&&!e.altKey){setBassOct(((ST&&ST.oct!=null?ST.oct:1)+(e.shiftKey?2:1))%3);return}
   if(e.code==='Space'){e.preventDefault();holding?cont():playing?stop():start(false)}
   if(e.code==='Escape'&&($('bmenu')||$('arrModal').classList.contains('on'))){closeMenu();$('arrModal').classList.remove('on');if(!playing)return}
   if(e.code==='Escape'&&playing)stop(true);
@@ -3499,12 +3506,12 @@ $('bpmUp').onclick=()=>setBpm(ST.bpm+1);$('bpmDn').onclick=()=>setBpm(ST.bpm-1);
 function fillKitSel(sel){sel.innerHTML='';for(let k=1;k<=128;k++){const o=document.createElement('option');o.value=k;o.textContent=k+' · '+(KITS[k]||(k<=64?'Preset '+k:'User '+(k-64)));sel.appendChild(o)}}
 function fillToneSel(sel){sel.innerHTML='';TONES.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+t;sel.appendChild(o)})}
 fillKitSel($('kitSel'));fillKitSel($('stKit'));fillToneSel($('toneSel'));fillToneSel($('stTone'));
-function syncSoundControls(){$('kitSel').value=ST.kit;$('toneSel').value=ST.tone;$('octSel').value=ST.oct;$('ciSel').value=ST.countIn;$('phrSel').value=ST.phr}
+function syncSoundControls(){$('kitSel').value=ST.kit;$('toneSel').value=ST.tone;$('octSel').value=ST.oct;syncBassOct();$('ciSel').value=ST.countIn;$('phrSel').value=ST.phr}
 function setKit(k){ST.kit=+k;saveSong();$('kitSel').value=ST.kit;$('stKit').value=ST.kit;sendKit();if($('kitAutoHear').checked&&!playing)hearKit()}
 $('kitSel').onchange=()=>setKit($('kitSel').value);
 $('kitPrev').onclick=()=>setKit(((ST.kit-2+128)%128)+1);$('kitNext').onclick=()=>setKit((ST.kit%128)+1);
 $('toneSel').onchange=()=>{ST.tone=+$('toneSel').value;saveSong();sendTone()};
-$('octSel').onchange=()=>{ST.oct=+$('octSel').value;saveSong()};
+$('octSel').onchange=()=>setBassOct($('octSel').value);
 $('ciSel').onchange=()=>{ST.countIn=+$('ciSel').value;saveSong()};$('cntOn').checked=LS.get('cntOn',true);$('cntOn').onchange=()=>LS.set('cntOn',$('cntOn').checked);
 $('phrSel').onchange=()=>{ST.phr=+$('phrSel').value;saveSong()};
 let hearT=[];
@@ -3535,6 +3542,7 @@ function buildMixer(){const box=$('mixer');box.innerHTML='';for(const k in MET)d
     d.innerHTML='<div class="cap" style="background:'+col+'"></div><div class="nm">'+l+(foldable?'<button class="fold" title="Show / hide channels">'+(MIXF[g]?'⊞':'⊟')+'</button>':'')+'</div><div class="val">'+MIX[g].lvl+'%</div><div class="fw"><span class="lvm" title="Level"><i></i><b></b></span><input type="range" min="0" max="150" value="'+MIX[g].lvl+'" aria-label="'+l+' level"><div class="ms"><button class="mute'+(MIX[g].mute?' on':'')+'">M</button>'+(bus?'':'<button class="solo'+(MIX[g].solo?' on':'')+'">S</button>')+'</div></div>';d.style.setProperty('--tc',c||'#8a939e');
     if(SNDPICK[g]&&ST&&ST.band){const[key,list]=SNDPICK[g];const se=document.createElement('select');se.className='mixsnd';se.title='Sound of this track';se.innerHTML=list().map(k=>'<option value="'+k+'">'+INSTS[k].name+'</option>').join('');se.value=ST.band[key]||{pianoSnd:'piano',keys:'organ',lead:'flute',guide:'flute'}[key];
       se.onchange=()=>{ST.band[key]=se.value;saveSong();BND.prepare();buildBand()};d.querySelector('.nm').after(se)}
+    if(g==='bass'&&ST){const se=document.createElement('select');se.className='mixsnd';se.id='mixOct';se.title='Bass octave, can change while playing (key B)';se.innerHTML='<option value="0">Low</option><option value="1">Mid</option><option value="2">High</option>';se.value=String(ST.oct!=null?ST.oct:1);se.onchange=()=>setBassOct(se.value);d.querySelector('.nm').after(se)}
     const sl=d.querySelector('input');sl.style.accentColor=c||'#888';
     sl.oninput=()=>{MIX[g].lvl=+sl.value;d.querySelector('.val').textContent=sl.value+'%';saveMix()};sl.ondblclick=()=>{sl.value=100;sl.oninput()};
     d.querySelector('.mute').onclick=e=>{MIX[g].mute=!MIX[g].mute;e.target.classList.toggle('on',MIX[g].mute);saveMix()};
@@ -3572,7 +3580,7 @@ function openSetup(){
   updTr();$('setupModal').classList.add('on')}
 function updTr(){$('stTr').textContent=(ST.transpose>0?'+':'')+ST.transpose;$('stSound').textContent=keyName(song.ton+ST.transpose,song.minor)}
 $('trUp').onclick=()=>{ST.transpose=Math.min(11,ST.transpose+1);updTr()};$('trDn').onclick=()=>{ST.transpose=Math.max(-11,ST.transpose-1);updTr()};
-$('stOk').onclick=()=>{snap('Song setup');{const nt=$('stTitle').value.trim();if(nt&&nt!==song.title){song.title=nt;const TT=LS.get('titles',{});TT[song.id]=nt;LS.set('titles',TT);$('songTitle').textContent=nt;if(pdfOpen)$('pdfTitle').textContent=nt}}ST.style=$('stStyle').value;ST.bpm=+$('stBpm').value||ST.bpm;ST.feelX=$('stFeel').value;ST.x2=false;ST.chMode=$('stChMode').value;ST.countIn=+$('stCi').value;ST.intro=+$('stIntro').value;ST.ending=$('stEnd').value;ST.kit=+$('stKit').value;ST.tone=+$('stTone').value;ST.oct=+$('stOct').value;
+$('stOk').onclick=()=>{snap('Song setup');{const nt=$('stTitle').value.trim();if(nt&&nt!==song.title){song.title=nt;const TT=LS.get('titles',{});TT[song.id]=nt;LS.set('titles',TT);$('songTitle').textContent=nt;if(pdfOpen)$('pdfTitle').textContent=nt}}ST.style=$('stStyle').value;ST.bpm=+$('stBpm').value||ST.bpm;ST.feelX=$('stFeel').value;ST.x2=false;ST.chMode=$('stChMode').value;ST.countIn=+$('stCi').value;ST.intro=+$('stIntro').value;ST.ending=$('stEnd').value;ST.kit=+$('stKit').value;ST.tone=+$('stTone').value;ST.oct=+$('stOct').value;syncBassOct();
   saveSong();$('setupModal').classList.remove('on');sendKit();sendTone();refreshHeader();drawChart();syncSoundControls();renderShow();renderLib()};
 $('stKit').onchange=()=>{ST.kit=+$('stKit').value;sendKit();if($('kitAutoHear').checked)hearKit()};
 $('stTone').onchange=()=>{ST.tone=+$('stTone').value;sendTone()};
@@ -3658,12 +3666,13 @@ function buildBand(){const box=$('bandRows');if(!box||!ST)return;{const v=LS.get
   const sel=(id,list,val)=>'<select id="'+id+'">'+list.map(([v,l])=>'<option value="'+v+'"'+(v===val?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   const inst=a=>a.map(k=>[k,INSTS[k].name]);
   row('drums','Drums','#C9CFD6',()=>!MIX.drums.mute,v=>{MIX.drums.mute=!v;MIX.percbus.mute=!v;saveMix();buildMixer()},'<span class="hint">Kit, groove and fills: Sound module, and long-press a part in the chart</span>');
-  row('bass','Bass','#3FB8AF',()=>!MIX.bass.mute,v=>{MIX.bass.mute=!v;saveMix();buildMixer()},'<span class="hint">Tone and octave: Sound module</span>');
+  row('bass','Bass','#3FB8AF',()=>!MIX.bass.mute,v=>{MIX.bass.mute=!v;saveMix();buildMixer()},'<select id="bOctSel" title="Bass octave, can change while playing (also: Transport, Mixer, key B)"><option value="0">Octave: Low</option><option value="1">Octave: Mid</option><option value="2">Octave: High</option></select><span class="hint">changes live while playing · tone: Sound module</span>');
   row('piano','Piano','#E8DCC0',()=>B.piano!==0,v=>B.piano=v?1:0,sel('bPiano',inst(PIANO_SNDS),B.pianoSnd||'piano')+sel('bPianoPat',[['','Style pattern'],['g_broken','Broken chords 8ths'],['g_arp','Arpeggio']],B.pianoPat||'')+'<span class="hint">for the whole song; a part can change it (long-press the part in the chart)</span>',()=>hearBand('piano'));
   const ko=row('keys','Keys','#D08A4A',()=>B.keysOn!==0,v=>B.keysOn=v?1:0,sel('bKeys',inst(KEYS_SNDS),B.keys)+(B.keys==='organ'?sel('bReg',Object.entries(ORG_REG).map(([k,v])=>[k,v[0]]),B.reg)+sel('bLes',[['auto','Leslie: auto (fast in Full)'],['slow','Leslie: slow'],['fast','Leslie: fast']],B.leslie):''),()=>hearBand('keys'));
   row('guitar','Guitar','#C9A66B',()=>B.guitarOn!==0,v=>B.guitarOn=v?1:0,sel('bGtr',inst(GUITAR_SNDS),B.guitar||'steel')+'<span class="hint">strum / fingerpicking from the style, or the Guitar column'+(defaultGtrId(styleOf())?'':' (this style has no guitar pattern yet: pick one per section)')+'</span>',()=>hearBand('guitar'));
   const lo=row('lead','Melodic','#6FC3E0',()=>B.leadOn!==0,v=>B.leadOn=v?1:0,sel('bLead',inst(LEAD_SNDS),B.lead)+sel('bLeadOct',[['1','Octave up'],['0','As written'],['-1','Octave down']],String(B.leadOct|0))+'<span class="hint">notes written in the chart, intros and fills, per section in the Melodic column</span>',()=>hearBand('lead'));
   const go=row('guide','Guide','#B5D86A',()=>!!B.guideOn&&!!ST.mel,v=>B.guideOn=v?1:0,sel('bGuide',inst(GUIDE_SNDS),B.guide)+sel('bGuideOct',[['1','Octave up'],['0','As written'],['-1','Octave down']],String(B.guideOct|0))+'<button id="bMelImp">♫ Import melody (MusicXML)</button>'+(ST.mel?'<span class="hint">'+ST.mel.n+' notes · '+(ST.mel.file||'')+'</span><button id="bMelClr" title="Remove the melody">✕</button>':'<span class="hint">No melody yet</span>'),ST.mel?()=>hearBand('guide'):null);
+  if($('bOctSel')){$('bOctSel').value=String(ST.oct!=null?ST.oct:1);$('bOctSel').onchange=e=>setBassOct(e.target.value)}
   const on=(id,f)=>{const e=$(id);if(e)e.onchange=()=>{f(e.value);saveSong();BND.prepare();buildBand()}};
   on('bPiano',v=>B.pianoSnd=v);on('bKeys',v=>B.keys=v);on('bReg',v=>B.reg=v);on('bLes',v=>{B.leslie=v;if(BND.org)BND.leslie(v==='fast')});on('bLead',v=>B.lead=v);on('bGtr',v=>B.guitar=v);on('bGuide',v=>B.guide=v);on('bPianoPat',v=>{if(v)B.pianoPat=v;else delete B.pianoPat});on('bLeadOct',v=>B.leadOct=+v);on('bGuideOct',v=>B.guideOct=+v);
   if(typeof buildMixer==='function'&&$('mixer').children.length)buildMixer();
