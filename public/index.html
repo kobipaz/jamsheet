@@ -516,7 +516,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.4</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.5</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -2094,6 +2094,7 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
   secs.forEach((s,k)=>{const x=M[s.a];let nm=x.reh||(x.names[0]||'');
     if(x.pickup&&s.a===s.b)nm='Pickup';
     if(!nm&&x.coda)nm='Coda';
+    if(!nm&&secs[k+1]&&/^intro/i.test(M[secs[k+1].a].reh||M[secs[k+1].a].names[0]||''))nm='Pre-intro'; // an unnamed opening before the Intro
     if(!nm&&k===(M[0].pickup?1:0)&&secs.length>1){const nx=secs[k+1]&&(M[secs[k+1].a].reh||M[secs[k+1].a].names[0]||'');if(!/intro/i.test(nx))nm='Intro'}
     if(!nm){while(LET[letter]&&(used.has(LET[letter])||M.some(y=>y.reh===LET[letter])))letter++;nm=LET[letter]||('Part '+(k+1))}
     nm=nm.replace(/^\w/,c=>c.toUpperCase());out.push({n:nm,a:s.a+1,b:s.b+1})});
@@ -2110,6 +2111,8 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
     if(x.tocoda)add(x.tocoda==='s'&&n>1?n-1:n,'⊕');if(x.repR)add(n,':‖'+(x.times>2?' x'+x.times:''));
     if(x.ds)add(x.ds==='s'&&n>1?n-1:n,'D.S.-al-Coda'.replace('-al-Coda',M.some(y=>y.fine)?'-al-Fine':M.some(y=>y.coda)?'-al-Coda':''));
     if(x.dc)add(x.dc==='s'&&n>1?n-1:n,M.some(y=>y.fine)?'D.C.-al-Fine':M.some(y=>y.coda)?'D.C.-al-Coda':'D.C.');if(x.fine)add(n,'Fine')});
+  // rubato goes on until a tempo mark or a new part
+  for(let i=1;i<M.length;i++){const x=M[i];if(M[i-1].rubato&&!x.rubato&&!x.tempo&&!x.reh&&!x.names.length)x.rubato=1}
   // fermatas, tempo
   // a fermata over a held chord in the middle of a bar that goes on with written notes (a pickup) is not held: the notes after it lead on in time
   const ferm=[...new Set(M.map((x,i)=>x.ferm&&!((x.sl||[]).some(e=>e.hold&&e.q+e.d<x.full-.01)&&(x.wn||[]).length)?i+1:0).filter(Boolean))];const last=order[order.length-1];
@@ -2121,7 +2124,8 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
   const def={};out.forEach((s,k)=>{const intro=/intro|pickup/i.test(s.n),late=k>=out.length/2,lastS=k===out.length-1;const d=late?{back:'snare',cym:'ride'}:{back:'rim',cym:'hh'};
     if(intro)Object.assign(d,{feel:'light',fill:'pickup'});d.lead='off'; // the melodic instrument plays only what is written in the chart, never an invented tune
 if(/interlude/i.test(s.n))d.feel='light';if(lastS)d.fill='none';
-    if(M[s.a-1]&&M[s.a-1].rubato){Object.assign(d,{drums:'skip'});warn.push('“'+s.n+'” is rubato: it is skipped in playback (change it in the Arrangement table)')}
+    if(M[s.a-1]&&M[s.a-1].rubato){if(M.slice(s.a-1,s.b).some(x=>(x.wn||[]).length)){Object.assign(d,{drums:'off',perc:'off',bass:'off',piano:'off',keys:'off',gtr:'off'});warn.push('“'+s.n+'” is rubato: only its written line is played, in tempo (change it in the Arrangement table)')}
+      else{Object.assign(d,{drums:'skip'});warn.push('“'+s.n+'” is rubato: it is skipped in playback (change it in the Arrangement table)')}}
     if(/^pickup$/i.test(s.n))Object.assign(d,{drums:'off',perc:'off',bass:'off',piano:'off',keys:'off',lead:'off'});def[s.n]=d});
   // a style word over a later part ("Boléro ♩ = 95") changes the rhythm from that part on
   {let cur=null;out.forEach(sc=>{for(let i=sc.a-1;i<sc.b;i++){const w=M[i]&&M[i].styleWord;if(w){const r=ciSuggestStyle(meter,mt.g,w);if(r.id&&!r.guess)cur=r.id}}
@@ -2228,11 +2232,11 @@ function ciParsePdfPages(pages,fname){const warn=[];const M=[];let first=null,KF
   SYS.forEach((Y,si)=>{const s=Y.s,sp=s.sp,pg=Y.pg,prevBot=si>0&&SYS[si-1].pn===Y.pn?SYS[si-1].bot.y4:-1e9;
     const nextTop=SYS[si+1]&&SYS[si+1].pn===Y.pn?SYS[si+1].s.y0:1e9;
     const chordish=t=>t.g?(t.s>='\ue870'&&t.s<='\ue87f'||t.s>='\ued60'&&t.s<='\ued6f'||t.s>='\uf4d0'&&t.s<='\uf4df'):/^([A-G]([#b]|m|maj|dim|sus|aug|\d|\(|\)|\/)*|[0-9()#b,]+|\d\.)$/.test(t.s);
-    const above=pg.T.filter(t=>t.y<=s.y0+sp*.6&&t.y>=s.y0-sp*(si===0||prevBot<0?14:10)&&t.y>prevBot+sp*1.5&&((s.y0-t.y)<=(t.y-prevBot)||chordish(t)&&t.y>prevBot+sp*2.5));
+    const above=pg.T.filter(t=>t.y<=s.y0+sp*.6&&t.y>=s.y0-sp*(si===0||prevBot<0?14:10)&&t.y>prevBot+sp*1.5&&((s.y0-t.y)<=(t.y-prevBot)||(chordish(t)||t.s==='\ue047'||t.s==='\ue048'||/^(coda|segno)$/i.test(t.s)&&pg.T.some(q=>q.s==='\ue048'&&Math.abs(q.y-t.y)<sp*2&&q.x<t.x&&t.x-q.x<sp*5))&&t.y>prevBot+sp*2.5));
     const inside=pg.T.filter(t=>t.y>s.y0-sp*.6&&t.y<Y.bot.y4+sp*1.2);
     const JUMP_RX=/^(d\.?\s?s\.?|dal\s+segno|d\.?\s?c\.?|da\s+capo|to\s+coda|fine\.?$|al\s+coda|rit|rall)/i;
     const below=pg.T.filter(t=>t.y>=Y.bot.y4+sp*1.2&&t.y<Y.bot.y4+sp*7&&(t.y-Y.bot.y4)<(nextTop-t.y));
-    const mAt=x=>{let m=Y.M.find(m=>x>=m.x0-sp*.4&&x<m.x1-sp*.2);if(!m)m=x<Y.M[0].x0?Y.M[0]:Y.M[Y.M.length-1];return m};
+    const mAt=x=>{let m=Y.M.find(m=>x>=m.x0-sp*.4&&x<m.x1-sp*.2);if(!m)m=Y.M.find(q=>q.x0>=x-sp*.4)||Y.M[Y.M.length-1];return m}; // in the gap at a bar line (e.g. a box over a repeat sign): the bar after it
     const posIn=(m,x)=>(x-m.x0)/(Math.max(1,m.x1-m.x0))<0.35?'s':'e';
     // rects (boxes around rehearsal marks)
     const boxes=pg.L.filter(l=>l.rect&&l.x1-l.x0>sp*1.5&&l.y1-l.y0>sp*1.5&&l.y1<=s.y0+sp&&l.y0>=s.y0-sp*12);
@@ -2260,7 +2264,7 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
     above.filter(t=>!t.g&&/^[A-Z][0-9]?'?$/.test(t.s)&&(inBox(t)||t.y<chY-mainSize*.9)).forEach(t=>{if(globalThis.CI_DBG)console.log('REH',t.s,t.x.toFixed(1),t.y.toFixed(1),inBox(t),chY.toFixed(1),mainSize);const ch=chords.find(c=>Math.abs(c.x-t.x)<1&&Math.abs(c.y-t.y)<1);if(ch)chords.splice(chords.indexOf(ch),1);const m=mAt(t.x+t.w);if(!m.reh)m.reh=t.s});
     // section names, jumps, voltas (above, inside or below the staff)
     const lines=[...lineOf(above.filter(t=>!used.has(t))),...lineOf(below).filter(l=>JUMP_RX.test(l.s.trim()))];
-    lines.forEach(l=>{const s2=l.s.trim().replace(/\s+/g,' ');let m=mAt(l.x),w=posIn(m,l.x);if(/^(d\.?\s?s|dal|d\.?\s?c|da\s|to\s+coda|fine)/i.test(s2)&&l.xe-l.x<sp*20){m=mAt(l.xe-sp*.5);w='e'}
+    lines.forEach(l=>{const s2=l.s.trim().replace(/\s+/g,' ').replace(/^N\.\s?C\.\s+(?=d\.?\s?s|dal|d\.?\s?c|da\s|to\s+coda|fine)/i,'');let m=mAt(l.x),w=posIn(m,l.x);if(/^(d\.?\s?s|dal|d\.?\s?c|da\s|to\s+coda|fine)/i.test(s2)&&l.xe-l.x<sp*20){m=mAt(l.xe-sp*.5);w='e'}
       const isV=/^\d\./.test(s2)&&pg.L.some(q=>q.y1-q.y0<1.2&&q.x1-q.x0>sp*1.5&&Math.abs(q.y0-(l.y-l.size*.75))<sp*1.6&&q.x0<l.x+sp&&q.x1>l.x);if(/^\d\./.test(s2)&&!isV)return;
       if(/^\d\.(\s*,?\s*\d\.)*$/.test(s2)){m.endStart=s2.match(/\d/g).map(Number);m._vx=l.x;m._vy=l.y;return}
       if(/^\d\./.test(s2)){const nm=s2.match(/^(\d\.(?:\s*,?\s*\d\.)*)/)[1];m.endStart=nm.match(/\d/g).map(Number);m._vx=l.x;m._vy=l.y}
@@ -2290,7 +2294,9 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
     // time signature + key signature (digits stacked in the staff)
     const tsG=inside.filter(t=>t.s>=''&&t.s<='');
     if(tsG.length){const byX={};tsG.slice().sort((a,b)=>a.x-b.x).forEach(t=>{const k=Object.keys(byX).find(k=>Math.abs(+k-t.x)<sp*1.6);(byX[k||t.x]=byX[k||t.x]||[]).push(t)});
-      Object.values(byX).forEach(g=>{const m=mAt(g[0].x+sp);const cmn=g.find(t=>t.s===''),cut=g.find(t=>t.s==='');
+      Object.values(byX).forEach(g=>{let m=mAt(g[0].x+sp);const gx=Math.min(...g.map(t=>t.x));
+        // a time signature at the end of a bar belongs to the next bar (before a repeat sign); at the end of a line it is only a courtesy signature
+        if(gx>m.x0+sp*3&&m.x1-gx<sp*4){const nx=Y.M[Y.M.indexOf(m)+1];if(!nx)return;m=nx}const cmn=g.find(t=>t.s===''),cut=g.find(t=>t.s==='');
         if(cmn){m.ts={n:4,d:4,g:''};return}if(cut){m.ts={n:2,d:2,g:''};return}
         const ys=[...new Set(g.map(t=>Math.round(t.y)))].sort((a,b)=>a-b);if(ys.length<2){if(g.length===2){const o=g.slice().sort((a,b)=>pg.T.indexOf(a)-pg.T.indexOf(b));const n=o[0].s.charCodeAt(0)-0xe080,d=o[1].s.charCodeAt(0)-0xe080;if([2,4,8,16].includes(d))m.ts={n,d,g:''};m.tsX=Math.min(...g.map(t=>t.x))}return}
         const num=g.filter(t=>Math.round(t.y)===ys[0]).sort((a,b)=>a.x-b.x),den=g.filter(t=>Math.round(t.y)===ys[ys.length-1]).sort((a,b)=>a.x-b.x);
