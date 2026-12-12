@@ -279,7 +279,7 @@ body.th-paper .tag{border-radius:2px}
 .bmenu .r{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.bmenu .r b{font-size:12px;min-width:64px}
 .bar,.lbar{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .flen{position:absolute;left:3px;bottom:5px;white-space:nowrap;line-height:12px;font:700 9px -apple-system,Arial,sans-serif;padding:0 4px;border-radius:6px;background:var(--amber);color:var(--onacc);pointer-events:none;z-index:2}
-.bmenu button{padding:4px 8px;font-size:12px}.bmenu button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
+.bmenu button{padding:4px 8px;font-size:12px}.chip.keypick{cursor:pointer}.chip.keypick::after{content:' ▾';font-size:.8em;opacity:.7}.chip.keypick:hover{filter:brightness(1.25)}.keymenu .kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.keymenu .kgrid button{display:flex;flex-direction:column;align-items:center;padding:7px 2px;gap:1px}.keymenu .kgrid button b{font-size:15px;min-width:0}.keymenu .kgrid button small{font-size:10px;opacity:.7}.keymenu .kgrid button.orig{outline:1px dashed var(--muted);outline-offset:-3px}.bmenu button.on{background:var(--amber);color:var(--onacc);border-color:var(--amber)}
 .bar .more{position:absolute;right:3px;top:1px;padding:0 5px;font-size:12px;line-height:14px;border-radius:5px;opacity:0;background:var(--line2);border:0;z-index:2}
 .bar:hover .more{opacity:.9}
 .mh{cursor:grab;color:var(--muted);font-size:15px;padding:0 2px;user-select:none}.mh:active{cursor:grabbing}
@@ -565,7 +565,7 @@ body.th-studio .lvm b{position:absolute;left:0;right:0;height:2px;background:#f2
   <label>Backbeat <select id="shBack"><option value="rim">Rim</option><option value="snare">Snare</option></select></label><label>Cymbal <select id="shCym"><option value="hh">Hi-hat</option><option value="ride">Ride</option></select></label>
   <button id="shPrint">🖨 Print / PDF</button><button id="shClose">✕</button></div><div class="sheetpage" id="sheetPage"></div></div></div>
 <header>
-  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.10</span>
+  <h1 title="Turn your charts into a backing track">JamSheet</h1><span class="pill" style="border:0">v25.11</span>
   <div class="hgrp"><button id="midiMenuBtn" class="menubtn" title="Sound output and MIDI"><span id="midiStat" class="pill">🔊 Built-in sounds</span> ▾</button>
     <div class="hmenu" id="midiMenu"><div class="lbl">Sound</div>
       <label>Play through <select id="sndMode"><option value="builtin">Built-in sounds</option><option value="midi">DR-670 (MIDI)</option><option value="both">Both</option></select></label>
@@ -1159,8 +1159,15 @@ const saveRh=()=>LS.set('rhythms',RHSTORE);
 const NOTES=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'],SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const FLATKEYS=[0,1,3,5,8,10];
 const pcOf=n=>{let i=NOTES.indexOf(n);if(i<0)i=SH.indexOf(n);return i};
-function trChord(c,t){if(!t)return c;return c.replace(/([A-G][b#]?)/g,m=>{const p=(pcOf(m)+t+120)%12;return (FLATKEYS.includes(p)&&t<0?NOTES:SH)[p]}).replace(/A#/g,'Bb').replace(/D#(?!m7b5)/g,(m,o,s)=>'Eb')}
-function keyName(pc,minor){const n=[...'C,C#,D,Eb,E,F,F#,G,Ab,A,Bb,B'.split(',')][((pc%12)+12)%12];return n+(minor?'m':'')}
+// v25.8: transposed chords are spelled in the new key (flats in flat keys, sharps in sharp keys)
+const FLATMAJ=[1,3,5,8,10],FLATMIN=[0,2,3,5,7,10];
+function keyFlat(pc,minor){pc=((pc%12)+12)%12;return (minor?FLATMIN:FLATMAJ).includes(pc)}
+function trChord(c,t,flat,key){if(!t)return c;if(flat==null)flat=t<0;return c.replace(/([A-G][b#]?)/g,m=>{const p=(pcOf(m)+t+120)%12;return (key&&spellIn(p,key[0],key[1]))||(flat?NOTES:SH)[p]})}
+// spell pitch class p as a scale degree of the key (tonic pc, minor): chromatic notes as b2 b3 #4 b6 b7 (major) or b2 #4 #6 #7 (minor)
+function spellIn(p,ton,minor){const L='CDEFGAB',LP=[0,2,4,5,7,9,11],tn=keyName(ton,false).replace(/m$/,''),kn=minor?keyName(ton,true).replace(/m$/,''):tn,li=L.indexOf(kn[0]),iv=((p-ton)%12+12)%12;
+  const DEG=minor?[0,1,1,2,2,3,3,4,5,5,6,6]:[0,1,1,2,2,3,3,4,5,5,6,6];const l=(li+DEG[iv])%7,nat=LP[l];let a=((p-nat)%12+12)%12;if(a>6)a-=12;
+  if(Math.abs(a)>1)return null;const r=L[l]+(a>0?'#':a<0?'b':'');return /^(Cb|Fb|E#|B#)$/.test(r)?null:r}
+function keyName(pc,minor){const n=(minor?'C,C#,D,Eb,E,F,F#,G,G#,A,Bb,B':'C,Db,D,Eb,E,F,F#,G,Ab,A,Bb,B').split(',')[((pc%12)+12)%12];return n+(minor?'m':'')}
 const KITS={1:'Standard',2:'Room 1',3:'Power 1',4:'Elctro1',5:'TR808 1',6:'Jazz 1',7:'Brushes',8:'Ambient',33:'Boom',34:'Jazz 2',35:'Afro 1',36:'HvyFunk',37:'Folk',38:'Samba 1',39:'Blues',40:'Gospel',41:'Jazz 3',42:'BigFunk',43:'Samba 2',44:'Reggae',45:'Salsa',46:'Tabla',47:'Elctro2',48:'Vintage'};
 const TONES=['Fingered 1','Fingered 2','Mute','Fretless','Picked 1','Picked 2','Acoustic 1','Acoustic 2','Slap','Stick','MG Bass Pedal','OB Bass','101 Bass','Solid','Pluck','Sine','Tuba (brass band)'];
 const STYLEKIT=new Proxy({},{get:(_,k)=>(STYLES[k]||{}).kit});
@@ -1207,6 +1214,7 @@ function songState(s){const st=LS.get('song_'+s.id,{});if(!st.m232){if(s.id==='t
     if(st.secs)s.secs.forEach(x=>{const o=st.secs[x.n];if(!o)return;const d=(s.def||{})[x.n]||{};if(o.lead==='melody'||o.lead==='fills')o.lead=d.lead||'off';
       if((o.drums==='skip'||o.inst==='skip')&&d.drums!=='skip'&&W.some(b=>b>=x.a&&b<=x.b)){delete o.inst;['drums','perc','bass','piano','keys','gtr'].forEach(k=>{if(d[k]!=null)o[k]=d[k];else delete o[k]})}});
     if(st.band&&st.band.leadOn===0)st.band.leadOn=1;st.m257=1;LS.set('song_'+s.id,st)}
+  if(!st.chV){st.chMode='sounding';st.chV=1}// v25.8: chord symbols follow the key change (was: written key only)
   if((st.v||6)<7){if(st.style==='karsilamas'&&s.style==='greek98')delete st.style;delete st.tmap;st.v=7}
   const pdef=STYLEPERC[st.style||s.style]||'off';
   const secs={};s.secs.forEach((x,i)=>{const d=migInst(Object.assign({},(s.def||{})[x.n]||{}));if(d.perc==null&&d.drums!=='skip'&&!(i===0&&/intro/i.test(x.n)))d.perc=pdef;
@@ -1214,7 +1222,7 @@ function songState(s){const st=LS.get('song_'+s.id,{});if(!st.m232){if(s.id==='t
   st.band=Object.assign(bandDefaults(Object.assign({},s,{style:st.style||s.style})),st.band||{});
   if(!st.m21){if(s.id==='yadi'&&st.style==='samba')st.style='samba2';st.m21=1}
   if(st.m21&&!st.m22){if(s.id==='berta'){delete st.x2;st.feelX='alla'}st.m22=1}
-  return Object.assign({feelX:s.feelX||'normal',bpm:s.bpm||120,transpose:s.transpose||0,style:s.style,chMode:'written',kit:STYLEKIT[s.style]||1,tone:6,oct:1,countIn:s.countIn||1,phr:4},st,{secs})}
+  return Object.assign({feelX:s.feelX||'normal',bpm:s.bpm||120,transpose:s.transpose||0,style:s.style,chMode:'sounding',kit:STYLEKIT[s.style]||1,tone:6,oct:1,countIn:s.countIn||1,phr:4},st,{secs})}
 const saveSong=()=>{if(song)LS.set('song_'+song.id,ST)};
 let SECP=null;const styleOf=(p)=>{const pp=p!=null?p:SECP;return styleForBar(song&&song.order&&pp!=null&&pp>=0?song.order[pp]:null)};
 // ---- mixed meters: song.bm = {bar:'3/8'} (or '7/8|2+2+3') for every bar whose meter differs from song.meter ----
@@ -1252,7 +1260,7 @@ function chordList0(bar){const toks=(song.bars[bar]||'').split(/\s+/).filter(Boo
   else if(n===1)beats=[0];else if(B%n===0)beats=toks.map((_,i)=>i*B/n);else if(n===3&&B===4)beats=[0,2,3];else beats=toks.map((_,i)=>Math.min(B-1,Math.floor(i*B/n)));
   return toks.map((t,i)=>({c:t.replace(/@\d+$/,''),beat:beats[i],slot:bt[beats[i]]}))}
 const chordsOf=bar=>chordList(bar).map(x=>x.c);
-const showChord=c=>ST.chMode==='sounding'?trChord(c,ST.transpose):c;
+const showChord=(c,bar)=>{if(ST.chMode!=='sounding'||!ST.transpose||!c)return c;const sec=bar!=null&&song&&song.secs?song.secs.find(x=>bar>=x.a&&bar<=x.b):null,ton=sec&&sec.ton!=null?sec.ton:song.ton,mi=sec&&sec.maj?false:song.minor;return trChord(c,ST.transpose,keyFlat(ton+ST.transpose,mi),[(ton+ST.transpose+120)%12,mi])};
 
 // ================= MIDI =================
 async function initMidi(){
@@ -1923,7 +1931,7 @@ function chordHtml(lab){if(!lab||lab==='–')return lab;const m=lab.match(/^([A-
   const mm=q.match(/^(m(?!aj)|min|-)?(.*)$/);if(mm[1]){base='m';q=mm[2]}
   q=q.replace(/maj/i,'Maj').replace(/b(\d)/g,'♭$1').replace(/#(\d)/g,'♯$1').replace(/^dim$/,'°').replace(/^dim7$/,'°7').replace(/^aug$/,'+');
   let h=m[1]+acc(m[2])+base+(q?'<sup>'+q+'</sup>':'');if(m[4])h+='<span class="sl">/'+m[4][0]+acc(m[4].slice(1))+'</span>';return h}
-function chordLabels(bar){const cl=chordList(bar);let prevBase=null;return cl.map(x=>{let c=showChord(x.c);const [base,sl]=c.split('/');let lab=c;if(sl&&prevBase===base)lab='/'+sl;prevBase=base;return{...x,lab}})}
+function chordLabels(bar){const cl=chordList(bar);let prevBase=null;return cl.map(x=>{let c=showChord(x.c,bar);const [base,sl]=c.split('/');let lab=c;if(sl&&prevBase===base)lab='/'+sl;prevBase=base;return{...x,lab}})}
 function drawChart(){if(LS.get('chView','grid')==='lead')return drawLead();const ch=$('chart');ch.innerHTML='';for(const k in barEls)delete barEls[k];NAV=navInfo();
   if(song.guess){const g=document.createElement('div');g.className='hint';g.style.cssText='background:rgba(245,185,66,.15);border:1px solid rgba(245,185,66,.5);border-radius:8px;padding:6px 10px';g.textContent='This PDF has no chord symbols. The chords here are my suggestion from the melody: right-click a bar to fix one.';ch.appendChild(g)}
   const sty=styleOf(),bt=sty.beats,W=bt.map((b,i)=>(bt[i+1]||sty.slots)-b),cols=W.map(w=>w+'fr').join(' ');
@@ -1967,7 +1975,7 @@ function drawLead(){const ch=$('chart');ch.innerHTML='';for(const k in barEls)de
   const sty=STYLES[ST.style]||styleOf(),nS=sty.slots,bt=sty.beats,nB=bt.length,per={s:6,m:4,l:3}[LS.get('chSize','m')]||4,TM=tmap(),[mn,md]=(song.meter||sty.meter).split('/');
   const hasDS=Object.values(NAV).some(m=>m.jumps.some(j=>j.kind==='coda'));const SH=song.short||{};
   const paper=document.createElement('div');paper.className='lead';
-  paper.innerHTML='<div class="lh"><div class="l">'+sty.name+'  ♩ = '+ST.bpm+'</div><h2>'+song.title+'</h2><div class="r">Key: '+keyName(song.ton,song.minor)+(ST.transpose?' · sounding '+keyName(song.ton+ST.transpose,song.minor):'')+'<br>'+(song.meter||sty.meter)+(sty.group?' ('+sty.group+')':'')+'</div></div>'+
+  paper.innerHTML='<div class="lh"><div class="l">'+sty.name+'  ♩ = '+ST.bpm+'</div><h2>'+song.title+'</h2><div class="r">Key: '+(ST.transpose&&ST.chMode==='sounding'?keyName(song.ton+ST.transpose,song.minor)+' · written '+keyName(song.ton,song.minor):keyName(song.ton,song.minor)+(ST.transpose?' · sounding '+keyName(song.ton+ST.transpose,song.minor):''))+'<br>'+(song.meter||sty.meter)+(sty.group?' ('+sty.group+')':'')+'</div></div>'+
     (song.guess?'<div class="guess">This PDF has no chord symbols. The chords here are my suggestion from the melody: right-click a bar to fix one.</div>':'');
   const tsSvg=(a,b,x)=>'<text x="'+x+'" y="20" font-family="GDBravura" font-size="40">'+[...a].map(c=>String.fromCharCode(0xE080+ +c)).join('')+'</text><text x="'+x+'" y="40" font-family="GDBravura" font-size="40">'+[...b].map(c=>String.fromCharCode(0xE080+ +c)).join('')+'</text>';
   let first=true;const LMR=melRange(),LMF=melFlat();
@@ -2057,9 +2065,9 @@ function showPos(p,beat){
   const bar=song.order[p],d=barEls[bar],nB=styleOf().beats.length;countGo();
   if(beat===0||curBarNo!==bar){curBarNo=bar;const nw=navText(p),sn=navText(nextPlayable(p+1));if(!holding)topMsg(nw?'JUMP':'PLAY',secOf(bar).n+(passOf(p)?' · '+passOf(p)+' time':'')+(nw?'  ·  '+nw:sn?'  ·  next bar: '+sn:''))}
   d.classList.add('cur');d.querySelector('.pr').style.width=((beat||0)+1)/nB*100+'%';
-  updLcd(bar,chordAtSlot(bar,styleOf().beats[beat||0])?showChord(chordAtSlot(bar,styleOf().beats[beat||0])):'');
-  $('barView').textContent=bar;$('secView').textContent=secOf(bar).n+(passOf(p)?' · '+passOf(p)+' time':'');$('chView').textContent=(chordAtSlot(bar,styleOf().beats[beat||0])?showChord(chordAtSlot(bar,styleOf().beats[beat||0])):'–');
-  const nb=song.order[nextPlayable(p+1)];$('nxView').textContent=nb?showChord(chordsOf(nb)[0]||'–'):'end';
+  updLcd(bar,chordAtSlot(bar,styleOf().beats[beat||0])?showChord(chordAtSlot(bar,styleOf().beats[beat||0]),bar):'');
+  $('barView').textContent=bar;$('secView').textContent=secOf(bar).n+(passOf(p)?' · '+passOf(p)+' time':'');$('chView').textContent=(chordAtSlot(bar,styleOf().beats[beat||0])?showChord(chordAtSlot(bar,styleOf().beats[beat||0]),bar):'–');
+  const nb=song.order[nextPlayable(p+1)];$('nxView').textContent=nb?showChord(chordsOf(nb)[0]||'–',nb):'end';
   if(beat===0&&shouldFollow()){const rr=d.getBoundingClientRect();if(rr.top<110||rr.bottom>innerHeight-20)d.scrollIntoView({block:'center',behavior:'smooth'})}}
 let userScrollT=0;['wheel','touchmove','mousedown'].forEach(ev=>addEventListener(ev,e=>{if(ev!=='mousedown'||e.target===document.documentElement)userScrollT=performance.now()},{passive:true}));addEventListener('keydown',e=>{if(['PageUp','PageDown','Home','End'].includes(e.code))userScrollT=performance.now()});
 function shouldFollow(){if(performance.now()-userScrollT<8000)return false;const c=$('chart');if(!c||!c.offsetParent)return false;const r=c.getBoundingClientRect();return r.bottom>120&&r.top<innerHeight-60}
@@ -2145,7 +2153,7 @@ function barMenu(n,e){closeMenu();const rows=tmap().slice();ST.tmap=rows;
   const m=document.createElement('div');m.className='bmenu';m.id='bmenu';const sec=secOf(n);
   const btns=(opts,cur,fn)=>opts.map(([v,l])=>'<button data-v="'+v+'" class="'+(String(cur)===String(v)?'on':'')+'">'+l+'</button>').join('');
   m.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Bar '+n+' · '+sec.n+'</b><button id="bmX">✕</button></div>'+
-   '<div class="r"><b>Chords</b><input id="bmC" style="flex:1;min-width:120px;font-size:15px" value="'+(song.bars[n]||'').replace(/"/g,'')+'" title="Type chords. Two chords in one bar: Am E7@3 (E7 from beat 3)"><button id="bmCo" title="Back to the chord from the chart">Original</button></div><div class="hint" style="margin-top:-4px">Example: <b>Am E7@3</b> = Am, then E7 from beat 3. Only the app changes, the PDF stays as it is.</div>'+
+   '<div class="r"><b>Chords</b><input id="bmC" style="flex:1;min-width:120px;font-size:15px" value="'+showChord(song.bars[n]||'',n).replace(/"/g,'')+'" title="Type chords. Two chords in one bar: Am E7@3 (E7 from beat 3)"><button id="bmCo" title="Back to the chord from the chart">Original</button></div><div class="hint" style="margin-top:-4px">Example: <b>Am E7@3</b> = Am, then E7 from beat 3. Only the app changes, the PDF stays as it is.</div>'+
    '<div class="r" id="bmF"><b>Fermata</b>'+btns([['none','None'],[1,'1 beat'],[2,'2'],[4,'4'],[0,'Wait for me']],fe?fe.hold:'none')+'</div>'+
    '<div class="r" id="bmR"><b>Rit. from here</b>'+btns([['none','None'],[1,'1 bar'],[2,'2'],[4,'4'],['sec','to end of '+sec.n]],rt&&rt.type==='rit'?(rt.b===sec.b&&rt.b-rt.a+1!==1&&rt.b-rt.a+1!==2&&rt.b-rt.a+1!==4?'sec':rt.b-rt.a+1):'none')+'</div>'+
    '<div class="r" id="bmA"><b>Accel.</b>'+btns([['none','None'],[1,'1 bar'],[2,'2'],[4,'4']],rt&&rt.type==='accel'?rt.b-rt.a+1:'none')+'</div>'+
@@ -2166,7 +2174,7 @@ function barMenu(n,e){closeMenu();const rows=tmap().slice();ST.tmap=rows;
   m.querySelector('#bmN').onchange=()=>{const v=+m.querySelector('#bmN').value;let r=rows.find(r=>r.type==='tempo'&&r.a===n);if(!v){r&&rm(r)}else{if(!r)rows.push(r={type:'tempo',a:n,b:n,hold:2,pass:'all',after:'stay'});r.pct=Math.round(v/ST.bpm*1000)/10}commit()};
   m.querySelector('#bmNc').onclick=()=>{const r=rows.find(r=>r.type==='tempo'&&r.a===n);r&&rm(r);commit();barMenu(n,e)};
   m.querySelector('.r:last-child').onclick=ev=>{const v=ev.target.dataset.v;if(v==null)return;rows.filter(r=>r.a===n&&r.type!=='tempo').forEach(r=>r.pass=v);commit();barMenu(n,e)};
-  {const setCh=v=>{v=v.trim().replace(/\s+/g,' ');const o=(song.origBars||song.bars)[n]||'';snap('Edit chord');ST.chfix=ST.chfix||{};if(!v||v===o)delete ST.chfix[n];else ST.chfix[n]=v;song.bars[n]=v||o;saveSong();drawChart();buildTable&&buildTable();barMenu(n,e)};
+  {const setCh=v=>{v=v.trim().replace(/\s+/g,' ');if(v&&ST.chMode==='sounding'&&ST.transpose){const sc=secOf(n);v=trChord(v,-ST.transpose,keyFlat(sc.ton!=null?sc.ton:song.ton,song.minor&&!sc.maj),[(sc.ton!=null?sc.ton:song.ton),song.minor&&!sc.maj])}const o=(song.origBars||song.bars)[n]||'';snap('Edit chord');ST.chfix=ST.chfix||{};if(!v||v===o)delete ST.chfix[n];else ST.chfix[n]=v;song.bars[n]=v||o;saveSong();drawChart();buildTable&&buildTable();barMenu(n,e)};
    m.querySelector('#bmC').onchange=ev=>setCh(ev.target.value);m.querySelector('#bmC').onkeydown=ev=>{if(ev.key==='Enter')ev.target.blur()};
    m.querySelector('#bmCo').onclick=()=>setCh('')}
   m.querySelector('#bmX').onclick=closeMenu}
@@ -2273,7 +2281,21 @@ function leadCheck(){if(!song||!song.wn||!Object.keys(song.wn).length||!ST)retur
   if(B.leadOn===0)why.push('Melodic is off (Band)');if(m.mute)why.push('Melodic is muted (Mixer)');else if(m.lvl<10)why.push('Melodic level is '+m.lvl+' (Mixer)');
   if(gain('lead')===0&&!m.mute&&m.lvl>=10)why.push('another track is on Solo (Mixer)');if(R.lead>0&&SYN.maxOut&&SYN.maxOut()>2)why.push('Melodic goes to outputs '+(R.lead*2+1)+'-'+(R.lead*2+2));
   if(why.length)toast('Written lines are silent: '+why.join(' · '),6000)}
-function refreshHeader(){$('bpmView').textContent=ST.bpm;updLcd();$('songChips').innerHTML=chipsHtml(song)}
+function refreshHeader(){$('bpmView').textContent=ST.bpm;updLcd();$('songChips').innerHTML=chipsHtml(song);const kc=$('songChips').querySelector('.chip.key');if(kc){kc.classList.add('keypick');kc.title='Change key';kc.onclick=ev=>{ev.stopPropagation();keyMenu(kc)}}}
+// v25.8: click the key next to the song name = pick the key (the band, the chords on the chart and the lead sheet all move)
+function setKey(t){t=Math.max(-11,Math.min(11,t|0));if(t===(ST.transpose||0))return;snap('Key');ST.transpose=t;saveSong();refreshHeader();drawChart();renderShow();renderLib();if($('stTr'))updTr();try{melKey='';melDirty=true}catch(e){}try{BND.prepare()}catch(e){}}
+function keyMenu(el){closeMenu();const t=ST.transpose||0,cur=((song.ton+t)%12+12)%12,m=document.createElement('div');m.className='bmenu keymenu';m.id='bmenu';
+  const lab=d=>d===0?'original':(d>0?'+':'−')+Math.abs(d);
+  m.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Key</b><button id="bmX">✕</button></div>'+
+   '<div class="hint">Written in '+keyName(song.ton,song.minor)+'. The band, the chords on the chart and the lead sheet follow the key you pick.</div>'+
+   '<div class="kgrid">'+[...Array(12)].map((_,i)=>{let d=(i-song.ton+120)%12;if(d>6)d-=12;if(d===6&&t<0)d=-6;return '<button data-d="'+d+'" class="'+(i===cur?'on':'')+(d===0?' orig':'')+'"><b>'+keyName(i,song.minor)+'</b><small>'+lab(d)+'</small></button>'}).join('')+'</div>'+
+   '<div class="r" style="justify-content:space-between"><button id="kDn" title="Down a semitone">− ½ step</button><button id="kOrig"'+(t?'':' disabled')+'>Original key</button><button id="kUp" title="Up a semitone">+ ½ step</button></div>';
+  document.body.appendChild(m);const r=el.getBoundingClientRect();m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left))+'px';m.style.top=Math.max(6,Math.min(innerHeight-m.offsetHeight-6,r.bottom+6))+'px';
+  const again=()=>{const k=$('songChips').querySelector('.chip.key');k&&keyMenu(k)};
+  m.querySelector('.kgrid').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;setKey(+b.dataset.d);closeMenu()};
+  m.querySelector('#kDn').onclick=()=>{setKey((ST.transpose||0)-1);again()};m.querySelector('#kUp').onclick=()=>{setKey((ST.transpose||0)+1);again()};
+  m.querySelector('#kOrig').onclick=()=>{setKey(0);closeMenu()};m.querySelector('#bmX').onclick=closeMenu}
+document.addEventListener('pointerdown',e=>{const m=$('bmenu');if(m&&m.classList.contains('keymenu')&&!e.target.closest('#bmenu')&&!e.target.closest('.chip.keypick'))closeMenu()});
 let bpmSnapT=null;function setBpm(v){v=Math.max(30,Math.min(260,v));if(v===ST.bpm)return;if(!bpmSnapT)snap('Tempo');clearTimeout(bpmSnapT);bpmSnapT=setTimeout(()=>bpmSnapT=null,1500);ST.bpm=v;saveSong();refreshHeader();renderShow()}
 $('bpmUp').onclick=()=>setBpm(ST.bpm+1);$('bpmDn').onclick=()=>setBpm(ST.bpm-1);
 
