@@ -2,8 +2,14 @@
 Turn your charts into a backing track.
 
 - `public/` is the site (Cloudflare Pages: build command empty, output directory `public`).
-- `src/jamsheet-src.html` is the app source; `src/pages.json` chart page images; `src/sounds.json` built-in samples.
+- `src/jamsheet-src.html` is the app source; `src/sounds.json` built-in samples; `src/demo-songs.json` + `src/pages.json` the demo songs and their chart pages (generated, see below).
 - Build: `python3 tools/build.py src/jamsheet-src.html src/pages.json src/sounds.json public/index.html`
+
+## No hand-made songs (v25.17)
+JamSheet is a tool: it loads any chart and makes the backing track. No song is written by hand anywhere in the code.
+- The demo songs are the charts in `demo/charts/`, run through the app's own importer: `node tools/build_demo.mjs` (after a build) writes `src/demo-songs.json` and `src/pages.json`; build again. `demo/demo.json` lists the charts and the id each song keeps (saved settings and shows keep working). Make it `[]` to ship with no demo songs (the app then shows an empty page that points to Import charts).
+- A wrong bar, chord or part is fixed in the importer (`src/chart-import.js`) or the playback rules so it is right for every future chart, then the demo songs are generated again. Never patch song data.
+- `node tools/import_charts.mjs out.json <charts...>` runs the importer headless on any charts (regression check). `tests/charts/` holds more test charts (a MusicXML version, mixed meters, a rubato opening).
 - Samples regenerate with `tools/samples/` (fluidsynth + FluidR3_GM.sf2, VCSL).
 
 ## Sound credits

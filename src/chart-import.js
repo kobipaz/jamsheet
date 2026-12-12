@@ -174,6 +174,10 @@ function ciKey(M){const k=(M.find(x=>x.key)||{}).key;const chs=M.flatMap(x=>x.ch
     const nRel=c1.filter(c=>ciPc(c)===rel&&isMin(c)).length,nMaj=c1.filter(c=>ciPc(c)===maj&&!isMin(c)).length;if(nRel>nMaj*1.3)return{ton:rel,minor:true};if(nMaj>nRel*1.3)return{ton:maj,minor:false};
     if(fr===rel&&isMin(first))return{ton:rel,minor:true};return{ton:maj,minor:false}}
   if(last)return{ton:ciPc(last),minor:isMin(last)};return{ton:0,minor:false}}
+// major or minor for a key signature, from the chords of these bars: the relative minor's tonic chord vs the major tonic chord (count, then the last chord)
+function ciModeOf(M,maj,dflt){const rel=(maj+9)%12,isMin=c=>/^[A-G][#b]?m(?!aj)/.test(c),chs=M.flatMap(x=>x.chords.map(c=>c.c)).filter(c=>c[0]!=='/');
+  const nR=chs.filter(c=>ciPc(c)===rel&&isMin(c)).length,nM=chs.filter(c=>ciPc(c)===maj&&!isMin(c)).length;if(nR>nM)return true;if(nM>nR)return false;
+  const l=chs[chs.length-1];if(l&&ciPc(l)===rel&&isMin(l))return true;if(l&&ciPc(l)===maj&&!isMin(l))return false;return dflt}
 function ciMeter(ts){let n=ts.n,d=ts.d,g=ts.g||'',note='';
   if(d===2&&n===2){return{meter:'4/4',g:'',note:'2/2 (cut time) read as 4/4',alla:true}}
   if(d===2){n*=2;d=4;note='cut time read as '+n+'/4'}
@@ -201,7 +205,7 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
   M.forEach((x,i)=>{const n=i+1,shift=x.pickup?Math.max(0,x.full-x.len):0;const toks=[];let lastBeat=-1;let beats=mi.beats,unit=mi0unit;
     if(bm[n]){const[mm,g]=bm[n].split('|'),m2=meterInfo(mm,g||'');beats=m2.beats;unit=m2.slots/(+mm.split('/')[0]*4/+mm.split('/')[1])}
     x.chords.slice().sort((a,b)=>a.q-b.q).forEach(ch0=>{const ch=Object.assign({},ch0);if(ch.c[0]==='/'){const base=(toks.length?toks[toks.length-1].c:prev||'').split('/')[0];ch.c=base?base+ch.c:'';if(!ch.c)return}const sl=(ch.q+shift)*unit;let b=0,bd=1e9;beats.forEach((bs,k)=>{const dd=Math.abs(bs-sl);if(dd<bd-1e-6||Math.abs(dd-bd)<1e-6&&bs>sl){bd=dd;b=k}});
-      if(b<=lastBeat){if(toks.length&&toks[toks.length-1].b===b){toks[toks.length-1].c=ch.c;return}b=lastBeat+1;if(b>=beats.length){toks[toks.length-1].c=ch.c;return}}
+      if(b<=lastBeat){b=lastBeat+1;if(b>=beats.length){toks[toks.length-1].c=ch.c;return}} // two chords nearest the same beat: the later one takes the next beat (none is lost)
       toks.push({c:ch.c,b});lastBeat=b});
     for(let k=toks.length-1;k>0;k--)if(toks[k].c===toks[k-1].c)toks.splice(k,1);
     if(!toks.length){bars[n]=x.pickup?'':prev;return}
@@ -213,11 +217,13 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
   // order
   const U=ciUnroll(M);warn.push(...U.warn);const order=U.order.map(i=>i+1);
   // sections
+  // when the chart names its parts (rehearsal marks / part names), a double bar or repeat sign without a name is a phrase inside the part, not a new part
+  const named=M.some(x=>x.reh||x.names.length);
   const starts=[];M.forEach((x,i)=>{if(i===0){starts.push(i);return}const p=M[i-1];
     const inVoltaGroup=x.endStart&&p.endStart==null&&(p.repR||p.endStop)&&!x.reh&&!x.names.length;
     const dbl=/light-light|light-heavy|heavy-light|heavy-heavy/.test(p.barR||'')||/heavy-light|light-light/.test(x.barL||'');
     const keyCh=x.key&&p&&M.slice(0,i).reverse().find(y=>y.key)&&x.key.f!==M.slice(0,i).reverse().find(y=>y.key).key.f;
-    if(x.reh||x.names.length||x.segno||x.coda||keyCh||((dbl||x.repL)&&!inVoltaGroup)||(p.pickup))starts.push(i)});
+    if(x.reh||x.names.length||x.segno||x.coda||keyCh||((dbl||x.repL)&&!inVoltaGroup&&!named)||(p.pickup))starts.push(i)});
   // a volta group must not be cut in the middle
   const secs=[];starts.forEach((a,k)=>{const b=(starts[k+1]!=null?starts[k+1]:M.length)-1;secs.push({a,b})});
   const used=new Set();let letter=0;const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';const anyReh=M.some(x=>x.reh);
@@ -236,7 +242,7 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
   used.clear();out.forEach(s=>s.n=uniq(s.n));
   // key per section
   let curF=null;const kf=(M.find(x=>x.key)||{}).key;const f0=kf?kf.f:null;
-  out.forEach(s=>{for(let i=0;i<s.a;i++)if(M[i].key)curF=M[i].key;if(curF&&f0!=null&&curF.f!==f0){const maj=((curF.f*7)%12+12)%12;const minor=curF.mode==='minor'||(!curF.mode&&K.minor);s.ton=minor?(maj+9)%12:maj;if(K.minor&&!minor)s.maj=true}});
+  out.forEach(s=>{for(let i=0;i<s.a;i++)if(M[i].key)curF=M[i].key;if(curF&&f0!=null&&curF.f!==f0){const maj=((curF.f*7)%12+12)%12;const minor=curF.mode?curF.mode==='minor':ciModeOf(M.slice(s.a-1,s.b),maj,K.minor);s.ton=minor?(maj+9)%12:maj;if(K.minor&&!minor)s.maj=true}});
   // marks for the chart
   const marks={};const add=(n,t)=>{marks[n]=marks[n]?marks[n]+' '+t:t};
   M.forEach((x,i)=>{const n=i+1;if(x.segno)add(n,'𝄋');if(x.coda)add(n,'⊕');if(x.repL)add(n,'‖:');if(x.endStart)add(n,x.endStart.join(',')+'.');
@@ -249,8 +255,10 @@ function ciBuild(ir,opt){opt=opt||{};const M=ir.measures.slice();const warn=[];i
   // a fermata over a held chord in the middle of a bar that goes on with written notes (a pickup) is not held: the notes after it lead on in time
   const ferm=[...new Set(M.map((x,i)=>x.ferm&&!((x.sl||[]).some(e=>e.hold&&e.q+e.d<x.full-.01)&&(x.wn||[]).length)?i+1:0).filter(Boolean))];const last=order[order.length-1];
   let bpm=(M.find(x=>x.tempo)||{}).tempo||opt.bpm||0;if(!bpm){bpm=100;warn.push('No tempo marking: set to 100')}
+  // a fast quarter in 4/4 (e.g. Samba ♩=165) is felt in 2: use the style's cut-time version when the library has one (style.cutOf / style.fastQ)
+  if(sugg.id&&!mt.alla){const ct=Object.entries(STYLES).find(([k,v])=>v.cutOf===sugg.id&&v.meter===meter&&bpm>=(v.fastQ||150));if(ct){sugg.id=ct[0];sugg.why+=' · ♩='+bpm+': cut-time feel'}}
   const tempo=[];let cur=bpm;M.forEach((x,i)=>{if(i>0&&x.tempo&&x.tempo!==cur){tempo.push({a:i+1,b:i+1,from:x.tempo,to:x.tempo});cur=x.tempo}
-    if(x.rit){const nx=M[i+1],b=nx&&!nx.tempo&&!nx.reh&&!nx.names.length?Math.min(M.length,i+2):i+1;const pv=tempo[tempo.length-1];
+    if(x.rit){const nx=M[i+1],re=x.ritEnd?M.indexOf(x.ritEnd):-1,b=re>i?re+1:nx&&!nx.tempo&&!nx.reh&&!nx.names.length?Math.min(M.length,i+2):i+1;const pv=tempo[tempo.length-1];
       if(pv&&pv.from!==pv.to&&pv.b>=i+1-1&&pv.a<i+1){pv.b=Math.max(pv.b,b)}else tempo.push({a:i+1,b,from:cur,to:Math.round(cur*.85)})}});
   // section defaults (same habits as the hand-made songs)
   const def={};out.forEach((s,k)=>{const intro=/intro|pickup/i.test(s.n),late=k>=out.length/2,lastS=k===out.length-1;const d=late?{back:'snare',cym:'ride'}:{back:'rim',cym:'hh'};
@@ -333,6 +341,7 @@ function ciChordStr(parts){let s=parts.join('');
   s=s.replace(CI_G.flat,'b').replace(CI_G.sharp,'#').replace(CI_G.nat,'').replace(/[]/g,'/').replace(/\s*7/g,'dim7').replace(//g,'dim').replace(/\s*7?/g,'m7b5')
    .replace(/\uf4d7\s*7?/g,'m7b5').replace(//g,'aug').replace(/\s*7?/g,'maj7').replace(//g,'m').replace(/[]/g,'(').replace(/[]/g,')').replace(/[-]/g,'')
    .replace(/m7\(b5\)/g,'m7b5').replace(/♭/g,'b').replace(/♯/g,'#').replace(/ø7?/g,'m7b5').replace(/°7/g,'dim7').replace(/°/g,'dim').replace(/[Δ∆]7?/g,'maj7').replace(/^([A-G][#b]?)-/,'$1m').replace(/^([A-G][#b]?)\+/,'$1aug').replace(/\s+/g,'');
+  s=s.replace(/\((\d+)\)$/,(a,n)=>['6','7','9','11','13'].includes(n)?a:''); // "Dm (3)": a bar-repeat count printed next to the chord, not a chord tone
   s=s.replace(/^([A-G][#b]?)min(?!or)/,'$1m').replace(/^([A-G][#b]?)Maj/,'$1maj').replace(/^([A-G][#b]?)M7/,'$1maj7').replace(/\(\)/g,'');
   return s}
 const CI_CHORD_RX=/^[A-G][#b]?(m|maj|dim|aug|sus|add|alt|no|omit|[0-9]|\(|\)|,|#|b|\+|-)*(\/[A-G][#b]?)?$/;
@@ -365,8 +374,10 @@ function ciParsePdfPages(pages,fname){const warn=[];const M=[];let first=null,KF
     const nextTop=SYS[si+1]&&SYS[si+1].pn===Y.pn?SYS[si+1].s.y0:1e9;
     const chordish=t=>t.g?(t.s>='\ue870'&&t.s<='\ue87f'||t.s>='\ued60'&&t.s<='\ued6f'||t.s>='\uf4d0'&&t.s<='\uf4df'):/^([A-G]([#b]|m|maj|dim|sus|aug|\d|\(|\)|\/)*|[0-9()#b,]+|\d\.)$/.test(t.s);
     const above=pg.T.filter(t=>t.y<=s.y0+sp*.6&&t.y>=s.y0-sp*(si===0||prevBot<0?14:10)&&t.y>prevBot+sp*1.5&&((s.y0-t.y)<=(t.y-prevBot)||(chordish(t)||t.s==='\ue047'||t.s==='\ue048'||/^(coda|segno)$/i.test(t.s)&&pg.T.some(q=>q.s==='\ue048'&&Math.abs(q.y-t.y)<sp*2&&q.x<t.x&&t.x-q.x<sp*5))&&t.y>prevBot+sp*2.5));
+    // a boxed part name between two lines ("Interlude" in a box just under the line before) belongs to the line below it, with the words after it ("Interlude 1")
+    pg.T.filter(t=>!t.g&&CI_SEC_RX.test(t.s)&&t.y<s.y0&&t.y>prevBot+sp*1.5&&!above.includes(t)&&pg.L.some(b=>b.rect&&b.x1-b.x0>sp*1.5&&b.y1-b.y0>sp*1.2&&t.x>b.x0-1&&t.x<b.x1&&t.y-t.size*.35>b.y0&&t.y-t.size*.35<b.y1)).forEach(h=>pg.T.forEach(t=>{if(!t.g&&!above.includes(t)&&Math.abs(t.y-h.y)<1&&t.x>=h.x&&t.x<h.x+sp*12)above.push(t)}));
     const inside=pg.T.filter(t=>t.y>s.y0-sp*.6&&t.y<Y.bot.y4+sp*1.2);
-    const JUMP_RX=/^(d\.?\s?s\.?|dal\s+segno|d\.?\s?c\.?|da\s+capo|to\s+coda|fine\.?$|al\s+coda|rit|rall)/i;
+    const JUMP_RX=/^(d\.?\s?s\.?|dal\s+segno|d\.?\s?c\.?|da\s+capo|to\s+coda|fine\.?$|al\s+coda|((molto|poco|sempre)\s+)?(rit|rall))/i;
     const below=pg.T.filter(t=>t.y>=Y.bot.y4+sp*1.2&&t.y<Y.bot.y4+sp*7&&(t.y-Y.bot.y4)<(nextTop-t.y));
     const mAt=x=>{let m=Y.M.find(m=>x>=m.x0-sp*.4&&x<m.x1-sp*.2);if(!m)m=Y.M.find(q=>q.x0>=x-sp*.4)||Y.M[Y.M.length-1];return m}; // in the gap at a bar line (e.g. a box over a repeat sign): the bar after it
     const posIn=(m,x)=>(x-m.x0)/(Math.max(1,m.x1-m.x0))<0.35?'s':'e';
@@ -379,15 +390,20 @@ function ciParsePdfPages(pages,fname){const warn=[];const M=[];let first=null,KF
     const cand=above.filter(t=>t.y<s.y0-sp*.3);const roots=cand.filter(t=>!t.g&&/^[A-G]/.test(t.s)&&!inBox(t));
     const sizes={};roots.forEach(t=>{const k=Math.round(t.size*2);sizes[k]=(sizes[k]||0)+1});const mainSize=+Object.keys(sizes).sort((a,b)=>sizes[b]-sizes[a])[0]/2||0;
     const used=new Set();const chords=[];
-    cand.filter(t=>t.s==='\ue87b'||t.s==='/').forEach(sl=>{const left=cand.filter(t=>t!==sl&&t.size<=mainSize*1.2&&Math.abs(t.y-sl.y)<mainSize*.75&&t.x<sl.x&&sl.x-t.x<mainSize*4).sort((a,b)=>(b.x+b.w)-(a.x+a.w))[0];
-const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.size<=mainSize*1.2&&Math.abs(t.y-q.y)<mainSize*.75&&t.x<q.x).sort((a,b)=>(b.x+b.w)-(a.x+a.w))[0];
+    const isVn=t=>!t.g&&/^\d+\.$/.test(t.s);
+    // chord symbols start at the note they belong to (Dorico: 1 pt to its right): a slash that starts at a note of its own, away from the chord before it, is a chord of its own ("C#m  /B" on two beats)
+    const ons=pg.T.filter(t=>t.g&&(t.s>='\ue0a0'&&t.s<='\ue0a9'||t.s>='\ue100'&&t.s<='\ue10f'||t.s>='\ue4e0'&&t.s<='\ue4ef'||t.s==='\uf4e3')&&t.y>s.y0-sp*3&&t.y<Y.bot.y4+sp*3).map(t=>t.x);
+    const ownSl=(sl,r)=>r&&ons.some(o=>sl.x-o>.6&&sl.x-o<1.3)&&ons.some(o=>Math.abs(o-r.x)<3)&&sl.x-r.x>sp*1.2; // Dorico sets a chord symbol 1 pt right of its note
+    const rootOf=q=>{let k=q,g=0;while(k&&g++<8){if(!k.g&&/^[A-G]/.test(k.s))return k;k=cand.filter(t=>t!==k&&!isVn(t)&&t.size<=mainSize*1.2&&Math.abs(t.y-k.y)<mainSize*.75&&t.x<k.x).sort((a,b)=>(b.x+b.w)-(a.x+a.w))[0]}return null}; // a volta number ("1.") is never part of a chord
+    cand.filter(t=>t.s==='\ue87b'||t.s==='/').forEach(sl=>{const left=cand.filter(t=>t!==sl&&!isVn(t)&&t.size<=mainSize*1.2&&Math.abs(t.y-sl.y)<mainSize*.75&&t.x<sl.x&&sl.x-t.x<mainSize*4).sort((a,b)=>(b.x+b.w)-(a.x+a.w))[0];
+const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&!isVn(t)&&t.size<=mainSize*1.2&&Math.abs(t.y-q.y)<mainSize*.75&&t.x<q.x).sort((a,b)=>(b.x+b.w)-(a.x+a.w))[0];
       const near=(a,b)=>a&&b.x-(a.x+a.w)<mainSize*.5;
-      if(near(left,sl)){let k=left,st=false,g=0;while(k&&g++<8){if(isSl(k)){st=true;break}if(!k.g&&/^[A-G]/.test(k.s)){const pk=leftOf(k);st=!!(pk&&isSl(pk)&&near(pk,k));break}const pk=leftOf(k);if(!near(pk,k))break;k=pk}if(!st)return}const nx=cand.filter(t=>!t.g&&/^[A-G]$/.test(t.s)&&t.x>=sl.x&&t.x-sl.x<mainSize*.8&&Math.abs(t.y-sl.y)<mainSize*.75).sort((a,b)=>a.x-b.x)[0];if(!nx)return;
+      if(near(left,sl)&&!ownSl(sl,rootOf(left))){let k=left,st=false,g=0;while(k&&g++<8){if(isSl(k)){st=true;break}if(!k.g&&/^[A-G]/.test(k.s)){const pk=leftOf(k);st=!!(pk&&isSl(pk)&&near(pk,k));break}const pk=leftOf(k);if(!near(pk,k))break;k=pk}if(!st)return}const nx=cand.filter(t=>!t.g&&/^[A-G]$/.test(t.s)&&t.x>=sl.x&&t.x-sl.x<mainSize*.8&&Math.abs(t.y-sl.y)<mainSize*.75).sort((a,b)=>a.x-b.x)[0];if(!nx)return;
       const ac=cand.find(t=>t.g&&/[\ue260\ued60\uf4dc\ue262\ued62\uf4de]/.test(t.s)&&t.x>=nx.x&&t.x-nx.x<mainSize*.9&&Math.abs(t.y-nx.y)<mainSize*.6);
       if(globalThis.CI_DBG)console.log('SLASH',sl.x.toFixed(1),nx.s,!!ac,left&&left.s);used.add(sl);used.add(nx);if(ac)used.add(ac);chords.push({c:'/'+nx.s+(ac?ciChordStr(['C',ac.s]).slice(1):''),x:sl.x,y:sl.y})});
     roots.filter(t=>Math.abs(t.size-mainSize)<mainSize*.12).sort((a,b)=>a.x-b.x).forEach(r=>{if(used.has(r))return;const parts=[r];used.add(r);let xe=r.x+r.w,slash=false;
       const pool=cand.filter(t=>!used.has(t)&&t.x>=r.x&&Math.abs(t.y-r.y)<mainSize*.75&&t.size<=mainSize*1.15).sort((a,b)=>a.x-b.x);
-      for(const t of pool){if(t.x-xe>mainSize*(t.s==='\ue87b'?.5:.45))break;if(!t.g&&/^[A-G]/.test(t.s)&&!slash&&Math.abs(t.size-mainSize)<mainSize*.12&&t.x-xe>mainSize*.12)break;
+      for(const t of pool){if(t.x-xe>mainSize*(t.s==='\ue87b'?.5:.45))break;if((t.s==='\ue87b'||t.s==='/')&&ownSl(t,r))break;if(!t.g&&/^[A-G]/.test(t.s)&&!slash&&Math.abs(t.size-mainSize)<mainSize*.12&&t.x-xe>mainSize*.12)break;
         if(!t.g&&!/^[A-G0-9()#b,+\-a-z\/♭♯øΔ°]+$/i.test(t.s))break;parts.push(t);used.add(t);slash=/[\/]$/.test(t.s);xe=t.x+t.w}
       if(cand.some(t=>!t.g&&t.s[0]==='.'&&Math.abs(t.y-r.y)<2&&t.x-(r.x+r.w)<mainSize*.2&&t.x>r.x)){parts.forEach(p=>used.delete(p));return}
       const c=ciChordStr(parts.map(p=>p.s)).replace(/7\(add(\d+)\)/,'7add$1');if(CI_CHORD_RX.test(c))chords.push({c,x:r.x,y:r.y,end:xe});else parts.forEach(p=>used.delete(p))});
@@ -396,14 +412,17 @@ const isSl=t=>t.s==='\ue87b'||t.s==='/';const leftOf=q=>cand.filter(t=>t!==q&&t.
     above.filter(t=>!t.g&&/^[A-Z][0-9]?'?$/.test(t.s)&&(inBox(t)||t.y<chY-mainSize*.9)).forEach(t=>{if(globalThis.CI_DBG)console.log('REH',t.s,t.x.toFixed(1),t.y.toFixed(1),inBox(t),chY.toFixed(1),mainSize);const ch=chords.find(c=>Math.abs(c.x-t.x)<1&&Math.abs(c.y-t.y)<1);if(ch)chords.splice(chords.indexOf(ch),1);const m=mAt(t.x+t.w);if(!m.reh)m.reh=t.s});
     // section names, jumps, voltas (above, inside or below the staff)
     const lines=[...lineOf(above.filter(t=>!used.has(t))),...lineOf(below).filter(l=>JUMP_RX.test(l.s.trim()))];
+    // "rit. . . . . ." : the dotted line after the word shows how far the slowing goes (the dots are tiny round shapes)
+    const ritTo=(m,l)=>{const D=(pg.C||[]).filter(c=>c.x1-c.x0<2.4&&c.y1-c.y0<2.4&&Math.abs((c.y0+c.y1)/2-(l.y-l.size*.3))<l.size*.6&&c.x0>l.xe-1).sort((a,b)=>a.x0-b.x0);
+      let x=l.xe;for(const c of D){if(c.x0-x>sp*1.5)break;x=c.x1}if(x>l.xe+sp*2){const e=mAt(x-sp*.3);if(e&&Y.M.indexOf(e)>Y.M.indexOf(m))m.ritEnd=e}};
     lines.forEach(l=>{const s2=l.s.trim().replace(/\s+/g,' ').replace(/^N\.\s?C\.\s+(?=d\.?\s?s|dal|d\.?\s?c|da\s|to\s+coda|fine)/i,'');let m=mAt(l.x),w=posIn(m,l.x);if(/^(d\.?\s?s|dal|d\.?\s?c|da\s|to\s+coda|fine)/i.test(s2)&&l.xe-l.x<sp*20){m=mAt(l.xe-sp*.5);w='e'}
       const isV=/^\d\./.test(s2)&&pg.L.some(q=>q.y1-q.y0<1.2&&q.x1-q.x0>sp*1.5&&Math.abs(q.y0-(l.y-l.size*.75))<sp*1.6&&q.x0<l.x+sp&&q.x1>l.x);if(/^\d\./.test(s2)&&!isV)return;
       if(/^\d\.(\s*,?\s*\d\.)*$/.test(s2)){m.endStart=s2.match(/\d/g).map(Number);m._vx=l.x;m._vy=l.y;return}
       if(/^\d\./.test(s2)){const nm=s2.match(/^(\d\.(?:\s*,?\s*\d\.)*)/)[1];m.endStart=nm.match(/\d/g).map(Number);m._vx=l.x;m._vy=l.y}
       if(/^(d\.?\s?s\.?|dal\s+segno)/i.test(s2))m.ds=w;else if(/^(d\.?\s?c\.?|da\s+capo)/i.test(s2))m.dc=w;else if(/^to\s+coda/i.test(s2)){m.tocoda=w;m._tc=l}
-      else if(/^fine\.?$/i.test(s2))m.fine='e';else if(/^(rit|rall|riten)/i.test(s2))m.rit=1;else if(/rubato|ad\s*lib|colla\s+voce|freely/i.test(s2))m.rubato=1;
+      else if(/^fine\.?$/i.test(s2))m.fine='e';else if(/^((molto|poco|un\s+poco|sempre|più|piu)\s+)?(rit|rall|riten)/i.test(s2)){m.rit=1;ritTo(m,l)}else if(/rubato|ad\s*lib|colla\s+voce|freely/i.test(s2))m.rubato=1;
       if(/=\s*(\d{2,3})\b/.test(s2)&&!m.tempo){m.tempo=+s2.match(/=\s*(\d{2,3})/)[1]}
-      if(/(^|\s)(play\s+)?(\d)\s*(x|×|times)\b|(^|\s)[x×]\s?(\d)\b/i.test(s2)){const tm=+(s2.match(/(\d)\s*(x|×|times)/i)||s2.match(/[x×]\s?(\d)/i))[1];Y._times={x:l.x,tm};if(/\brit/i.test(s2))m.rit=1}
+      if(/(^|\s)(play\s+)?(\d)\s*(x|×|times)\b|(^|\s)[x×]\s?(\d)\b/i.test(s2)){const tm=+(s2.match(/(\d)\s*(x|×|times)/i)||s2.match(/[x×]\s?(\d)/i))[1];Y._times={x:l.x,tm};if(/\brit/i.test(s2)){m.rit=1;ritTo(m,l)}}
       else if(/^[x×]\s?\d$|^\d\s?[x×]$|^\d\s?times$/i.test(s2)){const tm=+s2.match(/\d/)[0];const mm=Y.M.slice().reverse().find(q=>q.x1<=l.x+sp*3)||m;mm.times=tm}
       else if(CI_SEC_RX.test(s2)&&s2.length<=24&&l.y<s.y0)m.names.push(s2.replace(/[:.]$/,''));m.words.push({t:s2,w})});
     // music glyphs
@@ -580,7 +599,7 @@ async function ciCommit(){const rows=CI_ROWS.filter(r=>r.state==='ok'&&r.on);if(
   for(const r of rows){const s=r.song;s.title=(s.title||'').trim()||'Untitled';if(!STYLES[s.style])s.style=Object.keys(STYLES).find(k=>STYLES[k].meter===s.meter)||s.style;
     if(r.pages&&r.pages.length){s.pdf='u_'+s.id;try{await CIDB.put(s.pdf,r.pages);PAGES[s.pdf]=r.pages}catch(e){console.warn(e);delete s.pdf}}
     US.push(s);SONGS.push(s);s.origTitle=s.title;
-    if(r.mel)LS.set('song_'+s.id,{mel:r.mel,band:{guideOn:r.ir&&r.ir.melPdf?0:1}});
+    if(r.mel){s.mel=r.mel;s.guideOn=r.ir&&r.ir.melPdf?0:1} // the melody read from the chart travels with the song (songState() uses it)
     if(toShow)show.push(s.id)}
   LS.set('userSongs',US);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}$('ciModal').classList.remove('on');CI_ROWS=[];renderLib();renderShow();
   if(!playing)loadSong(rows[0].song.id,true);toast('Imported '+rows.length+' song'+(rows.length>1?'s':'')+(toShow?' and added to “'+showName+'”':''))}
