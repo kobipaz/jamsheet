@@ -23,8 +23,7 @@ Turn your charts into a backing track.
 - Tempo / style words over later lines (e.g. "Boléro ♩ = 95") change the tempo and the rhythm from that part on; key signatures at the start of every line are read, so key changes split sections.
 - A PDF chart with no rhythm slashes at all is a lead sheet: its notes become the (optional, off by default) Guide melody.
 
-## Acoustic version (v25.12)
-- Per song: `ST.aco` (the **Acoustic** button next to the variation buttons, or Song setup › Arrangement) and `ST.acoDr` (Acoustic drums: auto / brush / rim / perc).
-- Groove: every part one variation lighter (B→A, C/D→B), one dynamic step softer, no open hi-hat, softer kick and hats, fills follow the lighter level.
-- Drums by style (`acoDrums`): brushes for jazz, waltzes, ballads, bossa, bolero, samba, soul/blues (FluidR3 GM Brush kit, `bk*` samples in `sounds.json`, `tools/samples/render_brushes.py`; MIDI out sends kit 7 Brushes); hand percussion only for Israeli / Middle Eastern / Greek / Balkan and Latin styles that have a percussion part; rim click and soft kit for the rest.
+## Acoustic version (v25.12, no drums since v25.14)
+- Per song: `ST.aco` (the **Acoustic** button next to the variation buttons, or Song setup › Arrangement). Applies to every part of the song.
+- No drums and no percussion. Accompaniment one variation lighter (B→A, C/D→B) and one dynamic step softer.
 - Instruments (`bandEff`, `toneEff`): acoustic bass (tuba stays), acoustic piano, acoustic guitar (nylon for Latin, steel otherwise; fingerpicking / waltz strum added in pop, folk, blues and waltz styles without a guitar part), no organ or synth keys (strings stay). Saved band choices are not changed.
